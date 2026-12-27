@@ -1,0 +1,885 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://compiler-quest.local/schemas/lesson_pack.schema.json",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "topic_id",
+    "title_he",
+    "title_en",
+    "ui_direction",
+    "technical_terms_language",
+    "intro_scene_3d",
+    "subtopic_modules",
+    "topic_exam_simulation"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "1.0.0"
+    },
+    "topic_id": {
+      "enum": [
+        "00-intro",
+        "01-lexical",
+        "02-recursive-descent",
+        "02-parsing-topdown",
+        "03-parsing-bottomup",
+        "04-semantic",
+        "05-intermediate",
+        "06-codegen",
+        "07-analysis",
+        "08-optimizations",
+        "09-activation",
+        "10-memory-oop",
+        "03-ll-parsing",
+        "04-lr-parsing",
+        "05-semantic-sdt",
+        "06-ir-codegen",
+        "07-runtime-env",
+        "08-basic-blocks",
+        "09-global-opt"
+      ]
+    },
+    "title_he": {
+      "type": "string",
+      "minLength": 2
+    },
+    "title_en": {
+      "type": "string",
+      "minLength": 2
+    },
+    "ui_direction": {
+      "const": "rtl"
+    },
+    "technical_terms_language": {
+      "const": "en"
+    },
+    "intro_scene_3d": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "zone_id",
+        "ambient_theme",
+        "narrative_he"
+      ],
+      "properties": {
+        "zone_id": {
+          "type": "string",
+          "pattern": "^zone_[a-z0-9_]+$"
+        },
+        "ambient_theme": {
+          "type": "string",
+          "minLength": 3
+        },
+        "narrative_he": {
+          "$ref": "syllabus.schema.json#/$defs/bidiText"
+        }
+      }
+    },
+    "subtopic_modules": {
+      "type": "array",
+      "minItems": 2,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "subtopic_id",
+          "unlock_requires",
+          "teaching_module",
+          "challenges",
+          "boss_gate"
+        ],
+        "properties": {
+          "subtopic_id": {
+            "type": "string",
+            "pattern": "^(0[0-9]|10)-[a-z-]+\\.[a-z0-9-]+$"
+          },
+          "unlock_requires": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "teaching_module": {
+            "type": "array",
+            "minItems": 3,
+            "allOf": [
+              {
+                "contains": {
+                  "properties": {
+                    "kind": {
+                      "const": "intuition"
+                    }
+                  },
+                  "required": [
+                    "kind"
+                  ]
+                }
+              },
+              {
+                "contains": {
+                  "properties": {
+                    "kind": {
+                      "const": "formal_definition"
+                    }
+                  },
+                  "required": [
+                    "kind"
+                  ]
+                }
+              },
+              {
+                "contains": {
+                  "properties": {
+                    "kind": {
+                      "const": "worked_example"
+                    }
+                  },
+                  "required": [
+                    "kind"
+                  ]
+                }
+              }
+            ],
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "id",
+                "order",
+                "kind",
+                "title_he",
+                "title_en",
+                "content",
+                "linked_concepts",
+                "slide_refs"
+              ],
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "pattern": "^tb\\.(0[0-9]|10)-[a-z-]+\\.[a-z0-9-]+$"
+                },
+                "order": {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                "kind": {
+                  "enum": [
+                    "intuition",
+                    "formal_definition",
+                    "worked_example",
+                    "algorithm_stepper",
+                    "trap_alert",
+                    "visual_3d_cue"
+                  ]
+                },
+                "title_he": {
+                  "type": "string",
+                  "minLength": 2
+                },
+                "title_en": {
+                  "type": "string",
+                  "minLength": 2
+                },
+                "content": {
+                  "$ref": "syllabus.schema.json#/$defs/bidiText"
+                },
+                "en_definition_box": {
+                  "type": "string",
+                  "minLength": 5
+                },
+                "worked_steps": {
+                  "type": "array",
+                  "minItems": 2,
+                  "items": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "step_num",
+                      "state_ltr",
+                      "explanation"
+                    ],
+                    "properties": {
+                      "step_num": {
+                        "type": "integer",
+                        "minimum": 1
+                      },
+                      "state_ltr": {
+                        "type": "string",
+                        "minLength": 1
+                      },
+                      "explanation": {
+                        "$ref": "syllabus.schema.json#/$defs/bidiText"
+                      }
+                    }
+                  }
+                },
+                "scene_cue_3d": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "prefab",
+                    "highlight_nodes",
+                    "camera_preset"
+                  ],
+                  "properties": {
+                    "prefab": {
+                      "type": "string",
+                      "minLength": 2
+                    },
+                    "highlight_nodes": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    },
+                    "camera_preset": {
+                      "enum": [
+                        "overview",
+                        "closeup",
+                        "side_by_side"
+                      ]
+                    }
+                  }
+                },
+                "linked_concepts": {
+                  "type": "array",
+                  "minItems": 1,
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "slide_refs": {
+                  "type": "array",
+                  "items": {
+                    "type": "object"
+                  }
+                }
+              },
+              "if": {
+                "properties": {
+                  "kind": {
+                    "const": "formal_definition"
+                  }
+                }
+              },
+              "then": {
+                "required": [
+                  "en_definition_box"
+                ]
+              },
+              "else": {
+                "if": {
+                  "properties": {
+                    "kind": {
+                      "enum": [
+                        "worked_example",
+                        "algorithm_stepper"
+                      ]
+                    }
+                  }
+                },
+                "then": {
+                  "required": [
+                    "worked_steps"
+                  ]
+                }
+              }
+            }
+          },
+          "challenges": {
+            "type": "array",
+            "minItems": 4,
+            "allOf": [
+              {
+                "contains": {
+                  "properties": {
+                    "tier": {
+                      "const": "basic"
+                    }
+                  },
+                  "required": [
+                    "tier"
+                  ]
+                }
+              },
+              {
+                "contains": {
+                  "properties": {
+                    "tier": {
+                      "const": "edge_case"
+                    }
+                  },
+                  "required": [
+                    "tier"
+                  ]
+                }
+              },
+              {
+                "contains": {
+                  "properties": {
+                    "tier": {
+                      "const": "trap"
+                    }
+                  },
+                  "required": [
+                    "tier"
+                  ]
+                }
+              },
+              {
+                "contains": {
+                  "properties": {
+                    "tier": {
+                      "const": "exam_level"
+                    }
+                  },
+                  "required": [
+                    "tier"
+                  ]
+                }
+              }
+            ],
+            "items": {
+              "$ref": "#/$defs/challenge"
+            }
+          },
+          "boss_gate": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "min_score_percent",
+              "required_tiers"
+            ],
+            "properties": {
+              "min_score_percent": {
+                "type": "integer",
+                "minimum": 70,
+                "maximum": 100
+              },
+              "required_tiers": {
+                "type": "array",
+                "minItems": 4,
+                "uniqueItems": true,
+                "items": {
+                  "enum": [
+                    "basic",
+                    "edge_case",
+                    "trap",
+                    "exam_level"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "topic_exam_simulation": {
+      "type": "array",
+      "minItems": 3,
+      "items": {
+        "$ref": "#/$defs/challenge"
+      }
+    }
+  },
+  "$defs": {
+    "challenge": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "subtopic_id",
+        "order",
+        "tier",
+        "interaction_type",
+        "prompt",
+        "hints",
+        "solution_walkthrough",
+        "grading",
+        "linked_concepts",
+        "linked_traps",
+        "exam_refs",
+        "xp_reward",
+        "estimated_minutes"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^ch\\.(0[0-9]|10)-[a-z-]+\\.[a-z0-9-]+$"
+        },
+        "subtopic_id": {
+          "type": "string"
+        },
+        "order": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "tier": {
+          "enum": [
+            "basic",
+            "edge_case",
+            "trap",
+            "exam_level"
+          ]
+        },
+        "interaction_type": {
+          "enum": [
+            "single_choice",
+            "multi_select",
+            "table_fill",
+            "set_builder",
+            "automaton_builder",
+            "ast_tree_builder",
+            "code_transform",
+            "stack_layout_builder",
+            "trace_stepper"
+          ]
+        },
+        "prompt": {
+          "$ref": "syllabus.schema.json#/$defs/bidiText"
+        },
+        "given_artifact_ltr": {
+          "type": "string",
+          "minLength": 1
+        },
+        "options": {
+          "type": "array",
+          "minItems": 3,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "id",
+              "label"
+            ],
+            "properties": {
+              "id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "label": {
+                "$ref": "syllabus.schema.json#/$defs/bidiText"
+              }
+            }
+          }
+        },
+        "hints": {
+          "type": "array",
+          "minItems": 2,
+          "items": {
+            "$ref": "syllabus.schema.json#/$defs/bidiText"
+          }
+        },
+        "solution_walkthrough": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "syllabus.schema.json#/$defs/bidiText"
+          }
+        },
+        "grading": {
+          "oneOf": [
+            {
+              "type": "object",
+              "required": [
+                "engine",
+                "correct_option_ids",
+                "distractor_explanations"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "engine": {
+                  "const": "choice_exact"
+                },
+                "correct_option_ids": {
+                  "type": "array",
+                  "minItems": 1,
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "distractor_explanations": {
+                  "type": "object",
+                  "additionalProperties": {
+                    "$ref": "syllabus.schema.json#/$defs/bidiText"
+                  }
+                }
+              }
+            },
+            {
+              "type": "object",
+              "required": [
+                "engine",
+                "canonical_sets",
+                "order_sensitive",
+                "epsilon_symbol",
+                "eof_symbol"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "engine": {
+                  "const": "set_map_exact"
+                },
+                "canonical_sets": {
+                  "type": "object",
+                  "additionalProperties": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    }
+                  }
+                },
+                "order_sensitive": {
+                  "const": false
+                },
+                "epsilon_symbol": {
+                  "const": "ε"
+                },
+                "eof_symbol": {
+                  "const": "$"
+                }
+              }
+            },
+            {
+              "type": "object",
+              "required": [
+                "engine",
+                "table_kind",
+                "rows",
+                "columns",
+                "expected_cells"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "engine": {
+                  "const": "parse_table_exact"
+                },
+                "table_kind": {
+                  "enum": [
+                    "LL1",
+                    "LR0",
+                    "SLR1",
+                    "LR1",
+                    "LALR1"
+                  ]
+                },
+                "rows": {
+                  "type": "array",
+                  "minItems": 1,
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "columns": {
+                  "type": "array",
+                  "minItems": 1,
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "expected_cells": {
+                  "type": "object",
+                  "additionalProperties": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            },
+            {
+              "type": "object",
+              "required": [
+                "engine",
+                "alphabet",
+                "canonical_dfa",
+                "must_be_minimal",
+                "boundary_test_strings"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "engine": {
+                  "const": "dfa_regex_equiv"
+                },
+                "alphabet": {
+                  "type": "array",
+                  "minItems": 1,
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "canonical_dfa": {
+                  "type": "object",
+                  "required": [
+                    "states",
+                    "start_state",
+                    "accept_states",
+                    "transitions"
+                  ]
+                },
+                "must_be_minimal": {
+                  "type": "boolean"
+                },
+                "boundary_test_strings": {
+                  "type": "array",
+                  "minItems": 4,
+                  "items": {
+                    "type": "object",
+                    "required": [
+                      "input",
+                      "accept"
+                    ]
+                  }
+                }
+              }
+            },
+            {
+              "type": "object",
+              "required": [
+                "engine",
+                "mode",
+                "augmented_grammar",
+                "canonical_state_count",
+                "expected_conflicts"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "engine": {
+                  "const": "lr_automaton_equiv"
+                },
+                "mode": {
+                  "enum": [
+                    "LR0",
+                    "LR1",
+                    "LALR1"
+                  ]
+                },
+                "augmented_grammar": {
+                  "type": "array",
+                  "minItems": 1,
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "canonical_state_count": {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                "expected_conflicts": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "required": [
+                      "state_hint",
+                      "symbol",
+                      "kind"
+                    ]
+                  }
+                }
+              }
+            },
+            {
+              "type": "object",
+              "required": [
+                "engine",
+                "expected_json_tree",
+                "check_operator_associativity"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "engine": {
+                  "const": "ast_exact"
+                },
+                "expected_json_tree": {
+                  "type": "object"
+                },
+                "check_operator_associativity": {
+                  "type": "boolean"
+                },
+                "check_attributes": {
+                  "type": "object"
+                }
+              }
+            },
+            {
+              "type": "object",
+              "required": [
+                "engine",
+                "analysis",
+                "direction",
+                "expected_in",
+                "expected_out",
+                "required_iterations_min"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "engine": {
+                  "const": "dataflow_fixpoint_exact"
+                },
+                "analysis": {
+                  "enum": [
+                    "liveness",
+                    "reaching_defs",
+                    "available_expr",
+                    "dominators",
+                    "very_busy"
+                  ]
+                },
+                "direction": {
+                  "enum": [
+                    "forward",
+                    "backward"
+                  ]
+                },
+                "expected_in": {
+                  "type": "object",
+                  "additionalProperties": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    }
+                  }
+                },
+                "expected_out": {
+                  "type": "object",
+                  "additionalProperties": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    }
+                  }
+                },
+                "required_iterations_min": {
+                  "type": "integer",
+                  "minimum": 1
+                }
+              }
+            },
+            {
+              "type": "object",
+              "required": [
+                "engine",
+                "word_size_bytes",
+                "growth_direction",
+                "expected_offsets"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "engine": {
+                  "const": "stack_frame_layout_exact"
+                },
+                "word_size_bytes": {
+                  "enum": [
+                    4,
+                    8
+                  ]
+                },
+                "growth_direction": {
+                  "enum": [
+                    "down",
+                    "up"
+                  ]
+                },
+                "expected_offsets": {
+                  "type": "object",
+                  "additionalProperties": {
+                    "type": "integer"
+                  }
+                }
+              }
+            },
+            {
+              "type": "object",
+              "required": [
+                "engine",
+                "expected_steps",
+                "ignore_whitespace"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "engine": {
+                  "const": "trace_exact"
+                },
+                "expected_steps": {
+                  "type": "array",
+                  "minItems": 2,
+                  "items": {
+                    "type": "object",
+                    "required": [
+                      "stack",
+                      "input",
+                      "action"
+                    ]
+                  }
+                },
+                "ignore_whitespace": {
+                  "const": true
+                }
+              }
+            },
+            {
+              "type": "object",
+              "required": [
+                "engine",
+                "justification",
+                "required_proof_points",
+                "max_score"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "engine": {
+                  "const": "rubric_guided"
+                },
+                "justification": {
+                  "type": "string",
+                  "minLength": 10
+                },
+                "required_proof_points": {
+                  "type": "array",
+                  "minItems": 2,
+                  "items": {
+                    "$ref": "syllabus.schema.json#/$defs/bidiText"
+                  }
+                },
+                "max_score": {
+                  "type": "integer",
+                  "minimum": 1
+                }
+              }
+            }
+          ]
+        },
+        "linked_concepts": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "string"
+          }
+        },
+        "linked_traps": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "exam_refs": {
+          "type": "array",
+          "items": {
+            "type": "object"
+          }
+        },
+        "xp_reward": {
+          "type": "integer",
+          "minimum": 10
+        },
+        "estimated_minutes": {
+          "type": "integer",
+          "minimum": 2
+        }
+      }
+    }
+  }
+}

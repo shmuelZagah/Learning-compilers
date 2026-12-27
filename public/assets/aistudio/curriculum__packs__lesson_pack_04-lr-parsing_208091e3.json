@@ -1,0 +1,2007 @@
+{
+  "schema_version": "1.0.0",
+  "topic_id": "04-lr-parsing",
+  "title_he": "ניתוח תחבירי מונחה-טבלאות: LR (שבועות 5–6 בסילבוס 151131)",
+  "title_en": "Table-Driven Parsing: LR(0), SLR(1), CLR(1) & LALR(1)",
+  "ui_direction": "rtl",
+  "technical_terms_language": "en",
+  "intro_scene_3d": {
+    "zone_id": "zone_lr_forge",
+    "ambient_theme": "obsidian_molten_copper",
+    "narrative_he": {
+      "he": "בשבועות 5–6 של קורס 151131 אנו עוברים למחלקה החזקה ביותר בניתוח דטרמיניסטי — משפחת LR. נבנה מצבי Closure ו־Goto, נמלא טבלאות ACTION/GOTO עבור LR(0) ו־SLR(1), נזהה קונפליקטי Shift/Reduce ו־Reduce/Reduce, ונבין במדויק כיצד CLR(1) (LR(1)) ו־LALR(1) פותרים או יוצרים התנגשויות.",
+      "en_terms": [
+        "LR",
+        "Closure",
+        "Goto",
+        "ACTION/GOTO",
+        "LR(0)",
+        "SLR(1)",
+        "Shift/Reduce",
+        "Reduce/Reduce",
+        "CLR(1)",
+        "LR(1)",
+        "LALR(1)"
+      ]
+    }
+  },
+  "subtopic_modules": [
+    {
+      "subtopic_id": "04-lr-parsing.lr0-closure-goto",
+      "unlock_requires": [],
+      "teaching_module": [
+        {
+          "id": "tb.04-lr-parsing.lr0-intro",
+          "order": 1,
+          "kind": "intuition",
+          "title_he": "איך עובד Shift/Reduce מלמטה למעלה?",
+          "title_en": "Intuition: Shift-Reduce & LR(0) Items",
+          "content": {
+            "he": "מנתח LR סורק משמאל לימין ובונה Rightmost Derivation בסדר הפוך. פריט LR(0) מהצורה A → α • β מספר מה כבר התאים (משמאל לנקודה) ומה עדיין מצופה (מימין לנקודה). הערת מקור (gap.03-parsing-bottomup.header-mismatch): בעמוד 1 של המצגת 03-parsing-bottomup.pdf מופיעה בטעות כותרת `lecture 05` במקום `lecture 03`.",
+            "en_terms": [
+              "LR",
+              "Rightmost Derivation",
+              "LR(0)"
+            ]
+          },
+          "linked_concepts": [
+            "c.03-parsing-bottomup.lr0-closure-goto"
+          ],
+          "slide_refs": [
+            {
+              "file": "03-parsing-bottomup.pdf",
+              "pdf_pages": [
+                7,
+                8,
+                9,
+                10,
+                14,
+                15
+              ],
+              "section_title": "Shift & Reduce / LR(0) Item"
+            }
+          ]
+        },
+        {
+          "id": "tb.04-lr-parsing.lr0-def",
+          "order": 2,
+          "kind": "formal_definition",
+          "title_he": "הגדרות: Augmented Grammar, Closure ו־Goto",
+          "title_en": "Formal Definitions: Augmented Grammar, Closure & Goto",
+          "content": {
+            "he": "מוסיפים כלל התחלה יחיד S' → S כדי להגדיר תנאי עצירה חד־משמעי (accept). כללי ε מיוצגים תמיד כפריט Reduce מיידי A → •.",
+            "en_terms": [
+              "Reduce"
+            ]
+          },
+          "en_definition_box": "Closure(I): if [A → α•Bβ] ∈ I, add [B → •γ] for every B-production until fixpoint. Goto(I, X) = Closure({ [A → αX•β] | [A → α•Xβ] ∈ I }). Shift item: dot before terminal; Reduce item: dot at end.",
+          "linked_concepts": [
+            "c.03-parsing-bottomup.lr0-closure-goto"
+          ],
+          "slide_refs": [
+            {
+              "file": "03-parsing-bottomup.pdf",
+              "pdf_pages": [
+                34,
+                35,
+                36,
+                37,
+                38,
+                39,
+                60
+              ],
+              "section_title": "LR(0) Automaton Construction & ε-Rules"
+            }
+          ]
+        },
+        {
+          "id": "tb.04-lr-parsing.lr0-worked",
+          "order": 3,
+          "kind": "worked_example",
+          "title_he": "דוגמה פתורה: אוטומט LR(0) עבור S'→S; S→aSb|c",
+          "title_en": "Worked Example: LR(0) Automaton States",
+          "content": {
+            "he": "נבנה את המצבים מהמצב ההתחלתי q0 ונראה מדוע נוצרים 6 מצבים בדיוק.",
+            "en_terms": []
+          },
+          "worked_steps": [
+            {
+              "step_num": 1,
+              "state_ltr": "q0 = Closure({ S' -> •S }) = { S' -> •S, S -> •aSb, S -> •c }",
+              "explanation": {
+                "he": "הנקודה לפני S מפעילה הרחבת Closure לכל הכללים של S.",
+                "en_terms": [
+                  "Closure"
+                ]
+              }
+            },
+            {
+              "step_num": 2,
+              "state_ltr": "Goto(q0, S)=q1:{S'->S•}, Goto(q0, c)=q3:{S->c•}, Goto(q0, a)=q2:{S->a•Sb, S->•aSb, S->•c}",
+              "explanation": {
+                "he": "ב־q2 הנקודה שוב לפני S ולכן חוזרים על Closure.",
+                "en_terms": [
+                  "Closure"
+                ]
+              }
+            },
+            {
+              "step_num": 3,
+              "state_ltr": "Goto(q2, S)=q4:{S->aS•b}, Goto(q4, b)=q5:{S->aSb•}  (total = 6 states)",
+              "explanation": {
+                "he": "קשתות a ו־c מ־q2 חוזרות למצבים הקיימים q2 ו־q3.",
+                "en_terms": []
+              }
+            }
+          ],
+          "linked_concepts": [
+            "c.03-parsing-bottomup.lr0-closure-goto"
+          ],
+          "slide_refs": [
+            {
+              "file": "03-parsing-bottomup.pdf",
+              "pdf_pages": [
+                39,
+                40,
+                41,
+                43,
+                44
+              ],
+              "section_title": "Next States & Automaton"
+            }
+          ]
+        }
+      ],
+      "challenges": [
+        {
+          "id": "ch.04-lr-parsing.closure-basic",
+          "subtopic_id": "04-lr-parsing.lr0-closure-goto",
+          "order": 1,
+          "tier": "basic",
+          "interaction_type": "set_builder",
+          "prompt": {
+            "he": "חשב את Closure({ S' -> •S }) עבור הדקדוק S' -> S ; S -> a S b | c.",
+            "en_terms": [
+              "Closure"
+            ],
+            "ltr_block": "S' -> S\nS  -> a S b | c\nformat: key='q0', items without spaces: A->α•β"
+          },
+          "hints": [
+            {
+              "he": "הנקודה לפני המשתנה S — אילו כללים של S נוספים?",
+              "en_terms": []
+            },
+            {
+              "he": "אחרי הוספת S -> •aSb ו־S -> •c, הנקודות נמצאות לפני טרמינלים ולכן עוצרים.",
+              "en_terms": []
+            }
+          ],
+          "solution_walkthrough": [
+            {
+              "he": "ה־Closure מכיל בדיוק 3 פריטים: [S'->•S], [S->•aSb], [S->•c].",
+              "en_terms": [
+                "Closure"
+              ]
+            }
+          ],
+          "grading": {
+            "engine": "set_map_exact",
+            "canonical_sets": {
+              "q0": [
+                "S'->•S",
+                "S->•aSb",
+                "S->•c"
+              ]
+            },
+            "order_sensitive": false,
+            "epsilon_symbol": "ε",
+            "eof_symbol": "$"
+          },
+          "linked_concepts": [
+            "c.03-parsing-bottomup.lr0-closure-goto"
+          ],
+          "linked_traps": [],
+          "exam_refs": [],
+          "xp_reward": 25,
+          "estimated_minutes": 4,
+          "given_artifact_ltr": "answer keys: q0"
+        },
+        {
+          "id": "ch.04-lr-parsing.automaton-edge",
+          "subtopic_id": "04-lr-parsing.lr0-closure-goto",
+          "order": 2,
+          "tier": "edge_case",
+          "interaction_type": "automaton_builder",
+          "prompt": {
+            "he": "כמה מצבים יש באוטומט LR(0) של הדקדוק הבא, ואילו קונפליקטים (אם יש) מופיעים בו?",
+            "en_terms": [
+              "LR(0)"
+            ],
+            "ltr_block": "S' -> S\nS  -> a S b | c"
+          },
+          "hints": [
+            {
+              "he": "כאשר Goto מחזיר קבוצה שכבר קיימת, לא יוצרים מצב חדש.",
+              "en_terms": [
+                "Goto"
+              ]
+            },
+            {
+              "he": "התחילו מ־Closure של S' -> •S והמשיכו לכל סמל שאחרי הנקודה.",
+              "en_terms": [
+                "Closure",
+                "S"
+              ]
+            }
+          ],
+          "solution_walkthrough": [
+            {
+              "he": "קיימים בדיוק 6 מצבים (q0 עד q5) ואפס קונפליקטים.",
+              "en_terms": []
+            }
+          ],
+          "grading": {
+            "engine": "lr_automaton_equiv",
+            "mode": "LR0",
+            "augmented_grammar": [
+              "S' -> S",
+              "S -> a S b",
+              "S -> c"
+            ],
+            "canonical_state_count": 6,
+            "expected_conflicts": []
+          },
+          "linked_concepts": [
+            "c.03-parsing-bottomup.lr0-closure-goto"
+          ],
+          "linked_traps": [],
+          "exam_refs": [
+            {
+              "exam_id": "comp_en_fall26_moedB_0",
+              "question_num": "Q13",
+              "pdf_page": 7
+            }
+          ],
+          "xp_reward": 45,
+          "estimated_minutes": 6
+        },
+        {
+          "id": "ch.04-lr-parsing.epsilon-item-trap",
+          "subtopic_id": "04-lr-parsing.lr0-closure-goto",
+          "order": 3,
+          "tier": "trap",
+          "interaction_type": "single_choice",
+          "prompt": {
+            "he": "מלכודת פריטי ε ב־LR(0): מהו הייצוג התקני של הכלל A -> ε בתוך קבוצת מצב LR(0) ומה סוג הפריט?",
+            "en_terms": [
+              "LR(0)"
+            ],
+            "ltr_block": "A -> ε"
+          },
+          "options": [
+            {
+              "id": "a",
+              "label": {
+                "he": "[A -> •ε], פריט Shift שעובר על ε למצב חדש.",
+                "en_terms": [
+                  "A",
+                  "Shift"
+                ]
+              }
+            },
+            {
+              "id": "b",
+              "label": {
+                "he": "[A -> ε•], פריט שגורם מיד ל־Accept.",
+                "en_terms": [
+                  "A",
+                  "Accept"
+                ]
+              }
+            },
+            {
+              "id": "c",
+              "label": {
+                "he": "אין פריט: הכלל מושמט מה־Closure.",
+                "en_terms": [
+                  "Closure"
+                ]
+              }
+            },
+            {
+              "id": "d",
+              "label": {
+                "he": "[A -> •], פריט Reduce.",
+                "en_terms": [
+                  "A",
+                  "Reduce"
+                ]
+              }
+            }
+          ],
+          "hints": [
+            {
+              "he": "הסמל ε הוא המילה הריקה — אי אפשר לקרוא אותו מהקלט.",
+              "en_terms": []
+            },
+            {
+              "he": "לכן הנקודה נמצאת כבר בסוף צד ימין.",
+              "en_terms": []
+            }
+          ],
+          "solution_walkthrough": [
+            {
+              "he": "הפריט הוא [A -> •], כלומר Reduce Item מיידי ב־LR(0).",
+              "en_terms": [
+                "Reduce Item",
+                "LR(0)"
+              ]
+            },
+            {
+              "he": "[A -> •] — זהו Reduce Item מיידי; לעולם לא מבצעים Shift על ε.",
+              "en_terms": [
+                "Reduce Item",
+                "Shift"
+              ]
+            }
+          ],
+          "grading": {
+            "engine": "choice_exact",
+            "correct_option_ids": [
+              "d"
+            ],
+            "distractor_explanations": {
+              "a": {
+                "he": "לעולם אין מעבר Shift על ε באוטומט LR.",
+                "en_terms": [
+                  "Shift",
+                  "LR"
+                ]
+              },
+              "b": {
+                "he": "Accept שמור רק לכלל ההתחלה המורחב S' -> S•.",
+                "en_terms": [
+                  "Accept"
+                ]
+              },
+              "c": {
+                "he": "כללי ε חייבים להופיע ב־Closure כי הם מסמנים Reduce אפשרי.",
+                "en_terms": [
+                  "Closure",
+                  "Reduce"
+                ]
+              }
+            }
+          },
+          "linked_concepts": [
+            "c.03-parsing-bottomup.lr0-closure-goto"
+          ],
+          "linked_traps": [
+            "t.03-parsing-bottomup.epsilon-lr0-immediate"
+          ],
+          "exam_refs": [],
+          "xp_reward": 35,
+          "estimated_minutes": 3
+        },
+        {
+          "id": "ch.04-lr-parsing.left-rec-lr-exam",
+          "subtopic_id": "04-lr-parsing.lr0-closure-goto",
+          "order": 4,
+          "tier": "exam_level",
+          "interaction_type": "single_choice",
+          "prompt": {
+            "he": "מדוע Left Recursion (כגון E -> E + T | T) תקינה ומועדפת בניתוח LR, בניגוד ל־LL(1)?",
+            "en_terms": [
+              "Left Recursion",
+              "LR",
+              "LL(1)"
+            ]
+          },
+          "options": [
+            {
+              "id": "a",
+              "label": {
+                "he": "מנתח LR אינו משתמש במחסנית, ולכן אין סכנת רקורסיה.",
+                "en_terms": [
+                  "LR"
+                ]
+              }
+            },
+            {
+              "id": "b",
+              "label": {
+                "he": "ה־Lookahead של LR מגביל את הרקורסיה לעומק קבוע מראש.",
+                "en_terms": [
+                  "Lookahead",
+                  "LR"
+                ]
+              }
+            },
+            {
+              "id": "c",
+              "label": {
+                "he": "מנתח LR ממיר בעצמו את הכלל לרקורסיה ימנית לפני הניתוח.",
+                "en_terms": [
+                  "LR"
+                ]
+              }
+            },
+            {
+              "id": "d",
+              "label": {
+                "he": "ה־Reduce קורה מוקדם, והמחסנית לא גדלה לאורך השרשרת.",
+                "en_terms": [
+                  "Reduce"
+                ]
+              }
+            }
+          ],
+          "hints": [
+            {
+              "he": "בדוק את שקף Left Recursion (עמ' 61) במצגת 03-parsing-bottomup.pdf.",
+              "en_terms": [
+                "Left Recursion"
+              ]
+            },
+            {
+              "he": "השווה את עומק המחסנית של E->E+T מול E->T+E בניתוח Bottom-Up.",
+              "en_terms": [
+                "Bottom-Up"
+              ]
+            }
+          ],
+          "solution_walkthrough": [
+            {
+              "he": "ב־LR, רקורסיה שמאלית מצמצמת את E+T מיד לאחר זיהויו ולכן שומרת על מחסנית קבועה יחסית ונותנת אסוציאטיביות שמאלית.",
+              "en_terms": [
+                "LR"
+              ]
+            },
+            {
+              "he": "מנתח LR דוחף סמלים ומצמצם רק בסוף ה־RHS (Shift/Reduce), כך ש־Left Recursion דווקא שומרת על מחסנית קטנה ועל Left-Associativity טבעית.",
+              "en_terms": [
+                "LR",
+                "RHS",
+                "Shift/Reduce",
+                "Left Recursion",
+                "Left-Associativity"
+              ]
+            }
+          ],
+          "grading": {
+            "engine": "choice_exact",
+            "correct_option_ids": [
+              "d"
+            ],
+            "distractor_explanations": {
+              "a": {
+                "he": "LR הוא Pushdown Automaton — הוא תלוי לחלוטין במחסנית.",
+                "en_terms": [
+                  "LR",
+                  "Pushdown Automaton"
+                ]
+              },
+              "b": {
+                "he": "Left Recursion מותרת ב־LR(0), SLR(1), LALR(1) ו־LR(1).",
+                "en_terms": [
+                  "Left Recursion",
+                  "LR(0)",
+                  "SLR(1)",
+                  "LALR(1)",
+                  "LR(1)"
+                ]
+              },
+              "c": {
+                "he": "LR חזקה יותר מ־LL ולא ממירה אליה.",
+                "en_terms": [
+                  "LR",
+                  "LL"
+                ]
+              }
+            }
+          },
+          "linked_concepts": [
+            "c.03-parsing-bottomup.lr0-closure-goto"
+          ],
+          "linked_traps": [],
+          "exam_refs": [],
+          "xp_reward": 40,
+          "estimated_minutes": 4
+        }
+      ],
+      "boss_gate": {
+        "min_score_percent": 75,
+        "required_tiers": [
+          "basic",
+          "edge_case",
+          "trap",
+          "exam_level"
+        ]
+      }
+    },
+    {
+      "subtopic_id": "04-lr-parsing.slr-tables-and-trace",
+      "unlock_requires": [
+        "04-lr-parsing.lr0-closure-goto"
+      ],
+      "teaching_module": [
+        {
+          "id": "tb.04-lr-parsing.slr-intro",
+          "order": 1,
+          "kind": "intuition",
+          "title_he": "ההבדל בין LR(0) ל־SLR(1)",
+          "title_en": "Intuition: Using FOLLOW to Prune Reduce Actions",
+          "content": {
+            "he": "ב־LR(0) פעולת Reduce נרשמת בכל עמודות הטרמינלים באופן עיוור. ב־SLR(1) מצמצמים את רישום ה־Reduce לעמודות a ∈ FOLLOW(A) בלבד — וכך נפתרים רבים מקונפליקטי Shift/Reduce.",
+            "en_terms": [
+              "LR(0)",
+              "Reduce",
+              "SLR(1)",
+              "FOLLOW(A)",
+              "Shift/Reduce"
+            ]
+          },
+          "linked_concepts": [
+            "c.03-parsing-bottomup.lr0-conflicts",
+            "c.03-parsing-bottomup.slr1-table"
+          ],
+          "slide_refs": [
+            {
+              "file": "03-parsing-bottomup.pdf",
+              "pdf_pages": [
+                55,
+                56,
+                71,
+                72,
+                79
+              ],
+              "section_title": "LR(0) Conflicts & SLR(1)"
+            }
+          ]
+        },
+        {
+          "id": "tb.04-lr-parsing.slr-def",
+          "order": 2,
+          "kind": "formal_definition",
+          "title_he": "כללי מילוי טבלת ACTION/GOTO",
+          "title_en": "Formal ACTION/GOTO Construction Rules",
+          "content": {
+            "he": "בפעולת Reduce A → β שולפים 2×|β| איברים (כשכל צעד במחסנית מחזיק סמל ומצב) וקוראים GOTO[prev_state, A].",
+            "en_terms": [
+              "Reduce",
+              "GOTO"
+            ]
+          },
+          "en_definition_box": "1) Shift: if [A->α•aβ]∈qi and Goto(qi,a)=qj, ACTION[i,a]='sj'. 2) Reduce: if [A->α•]∈qi (A≠S'), for LR(0) put 'rk' in ALL terminals; for SLR(1) put 'rk' only for a∈FOLLOW(A). 3) Accept: [S'->S•]∈qi => ACTION[i,$]='acc'. 4) GOTO[i,B]=j if Goto(qi,B)=qj.",
+          "linked_concepts": [
+            "c.03-parsing-bottomup.slr1-table"
+          ],
+          "slide_refs": [
+            {
+              "file": "03-parsing-bottomup.pdf",
+              "pdf_pages": [
+                45,
+                46,
+                47,
+                49,
+                50,
+                51,
+                52,
+                83
+              ],
+              "section_title": "ACTION/GOTO Tables"
+            }
+          ]
+        },
+        {
+          "id": "tb.04-lr-parsing.slr-worked",
+          "order": 3,
+          "kind": "worked_example",
+          "title_he": "דוגמת המופת: קונפליקט SLR שנפתר ב־LR(1)",
+          "title_en": "Worked Example: S->L=R|R ; L->*R|id ; R->L",
+          "content": {
+            "he": "מתוך מצגת 03-parsing-bottomup.pdf עמ' 80–83: מדוע S→L•=R ו־R→L• מתנגשים ב־SLR(1)? השוואה מלאה: LR(0) ו־SLR(1) (10 מצבים, קונפליקט S/R על '=') נכשלים, בעוד LALR(1) (10 מצבים) ו־CLR(1) (14 מצבים) נקיים מקונפליקטים.",
+            "en_terms": [
+              "SLR(1)"
+            ]
+          },
+          "worked_steps": [
+            {
+              "step_num": 1,
+              "state_ltr": "State q2: { S -> L • = R,  R -> L • }",
+              "explanation": {
+                "he": "קיים Shift על '=' וגם Reduce לפי R -> L.",
+                "en_terms": [
+                  "Shift",
+                  "Reduce"
+                ]
+              }
+            },
+            {
+              "step_num": 2,
+              "state_ltr": "FOLLOW(R) = { $, = }  (because S -> L = R and L -> * R and R -> L)",
+              "explanation": {
+                "he": "בגלל ש־'=' נמצא ב־FOLLOW(R) הגלובלי, SLR(1) שם r5 גם בעמודת '=' ⇒ Shift/Reduce Conflict!",
+                "en_terms": [
+                  "FOLLOW(R)",
+                  "SLR(1)",
+                  "Shift/Reduce Conflict"
+                ]
+              }
+            },
+            {
+              "step_num": 3,
+              "state_ltr": "In LR(1), q2 has [R -> L•, $] only (NOT '='!)",
+              "explanation": {
+                "he": "הקשר '=' לא יכול לעקוב אחרי R בתחילת הקלט, ולכן LR(1) פותר את הקונפליקט!",
+                "en_terms": [
+                  "LR(1)"
+                ]
+              }
+            }
+          ],
+          "linked_concepts": [
+            "c.03-parsing-bottomup.slr1-table",
+            "c.03-parsing-bottomup.lr1-items"
+          ],
+          "slide_refs": [
+            {
+              "file": "03-parsing-bottomup.pdf",
+              "pdf_pages": [
+                80,
+                81,
+                82,
+                83,
+                91
+              ],
+              "section_title": "Non-LR(0) Grammar & LR(1) Resolution"
+            }
+          ]
+        }
+      ],
+      "challenges": [
+        {
+          "id": "ch.04-lr-parsing.lr0-table-basic",
+          "subtopic_id": "04-lr-parsing.slr-tables-and-trace",
+          "order": 1,
+          "tier": "basic",
+          "interaction_type": "table_fill",
+          "prompt": {
+            "he": "מלא את השורות q0, q1, q2, q4, q5 בטבלת ACTION/GOTO של LR(0) עבור S'→S; (1) S→aSb; (2) S→c. (השאר תאי שגיאה ריקים.)",
+            "en_terms": [
+              "ACTION/GOTO",
+              "LR(0)"
+            ],
+            "ltr_block": "q0: Goto(a)=2, Goto(c)=3, Goto(S)=1\nq1: S'->S•\nq2: Goto(a)=2, Goto(c)=3, Goto(S)=4\nq4: Goto(b)=5\nq5: S->aSb•"
+          },
+          "hints": [
+            {
+              "he": "במצב q1 (S'->S•) שמים acc רק תחת עמודת '$'.",
+              "en_terms": []
+            },
+            {
+              "he": "במצב q5 (LR(0) reduce item), שמים r1 בכל עמודות הטרמינלים a, b, c, $.",
+              "en_terms": []
+            }
+          ],
+          "solution_walkthrough": [
+            {
+              "he": "ACTION/GOTO תואמת ישירות לקשתות האוטומט ולפריטי ה־Reduce.",
+              "en_terms": [
+                "ACTION/GOTO",
+                "Reduce"
+              ]
+            }
+          ],
+          "grading": {
+            "engine": "parse_table_exact",
+            "table_kind": "LR0",
+            "rows": [
+              "q0",
+              "q1",
+              "q2",
+              "q4",
+              "q5"
+            ],
+            "columns": [
+              "a",
+              "b",
+              "c",
+              "$",
+              "S"
+            ],
+            "expected_cells": {
+              "q0::a": [
+                "s2"
+              ],
+              "q0::c": [
+                "s3"
+              ],
+              "q0::S": [
+                "1"
+              ],
+              "q1::$": [
+                "acc"
+              ],
+              "q2::a": [
+                "s2"
+              ],
+              "q2::c": [
+                "s3"
+              ],
+              "q2::S": [
+                "4"
+              ],
+              "q4::b": [
+                "s5"
+              ],
+              "q5::a": [
+                "r1"
+              ],
+              "q5::b": [
+                "r1"
+              ],
+              "q5::c": [
+                "r1"
+              ],
+              "q5::$": [
+                "r1"
+              ]
+            }
+          },
+          "linked_concepts": [
+            "c.03-parsing-bottomup.slr1-table"
+          ],
+          "linked_traps": [],
+          "exam_refs": [],
+          "xp_reward": 45,
+          "estimated_minutes": 6
+        },
+        {
+          "id": "ch.04-lr-parsing.slr-conflict-edge",
+          "subtopic_id": "04-lr-parsing.slr-tables-and-trace",
+          "order": 2,
+          "tier": "edge_case",
+          "interaction_type": "single_choice",
+          "prompt": {
+            "he": "בדקדוק S'->S; S->L=R|R; L->*R|id; R->L (מצגת עמ' 80–83), איזה קונפליקט מתרחש במצב {S->L•=R, R->L•} בטבלת SLR(1)?",
+            "en_terms": [
+              "SLR(1)"
+            ],
+            "ltr_block": "q2 = { S -> L • = R,  R -> L • }"
+          },
+          "options": [
+            {
+              "id": "a",
+              "label": {
+                "he": "Shift/Reduce על 'id', כי id ∈ FIRST(L) וגם FOLLOW(R).",
+                "en_terms": [
+                  "Shift",
+                  "Reduce",
+                  "id",
+                  "FIRST(L)",
+                  "FOLLOW(R)"
+                ]
+              }
+            },
+            {
+              "id": "b",
+              "label": {
+                "he": "אין קונפליקט, כי '=' אינו שייך ל־FOLLOW(R).",
+                "en_terms": [
+                  "FOLLOW(R)"
+                ]
+              }
+            },
+            {
+              "id": "c",
+              "label": {
+                "he": "Reduce/Reduce על '$', בין R -> L לבין S -> L = R.",
+                "en_terms": [
+                  "Reduce",
+                  "R",
+                  "L",
+                  "S"
+                ]
+              }
+            },
+            {
+              "id": "d",
+              "label": {
+                "he": "Shift/Reduce על '=', כי '=' ∈ FOLLOW(R).",
+                "en_terms": [
+                  "Shift",
+                  "Reduce",
+                  "FOLLOW(R)"
+                ]
+              }
+            }
+          ],
+          "hints": [
+            {
+              "he": "מצא את FOLLOW(R): שימו לב ש־R מופיע מימין ל־L בכלל S->L=R.",
+              "en_terms": [
+                "FOLLOW(R)"
+              ]
+            },
+            {
+              "he": "לכן '=' מגיע ל־FOLLOW(L) ומעביר את '=' גם ל־FOLLOW(R) בגלל R->L!",
+              "en_terms": [
+                "FOLLOW(L)",
+                "FOLLOW(R)"
+              ]
+            }
+          ],
+          "solution_walkthrough": [
+            {
+              "he": "s_next עבור '=' מתנגש עם reduce R->L בעמודת '=' כי '=' ∈ FOLLOW(R).",
+              "en_terms": [
+                "FOLLOW(R)"
+              ]
+            },
+            {
+              "he": "Shift/Reduce Conflict בעמודת '=' כי '=' ∈ FOLLOW(R).",
+              "en_terms": [
+                "Shift/Reduce Conflict",
+                "FOLLOW(R)"
+              ]
+            }
+          ],
+          "grading": {
+            "engine": "choice_exact",
+            "correct_option_ids": [
+              "d"
+            ],
+            "distractor_explanations": {
+              "a": {
+                "he": "אין מעבר Shift על 'id' מתוך q2.",
+                "en_terms": [
+                  "Shift"
+                ]
+              },
+              "b": {
+                "he": "SLR(1) אינו חזק מספיק לדקדוק הזה.",
+                "en_terms": [
+                  "SLR(1)"
+                ]
+              },
+              "c": {
+                "he": "יש רק פריט Reduce אחד במצב q2.",
+                "en_terms": [
+                  "Reduce"
+                ]
+              }
+            }
+          },
+          "linked_concepts": [
+            "c.03-parsing-bottomup.slr1-table",
+            "c.03-parsing-bottomup.lr0-conflicts"
+          ],
+          "linked_traps": [
+            "t.03-parsing-bottomup.slr-extra-reduce"
+          ],
+          "exam_refs": [],
+          "xp_reward": 40,
+          "estimated_minutes": 5
+        },
+        {
+          "id": "ch.04-lr-parsing.reduce-pop-trap",
+          "subtopic_id": "04-lr-parsing.slr-tables-and-trace",
+          "order": 3,
+          "tier": "trap",
+          "interaction_type": "single_choice",
+          "prompt": {
+            "he": "מלכודת מחסנית LR (בסגנון Fall 26 Q18): בעת ביצוע Reduce על הכלל E -> E + T (אורך צד ימין = 3), כמה איברים שולפים ממחסנית שמחזיקה סמל ומצב בנפרד, ומאיזו טבלה שולפים את המצב החדש?",
+            "en_terms": [
+              "LR",
+              "Reduce"
+            ]
+          },
+          "options": [
+            {
+              "id": "a",
+              "label": {
+                "he": "איבר אחד, ואז דוחפים E לפי טבלת GOTO.",
+                "en_terms": [
+                  "E",
+                  "GOTO"
+                ]
+              }
+            },
+            {
+              "id": "b",
+              "label": {
+                "he": "6 איברים, והמצב החדש מגיע מ־ACTION.",
+                "en_terms": [
+                  "ACTION"
+                ]
+              }
+            },
+            {
+              "id": "c",
+              "label": {
+                "he": "3 איברים, והמצב החדש מגיע מ־GOTO.",
+                "en_terms": [
+                  "GOTO"
+                ]
+              }
+            },
+            {
+              "id": "d",
+              "label": {
+                "he": "6 איברים, והמצב החדש מגיע מ־GOTO.",
+                "en_terms": [
+                  "GOTO"
+                ]
+              }
+            }
+          ],
+          "hints": [
+            {
+              "he": "לכל סמל בצד ימין יש גם סמל וגם מספר מצב צמוד במחסנית.",
+              "en_terms": []
+            },
+            {
+              "he": "מעברים על Non-terminals נמצאים בטבלת GOTO.",
+              "en_terms": [
+                "Non-terminals",
+                "GOTO"
+              ]
+            }
+          ],
+          "solution_walkthrough": [
+            {
+              "he": "Reduce של כלל באורך |RHS|=3 שולף 2×3=6 תאים (או 3 זוגות), דוחף את E, ומצמיד את GOTO[top_after_pop, E].",
+              "en_terms": [
+                "Reduce",
+                "RHS",
+                "GOTO"
+              ]
+            },
+            {
+              "he": "שולפים 6 איברים (3 סמלים + 3 מצבים), ואז דוחפים E ואת GOTO[prev_state, E].",
+              "en_terms": [
+                "GOTO"
+              ]
+            }
+          ],
+          "grading": {
+            "engine": "choice_exact",
+            "correct_option_ids": [
+              "d"
+            ],
+            "distractor_explanations": {
+              "a": {
+                "he": "הורס את סנכרון המצבים במחסנית.",
+                "en_terms": []
+              },
+              "b": {
+                "he": "ACTION מיועד לטרמינלים בלבד; Non-terminals נבדקים ב־GOTO.",
+                "en_terms": [
+                  "ACTION",
+                  "Non-terminals",
+                  "GOTO"
+                ]
+              },
+              "c": {
+                "he": "נכון רק אם סופרים זוגות, לא איברים בודדים במחסנית סמלים+מצבים.",
+                "en_terms": []
+              }
+            }
+          },
+          "linked_concepts": [
+            "c.03-parsing-bottomup.slr1-table"
+          ],
+          "linked_traps": [
+            "t.03-parsing-bottomup.goto-after-reduce"
+          ],
+          "exam_refs": [
+            {
+              "exam_id": "comp_en_fall26_moedB_0",
+              "question_num": "Q18",
+              "pdf_page": 8
+            },
+            {
+              "exam_id": "comp_he_fall26_moedB_0",
+              "question_num": "Q18",
+              "pdf_page": 8
+            }
+          ],
+          "xp_reward": 35,
+          "estimated_minutes": 4
+        },
+        {
+          "id": "ch.04-lr-parsing.lr-trace-exam",
+          "subtopic_id": "04-lr-parsing.slr-tables-and-trace",
+          "order": 4,
+          "tier": "exam_level",
+          "interaction_type": "trace_stepper",
+          "prompt": {
+            "he": "בצע מעקב מחסנית LR(0) מלא על הקלט \"a c b $\" עבור S'→S; (1) S→aSb; (2) S→c.",
+            "en_terms": [
+              "LR(0)"
+            ],
+            "ltr_block": "input: acb$\nformat: stack='<states_only>' input='<rem>$' action='<s/r/acc>'"
+          },
+          "hints": [
+            {
+              "he": "התחל במצב 0 מול acb$ ובצע s2, אחר כך s3.",
+              "en_terms": []
+            },
+            {
+              "he": "לאחר r2 (S->c) חוזרים למצב 2, GOTO[2,S]=4, ואז s5 ו־r1.",
+              "en_terms": []
+            }
+          ],
+          "solution_walkthrough": [
+            {
+              "he": "0 ->s2-> 02 ->s3-> 023 ->r2-> 024 ->s5-> 0245 ->r1-> 01 ->acc.",
+              "en_terms": []
+            }
+          ],
+          "grading": {
+            "engine": "trace_exact",
+            "expected_steps": [
+              {
+                "stack": "0",
+                "input": "acb$",
+                "action": "s2"
+              },
+              {
+                "stack": "02",
+                "input": "cb$",
+                "action": "s3"
+              },
+              {
+                "stack": "023",
+                "input": "b$",
+                "action": "r2"
+              },
+              {
+                "stack": "024",
+                "input": "b$",
+                "action": "s5"
+              },
+              {
+                "stack": "0245",
+                "input": "$",
+                "action": "r1"
+              },
+              {
+                "stack": "01",
+                "input": "$",
+                "action": "acc"
+              }
+            ],
+            "ignore_whitespace": true
+          },
+          "linked_concepts": [
+            "c.03-parsing-bottomup.slr1-table"
+          ],
+          "linked_traps": [
+            "t.03-parsing-bottomup.goto-after-reduce"
+          ],
+          "exam_refs": [
+            {
+              "exam_id": "comp_en_fall26_moedB_0",
+              "question_num": "Q18",
+              "pdf_page": 8
+            }
+          ],
+          "xp_reward": 55,
+          "estimated_minutes": 6,
+          "given_artifact_ltr": "\nallowed actions: s2 | s3 | s5 | r1 | r2 | acc"
+        }
+      ],
+      "boss_gate": {
+        "min_score_percent": 75,
+        "required_tiers": [
+          "basic",
+          "edge_case",
+          "trap",
+          "exam_level"
+        ]
+      }
+    },
+    {
+      "subtopic_id": "04-lr-parsing.lr1-lalr-hierarchy",
+      "unlock_requires": [
+        "04-lr-parsing.slr-tables-and-trace"
+      ],
+      "teaching_module": [
+        {
+          "id": "tb.04-lr-parsing.lr1-intro",
+          "order": 1,
+          "kind": "intuition",
+          "title_he": "למה CLR(1) (LR(1)) חזק יותר מ־SLR(1) ואיך LALR(1) מקטין מצבים?",
+          "title_en": "Intuition: Lookahead Items & LALR State Merging",
+          "content": {
+            "he": "ב־CLR(1) לכל פריט מוצמד Lookahead ספציפי להקשר שבו הגענו אליו, במקום FOLLOW הגלובלי. כדי לחסוך זיכרון, LALR(1) ממזג מצבי LR(1) בעלי ליבת LR(0) זהה ומאחד את ה־Lookaheads שלהם.",
+            "en_terms": [
+              "CLR(1)",
+              "LR(1)",
+              "Lookahead",
+              "SLR(1)",
+              "FOLLOW",
+              "LALR(1)",
+              "LR(0)"
+            ]
+          },
+          "linked_concepts": [
+            "c.03-parsing-bottomup.lr1-items",
+            "c.03-parsing-bottomup.lalr-merge",
+            "c.03-parsing-bottomup.grammar-hierarchy"
+          ],
+          "slide_refs": [
+            {
+              "file": "03-parsing-bottomup.pdf",
+              "pdf_pages": [
+                84,
+                86,
+                87,
+                94,
+                95,
+                96,
+                97
+              ],
+              "section_title": "LR(1), LALR & Grammar Hierarchy"
+            }
+          ]
+        },
+        {
+          "id": "tb.04-lr-parsing.lr1-def",
+          "order": 2,
+          "kind": "formal_definition",
+          "title_he": "נוסחת Closure של LR(1) ומשפט המיזוג של LALR(1)",
+          "title_en": "Formal LR(1) Closure & LALR Merging Theorem",
+          "content": {
+            "he": "משפט מפתח למבחנים: מיזוג LALR(1) לעולם אינו יכול ליצור Shift/Reduce Conflict חדש — הוא עלול ליצור רק Reduce/Reduce Conflict חדש.",
+            "en_terms": [
+              "LALR(1)",
+              "Shift/Reduce Conflict",
+              "Reduce/Reduce Conflict"
+            ]
+          },
+          "en_definition_box": "LR(1) Closure: for [A -> α•Bβ, a], add [B -> •γ, b] for every B-production and every b ∈ FIRST(βa). LALR(1): merge LR(1) states with identical LR(0) cores; union lookahead sets. Hierarchy: LR(0) ⊂ SLR(1) ⊂ LALR(1) ⊂ LR(1) ⊂ Non-ambiguous CFG; LL(1) ⊂ LR(1).",
+          "linked_concepts": [
+            "c.03-parsing-bottomup.lr1-items",
+            "c.03-parsing-bottomup.lalr-merge",
+            "c.03-parsing-bottomup.grammar-hierarchy"
+          ],
+          "slide_refs": [
+            {
+              "file": "03-parsing-bottomup.pdf",
+              "pdf_pages": [
+                84,
+                87,
+                94,
+                97
+              ],
+              "section_title": "LR(1) Closure & Hierarchy"
+            }
+          ]
+        },
+        {
+          "id": "tb.04-lr-parsing.lalr-worked",
+          "order": 3,
+          "kind": "worked_example",
+          "title_he": "דוגמה פתורה: חישוב Lookahead ב־Closure של LR(1)",
+          "title_en": "Worked Example: LR(1) Initial State q0",
+          "content": {
+            "he": "נחשב את הפריטים הראשונים ב־q0 עבור S'→S; S→L=R|R; L→*R|id; R→L (מצגת עמ' 86–88).",
+            "en_terms": []
+          },
+          "worked_steps": [
+            {
+              "step_num": 1,
+              "state_ltr": "[S' -> •S, $]  ==>  [S -> •L=R, $],  [S -> •R, $]",
+              "explanation": {
+                "he": "כי β = ε ולכן FIRST(ε$) = {$}.",
+                "en_terms": []
+              }
+            },
+            {
+              "step_num": 2,
+              "state_ltr": "from [S -> •L=R, $]:  add [L -> •*R, =], [L -> •id, =]",
+              "explanation": {
+                "he": "כאן β = '=R', ולכן FIRST('=R$') = {'='}.",
+                "en_terms": []
+              }
+            },
+            {
+              "step_num": 3,
+              "state_ltr": "from [S -> •R, $]:  add [R -> •L, $]  ==>  [L -> •*R, $], [L -> •id, $]",
+              "explanation": {
+                "he": "הפעם β = ε ולכן ה־Lookahead הוא '$', מה שמפריד בין הקשר '=' להקשר '$'!",
+                "en_terms": [
+                  "Lookahead"
+                ]
+              }
+            }
+          ],
+          "linked_concepts": [
+            "c.03-parsing-bottomup.lr1-items"
+          ],
+          "slide_refs": [
+            {
+              "file": "03-parsing-bottomup.pdf",
+              "pdf_pages": [
+                86,
+                87,
+                88,
+                89
+              ],
+              "section_title": "LR(1) Closure q0"
+            }
+          ]
+        }
+      ],
+      "challenges": [
+        {
+          "id": "ch.04-lr-parsing.lr1-closure-basic",
+          "subtopic_id": "04-lr-parsing.lr1-lalr-hierarchy",
+          "order": 1,
+          "tier": "basic",
+          "interaction_type": "set_builder",
+          "prompt": {
+            "he": "נתון פריט LR(1) הבא: [S -> •L = R, $]. אילו Lookaheads מקבלים הפריטים הנוצרים עבור L -> •*R?",
+            "en_terms": [
+              "LR(1)",
+              "Lookaheads"
+            ],
+            "ltr_block": "Item: [S -> •L = R, $]\nProduction: L -> * R | id\nformat: key='LOOKAHEAD(L->•*R)'"
+          },
+          "hints": [
+            {
+              "he": "זהה את β = '= R' ואת a = '$'.",
+              "en_terms": []
+            },
+            {
+              "he": "חשב FIRST('= R $').",
+              "en_terms": [
+                "FIRST"
+              ]
+            }
+          ],
+          "solution_walkthrough": [
+            {
+              "he": "הסמל הראשון ב־β הוא הטרמינל '=', ולכן ה־Lookahead הוא {'='} בלבד (לא '$').",
+              "en_terms": [
+                "Lookahead"
+              ]
+            }
+          ],
+          "grading": {
+            "engine": "set_map_exact",
+            "canonical_sets": {
+              "LOOKAHEAD(L->•*R)": [
+                "="
+              ]
+            },
+            "order_sensitive": false,
+            "epsilon_symbol": "ε",
+            "eof_symbol": "$"
+          },
+          "linked_concepts": [
+            "c.03-parsing-bottomup.lr1-items"
+          ],
+          "linked_traps": [],
+          "exam_refs": [],
+          "xp_reward": 30,
+          "estimated_minutes": 4,
+          "given_artifact_ltr": "answer keys: LOOKAHEAD(L->•*R)"
+        },
+        {
+          "id": "ch.04-lr-parsing.lalr-merge-trap",
+          "subtopic_id": "04-lr-parsing.lr1-lalr-hierarchy",
+          "order": 2,
+          "tier": "trap",
+          "interaction_type": "single_choice",
+          "prompt": {
+            "he": "מלכודת קלאסית ב־LALR(1): אם דקדוק G הוא LR(1) חסר קונפליקטים, איזה קונפליקט חדש עלול להיווצר בעת מיזוג מצבים ל־LALR(1)?",
+            "en_terms": [
+              "LALR(1)",
+              "LR(1)"
+            ]
+          },
+          "options": [
+            {
+              "id": "a",
+              "label": {
+                "he": "רק Reduce/Reduce",
+                "en_terms": [
+                  "Reduce"
+                ]
+              }
+            },
+            {
+              "id": "b",
+              "label": {
+                "he": "אף קונפליקט חדש אינו אפשרי",
+                "en_terms": []
+              }
+            },
+            {
+              "id": "c",
+              "label": {
+                "he": "רק Shift/Reduce",
+                "en_terms": [
+                  "Shift",
+                  "Reduce"
+                ]
+              }
+            },
+            {
+              "id": "d",
+              "label": {
+                "he": "גם Shift/Reduce וגם Reduce/Reduce",
+                "en_terms": [
+                  "Shift",
+                  "Reduce"
+                ]
+              }
+            }
+          ],
+          "hints": [
+            {
+              "he": "לשני מצבים ממוזגים יש את אותה ליבת LR(0) — כלומר אותן קשתות Shift בדיוק!",
+              "en_terms": [
+                "LR(0)",
+                "Shift"
+              ]
+            },
+            {
+              "he": "איחוד Lookaheads עלול לגרום לשני פריטי Reduce לחלוק אותו Lookahead.",
+              "en_terms": [
+                "Lookaheads",
+                "Reduce",
+                "Lookahead"
+              ]
+            }
+          ],
+          "solution_walkthrough": [
+            {
+              "he": "Shift תלוי רק בליבת ה־LR(0), לכן מיזוג לא יוצר Shift/Reduce חדש — הוא עלול לגרום רק ל־Reduce/Reduce חדש.",
+              "en_terms": [
+                "Shift",
+                "LR(0)",
+                "Shift/Reduce",
+                "Reduce/Reduce"
+              ]
+            },
+            {
+              "he": "רק Reduce/Reduce Conflict חדש — לעולם לא Shift/Reduce Conflict חדש.",
+              "en_terms": [
+                "Reduce/Reduce Conflict",
+                "Shift/Reduce Conflict"
+              ]
+            }
+          ],
+          "grading": {
+            "engine": "choice_exact",
+            "correct_option_ids": [
+              "a"
+            ],
+            "distractor_explanations": {
+              "b": {
+                "he": "קיימים דקדוקי LR(1) שאינם LALR(1) בגלל Reduce/Reduce חדש.",
+                "en_terms": [
+                  "LR(1)",
+                  "LALR(1)",
+                  "Reduce/Reduce"
+                ]
+              },
+              "c": {
+                "he": "קונפליקט Shift/Reduce חדש בלתי אפשרי מתמטית במיזוג LALR(1).",
+                "en_terms": [
+                  "Shift/Reduce",
+                  "LALR(1)"
+                ]
+              },
+              "d": {
+                "he": "Shift/Reduce לא יכול להיווצר במיזוג.",
+                "en_terms": [
+                  "Shift/Reduce"
+                ]
+              }
+            }
+          },
+          "linked_concepts": [
+            "c.03-parsing-bottomup.lalr-merge",
+            "c.03-parsing-bottomup.lr1-items"
+          ],
+          "linked_traps": [
+            "t.03-parsing-bottomup.lalr-conflict-myth"
+          ],
+          "exam_refs": [],
+          "xp_reward": 40,
+          "estimated_minutes": 4
+        },
+        {
+          "id": "ch.04-lr-parsing.hierarchy-edge",
+          "subtopic_id": "04-lr-parsing.lr1-lalr-hierarchy",
+          "order": 3,
+          "tier": "edge_case",
+          "interaction_type": "single_choice",
+          "prompt": {
+            "he": "איזו משרשראות ההכלה הבאות נכונה עבור מחלקות הדקדוקים (מצגת עמ' 62, 97)?",
+            "en_terms": []
+          },
+          "options": [
+            {
+              "id": "a",
+              "label": {
+                "he": "LR(1) ⊂ LALR(1) ⊂ SLR(1) ⊂ LR(0)",
+                "en_terms": [
+                  "LR(1)",
+                  "LALR(1)",
+                  "SLR(1)",
+                  "LR(0)"
+                ]
+              }
+            },
+            {
+              "id": "b",
+              "label": {
+                "he": "LR(0) ⊂ SLR(1) = LALR(1) = LR(1)",
+                "en_terms": [
+                  "LR(0)",
+                  "SLR(1)",
+                  "LALR(1)",
+                  "LR(1)"
+                ]
+              }
+            },
+            {
+              "id": "c",
+              "label": {
+                "he": "LR(0) ⊂ SLR(1) ⊂ LALR(1) ⊂ LR(1)",
+                "en_terms": [
+                  "LR(0)",
+                  "SLR(1)",
+                  "LALR(1)",
+                  "LR(1)"
+                ]
+              }
+            },
+            {
+              "id": "d",
+              "label": {
+                "he": "SLR(1) ⊂ LR(0) ⊂ LALR(1) ⊂ LR(1)",
+                "en_terms": [
+                  "SLR(1)",
+                  "LR(0)",
+                  "LALR(1)",
+                  "LR(1)"
+                ]
+              }
+            }
+          ],
+          "hints": [
+            {
+              "he": "ככל שה־Lookahead מדויק יותר, המחלקה גדולה יותר.",
+              "en_terms": [
+                "Lookahead"
+              ]
+            },
+            {
+              "he": "LR(1) חזקה יותר מ־LALR(1) שחזקה מ־SLR(1) שחזקה מ־LR(0).",
+              "en_terms": [
+                "LR(1)",
+                "LALR(1)",
+                "SLR(1)",
+                "LR(0)"
+              ]
+            }
+          ],
+          "solution_walkthrough": [
+            {
+              "he": "כל ההכלות ממש (⊂): LR(0) ⊂ SLR(1) ⊂ LALR(1) ⊂ LR(1) ⊂ Non-ambiguous CFG.",
+              "en_terms": [
+                "LR(0)",
+                "SLR(1)",
+                "LALR(1)",
+                "LR(1)",
+                "Non-ambiguous CFG"
+              ]
+            },
+            {
+              "he": "LR(0) ⊂ SLR(1) ⊂ LALR(1) ⊂ LR(1) ⊂ Non-ambiguous CFG, וגם LL(1) ⊂ LR(1).",
+              "en_terms": [
+                "LR(0)",
+                "SLR(1)",
+                "LALR(1)",
+                "LR(1)",
+                "Non-ambiguous CFG",
+                "LL(1)"
+              ]
+            }
+          ],
+          "grading": {
+            "engine": "choice_exact",
+            "correct_option_ids": [
+              "c"
+            ],
+            "distractor_explanations": {
+              "a": {
+                "he": "הפך את כיוון ההכלה.",
+                "en_terms": []
+              },
+              "b": {
+                "he": "אלו מחלקות שונות ממש.",
+                "en_terms": []
+              },
+              "d": {
+                "he": "ההכלה היא בכיוון ההפוך: כל דקדוק LR(0) הוא גם SLR(1).",
+                "en_terms": [
+                  "LR(0)",
+                  "SLR(1)"
+                ]
+              }
+            }
+          },
+          "linked_concepts": [
+            "c.03-parsing-bottomup.grammar-hierarchy"
+          ],
+          "linked_traps": [],
+          "exam_refs": [],
+          "xp_reward": 35,
+          "estimated_minutes": 3
+        },
+        {
+          "id": "ch.04-lr-parsing.lalr-state-count-exam",
+          "subtopic_id": "04-lr-parsing.lr1-lalr-hierarchy",
+          "order": 4,
+          "tier": "exam_level",
+          "interaction_type": "single_choice",
+          "prompt": {
+            "he": "איזה משפט נכון לגבי מספר המצבים של אוטומט LALR(1) לעומת SLR(1) ו־LR(1) עבור אותו דקדוק?",
+            "en_terms": [
+              "LALR(1)",
+              "SLR(1)",
+              "LR(1)"
+            ]
+          },
+          "options": [
+            {
+              "id": "a",
+              "label": {
+                "he": "יותר מל־SLR(1), וזהה תמיד למספר של LR(1).",
+                "en_terms": [
+                  "SLR(1)",
+                  "LR(1)"
+                ]
+              }
+            },
+            {
+              "id": "b",
+              "label": {
+                "he": "פחות מל־SLR(1), כי ממזגים גם מצבים עם Core שונה.",
+                "en_terms": [
+                  "SLR(1)",
+                  "Core"
+                ]
+              }
+            },
+            {
+              "id": "c",
+              "label": {
+                "he": "תמיד יותר מל־LR(1), בגלל איחוד ה־Lookaheads.",
+                "en_terms": [
+                  "LR(1)",
+                  "Lookaheads"
+                ]
+              }
+            },
+            {
+              "id": "d",
+              "label": {
+                "he": "כמו ל־SLR(1), ובדרך כלל פחות מל־LR(1).",
+                "en_terms": [
+                  "SLR(1)",
+                  "LR(1)"
+                ]
+              }
+            }
+          ],
+          "hints": [
+            {
+              "he": "איך נבנה אוטומט LALR(1)? ממזגים מצבי LR(1) לפי ליבת LR(0).",
+              "en_terms": [
+                "LALR(1)",
+                "LR(1)",
+                "LR(0)"
+              ]
+            },
+            {
+              "he": "לכן כל ליבת LR(0) נגישה מופיעה פעם אחת בדיוק.",
+              "en_terms": [
+                "LR(0)"
+              ]
+            }
+          ],
+          "solution_walkthrough": [
+            {
+              "he": "|States(LR(0))| = |States(SLR(1))| = |States(LALR(1))| ≤ |States(LR(1))|.",
+              "en_terms": []
+            },
+            {
+              "he": "ל־LALR(1) יש בדיוק אותו מספר מצבים כמו ל־LR(0) ול־SLR(1), ובד\"כ הרבה פחות מ־LR(1).",
+              "en_terms": [
+                "LALR(1)",
+                "LR(0)",
+                "SLR(1)",
+                "LR(1)"
+              ]
+            }
+          ],
+          "grading": {
+            "engine": "choice_exact",
+            "correct_option_ids": [
+              "d"
+            ],
+            "distractor_explanations": {
+              "a": {
+                "he": "SLR(1) ו־LALR(1) בנויים על אותם Cores, ולכן מספר המצבים שלהם שווה.",
+                "en_terms": [
+                  "SLR(1)",
+                  "LALR(1)",
+                  "Cores"
+                ]
+              },
+              "b": {
+                "he": "ב־LALR(1) ממזגים רק מצבים עם אותו Core.",
+                "en_terms": [
+                  "LALR(1)",
+                  "Core"
+                ]
+              },
+              "c": {
+                "he": "LALR(1) ממזג מצבים ולכן לעולם אינו גדול יותר מ־LR(1).",
+                "en_terms": [
+                  "LALR(1)",
+                  "LR(1)"
+                ]
+              }
+            }
+          },
+          "linked_concepts": [
+            "c.03-parsing-bottomup.lalr-merge",
+            "c.03-parsing-bottomup.grammar-hierarchy",
+            "c.03-parsing-bottomup.lr1-items"
+          ],
+          "linked_traps": [],
+          "exam_refs": [],
+          "xp_reward": 40,
+          "estimated_minutes": 4
+        }
+      ],
+      "boss_gate": {
+        "min_score_percent": 75,
+        "required_tiers": [
+          "basic",
+          "edge_case",
+          "trap",
+          "exam_level"
+        ]
+      }
+    }
+  ],
+  "topic_exam_simulation": [
+    {
+      "id": "ch.04-lr-parsing.sim-assign-state-count",
+      "subtopic_id": "04-lr-parsing.lr0-closure-goto",
+      "order": 1,
+      "tier": "exam_level",
+      "interaction_type": "automaton_builder",
+      "prompt": {
+        "he": "כמה מצבים יש באוטומט LR(0) של הדקדוק הבא, ואילו קונפליקטים (אם יש) מופיעים בו?",
+        "en_terms": [
+          "LR(0)"
+        ],
+        "ltr_block": "S' -> S\nS  -> L = R | R\nL  -> * R | id\nR  -> L"
+      },
+      "hints": [
+        {
+          "he": "בנו את כל המצבים הנגישים מ־q0 ואחדו מצבים זהים.",
+          "en_terms": [
+            "q0"
+          ]
+        },
+        {
+          "he": "בדקו אם יש מצב שמכיל גם פריט Shift וגם פריט Reduce.",
+          "en_terms": [
+            "Shift",
+            "Reduce"
+          ]
+        }
+      ],
+      "solution_walkthrough": [
+        {
+          "he": "קיימים בדיוק 10 מצבים באוטומט ה־LR(0) (וקונפליקט Shift/Reduce אחד ב־SLR(1) על '=').",
+          "en_terms": [
+            "LR(0)",
+            "Shift/Reduce",
+            "SLR(1)"
+          ]
+        }
+      ],
+      "grading": {
+        "engine": "lr_automaton_equiv",
+        "mode": "LR0",
+        "augmented_grammar": [
+          "S' -> S",
+          "S -> L = R",
+          "S -> R",
+          "L -> * R",
+          "L -> id",
+          "R -> L"
+        ],
+        "canonical_state_count": 10,
+        "expected_conflicts": [
+          {
+            "state_hint": "S->L•=R, R->L•",
+            "symbol": "=",
+            "kind": "shift-reduce"
+          }
+        ]
+      },
+      "linked_concepts": [
+        "c.03-parsing-bottomup.lr0-closure-goto",
+        "c.03-parsing-bottomup.slr1-table"
+      ],
+      "linked_traps": [
+        "t.03-parsing-bottomup.slr-extra-reduce"
+      ],
+      "exam_refs": [
+        {
+          "exam_id": "comp_en_fall26_moedB_0",
+          "question_num": "Q13",
+          "pdf_page": 7
+        }
+      ],
+      "xp_reward": 65,
+      "estimated_minutes": 8
+    },
+    {
+      "id": "ch.04-lr-parsing.sim-ast-on-reduce",
+      "subtopic_id": "04-lr-parsing.slr-tables-and-trace",
+      "order": 2,
+      "tier": "exam_level",
+      "interaction_type": "single_choice",
+      "prompt": {
+        "he": "במנתח Bottom-Up (כגון Bison, מצגת עמ' 101–103), באיזו פעולה בדיוק נבנים צמתי ה־AST?",
+        "en_terms": [
+          "Bottom-Up",
+          "Bison",
+          "AST"
+        ]
+      },
+      "options": [
+        {
+          "id": "a",
+          "label": {
+            "he": "בזמן בניית הטבלה, יחד עם חישוב FOLLOW.",
+            "en_terms": [
+              "FOLLOW"
+            ]
+          }
+        },
+        {
+          "id": "b",
+          "label": {
+            "he": "ב־Reduce, אחרי שכל ילדי הכלל כבר נבנו.",
+            "en_terms": [
+              "Reduce"
+            ]
+          }
+        },
+        {
+          "id": "c",
+          "label": {
+            "he": "ב־Shift, כשכל Token נדחף למחסנית.",
+            "en_terms": [
+              "Shift",
+              "Token"
+            ]
+          }
+        },
+        {
+          "id": "d",
+          "label": {
+            "he": "לפני ה־Parsing, בזמן שה־Lexer קורא את הקלט.",
+            "en_terms": [
+              "Parsing",
+              "Lexer"
+            ]
+          }
+        }
+      ],
+      "hints": [
+        {
+          "he": "המנתח יודע איזה כלל תחבירי באמת התאים רק ברגע שהנקודה מגיעה לסוף צד ימין.",
+          "en_terms": []
+        },
+        {
+          "he": "לכן פעולות סמנטיות ב־Bison מבוצעות ב־Reduce.",
+          "en_terms": [
+            "Bison",
+            "Reduce"
+          ]
+        }
+      ],
+      "solution_walkthrough": [
+        {
+          "he": "ב־LR, בניית AST מתבצעת ב־Reduce (מתאים טבעית ל־S-attributed grammars).",
+          "en_terms": [
+            "LR",
+            "AST",
+            "Reduce",
+            "S-attributed"
+          ]
+        },
+        {
+          "he": "בפעולת Reduce — כאשר כל הילדים בצד ימין של הכלל כבר נותחו והורכבו.",
+          "en_terms": [
+            "Reduce"
+          ]
+        }
+      ],
+      "grading": {
+        "engine": "choice_exact",
+        "correct_option_ids": [
+          "b"
+        ],
+        "distractor_explanations": {
+          "a": {
+            "he": "FOLLOW היא קבוצה מתמטית לזמן בניית הטבלה.",
+            "en_terms": [
+              "FOLLOW"
+            ]
+          },
+          "c": {
+            "he": "ב־Shift רק מעבירים טוקן עלה למחסנית.",
+            "en_terms": [
+              "Shift"
+            ]
+          },
+          "d": {
+            "he": "אין כלל AST לפני Lexing.",
+            "en_terms": [
+              "AST",
+              "Lexing"
+            ]
+          }
+        }
+      },
+      "linked_concepts": [
+        "c.03-parsing-bottomup.slr1-table"
+      ],
+      "linked_traps": [],
+      "exam_refs": [],
+      "xp_reward": 40,
+      "estimated_minutes": 3
+    },
+    {
+      "id": "ch.04-lr-parsing.sim-bison-ambig",
+      "subtopic_id": "04-lr-parsing.lr1-lalr-hierarchy",
+      "order": 3,
+      "tier": "exam_level",
+      "interaction_type": "single_choice",
+      "prompt": {
+        "he": "ב־Bison, כשמשאירים דקדוק עמום E -> E + E | E * E | id ומגדירים %left '+' ומתחתיו (כלומר אחריו — קדימות גבוהה יותר) %left '*', כיצד נפתר קונפליקט Shift/Reduce ב־E + E • * E?",
+        "en_terms": [
+          "Bison",
+          "Shift/Reduce"
+        ],
+        "ltr_block": "%left '+'\n%left '*'"
+      },
+      "options": [
+        {
+          "id": "a",
+          "label": {
+            "he": "Reduce על '+', כי %left מעדיף תמיד את השמאלי.",
+            "en_terms": [
+              "Reduce",
+              "left"
+            ]
+          }
+        },
+        {
+          "id": "b",
+          "label": {
+            "he": "Reduce על '+', כי הוא הוגדר ראשון עם %left.",
+            "en_terms": [
+              "Reduce",
+              "left"
+            ]
+          }
+        },
+        {
+          "id": "c",
+          "label": {
+            "he": "Error, כי שני האופרטורים הם %left ואין הכרעה.",
+            "en_terms": [
+              "Error",
+              "left"
+            ]
+          }
+        },
+        {
+          "id": "d",
+          "label": {
+            "he": "Shift על '*', כי קדימותו גבוהה מזו של '+'.",
+            "en_terms": [
+              "Shift"
+            ]
+          }
+        }
+      ],
+      "hints": [
+        {
+          "he": "בשורת הקלט a + b * c, איזו פעולה צריכה להתבצע קודם?",
+          "en_terms": []
+        },
+        {
+          "he": "כדי לציית לקדימות '*' על פני '+', דוחים את הצמצום של '+' ומבצעים Shift על '*'.",
+          "en_terms": [
+            "Shift"
+          ]
+        }
+      ],
+      "solution_walkthrough": [
+        {
+          "he": "הצהרת קדימות גבוהה יותר ל־'*' פותרת את ה־Shift/Reduce לטובת Shift על '*'.",
+          "en_terms": [
+            "Shift/Reduce",
+            "Shift"
+          ]
+        },
+        {
+          "he": "בוחרים ב־Shift על '*' משום של־'*' קדימות (precedence) גבוהה יותר מל־'+'.",
+          "en_terms": [
+            "Shift"
+          ]
+        }
+      ],
+      "grading": {
+        "engine": "choice_exact",
+        "correct_option_ids": [
+          "d"
+        ],
+        "distractor_explanations": {
+          "a": {
+            "he": "ללא Shift אי אפשר לקרוא את יתרת הביטוי.",
+            "en_terms": [
+              "Shift"
+            ]
+          },
+          "b": {
+            "he": "Reduce על '+' יגרום בטעות לחישוב (a + b) * c.",
+            "en_terms": [
+              "Reduce"
+            ]
+          },
+          "c": {
+            "he": "אין כאן שגיאה מילולית.",
+            "en_terms": []
+          }
+        }
+      },
+      "linked_concepts": [
+        "c.03-parsing-bottomup.lr0-conflicts",
+        "c.03-parsing-bottomup.grammar-hierarchy"
+      ],
+      "linked_traps": [],
+      "exam_refs": [
+        {
+          "exam_id": "jct_5785_semA_moedA_en",
+          "question_num": "Q37-Q38",
+          "pdf_page": 17
+        }
+      ],
+      "xp_reward": 45,
+      "estimated_minutes": 4
+    }
+  ]
+}

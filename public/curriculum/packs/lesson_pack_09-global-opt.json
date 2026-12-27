@@ -1,0 +1,1818 @@
+{
+  "schema_version": "1.0.0",
+  "topic_id": "09-global-opt",
+  "title_he": "אופטימיזציה גלובלית: Data-Flow Analysis, SSA, Dominators ו־LICM (שבועות 12–13 בסילבוס 151131)",
+  "title_en": "Global Optimization: Data-Flow, Fixpoints, SSA, Dominators & LICM",
+  "ui_direction": "rtl",
+  "technical_terms_language": "en",
+  "intro_scene_3d": {
+    "zone_id": "zone_lattice_citadel",
+    "ambient_theme": "indigo_crystal_fixpoint",
+    "narrative_he": {
+      "he": "בשבועות 12–13 — שיא הקורס 151131 — אנו מפעילים אנליזות גלובליות על כל ה־CFG: Data-Flow Analysis (Reaching Definitions, Live Variables, Available Expressions) מעל Lattices ו־Kleene Fixpoint, ייצוג SSA עם פונקציות Φ, מציאת Dominators ו־Back Edges, והזזת קוד מחוץ ללולאות (Loop-Invariant Code Motion — LICM) ו־Strength Reduction. הערת מקור (missing_from_slides): כל מושגי הליבה מכוסים ב־07-analysis.pdf (84 עמ') ו־08-optimizations.pdf (61 עמ'), כאשר הפער היחיד הקשור לאופטימיזציות (gap.08-optimizations.basic-block-dag) כבר הושלם בחבילת שבוע 11 (08-basic-blocks).",
+      "en_terms": [
+        "CFG",
+        "Data-Flow Analysis",
+        "Reaching Definitions",
+        "Live Variables",
+        "Available Expressions",
+        "Lattices",
+        "Kleene Fixpoint",
+        "SSA",
+        "Dominators",
+        "Back Edges",
+        "Loop-Invariant Code Motion",
+        "LICM",
+        "Strength Reduction"
+      ]
+    }
+  },
+  "subtopic_modules": [
+    {
+      "subtopic_id": "09-global-opt.dataflow-fixpoint",
+      "unlock_requires": [],
+      "teaching_module": [
+        {
+          "id": "tb.09-global-opt.df-intuition",
+          "order": 1,
+          "kind": "intuition",
+          "title_he": "Lattices, קירוב שמרני ו־Kleene Fixpoint",
+          "title_en": "Intuition: Over-Approximation & Fixed-Point Iteration",
+          "content": {
+            "he": "Static Analysis מקרבת באופן שמרני (over-approximation) את כל נתיבי הריצה האפשריים. מגדירים משוואות IN/OUT מעל Lattice עם פונקציית מעבר מונוטונית ומריצים איטרציות עד Fixpoint (למשל משפט Knaster-Tarski ו־Kleene Fixed-Point Theorem).",
+            "en_terms": [
+              "Static Analysis",
+              "over-approximation",
+              "Lattice",
+              "Fixpoint",
+              "Knaster-Tarski",
+              "Kleene Fixed-Point Theorem"
+            ]
+          },
+          "linked_concepts": [
+            "c.07-analysis.lattices-kleene"
+          ],
+          "slide_refs": [
+            {
+              "file": "07-analysis.pdf",
+              "pdf_pages": [
+                9,
+                10,
+                27,
+                46,
+                48,
+                49,
+                62
+              ],
+              "section_title": "Lattices, Knaster-Tarski & Kleene Fixpoint"
+            }
+          ]
+        },
+        {
+          "id": "tb.09-global-opt.df-def",
+          "order": 2,
+          "kind": "formal_definition",
+          "title_he": "השוואת שלוש האנליזות: Reaching Defs, Live Variables ו־Available Exprs",
+          "title_en": "Formal Data-Flow Equations (May vs Must, Forward vs Backward)",
+          "content": {
+            "he": "Reaching Definitions (forward, May, ⋃) ו־Live Variables (backward, May, ⋃) מאתחלים ב־∅ (Bottom) ומתכנסים כלפי מעלה ל־Least Fixed Point. Available Expressions (forward, Must, ⋂) ו־Dominators (forward, Must, ⋂) מאתחלים צמתי פנים ב־U (Top) ומתכנסים כלפי מטה ל־Greatest Fixed Point, ואילו צומת הכניסה מתחיל ב־∅ (ב־Dominators: in(entry)=∅, out(entry)={entry}).",
+            "en_terms": [
+              "Reaching Definitions",
+              "Live Variables",
+              "Available Expressions",
+              "Dominators",
+              "Bottom",
+              "Least Fixed Point",
+              "Top",
+              "Greatest Fixed Point"
+            ]
+          },
+          "en_definition_box": "RD (fwd, May, ⋃): in(b)=⋃out(p), out(b)=(in(b)\\kill)∪gen; init ∅ (Bottom → LFP). Liveness (bwd, May, ⋃): out(b)=⋃in(s), in(b)=(out(b)\\def)∪use; init ∅ (Bottom → LFP). AvailExpr (fwd, Must, ⋂): in(b)=⋂out(p), out(b)=(in(b)\\kill)∪gen; init entry=∅, interior=U (Top → GFP). Dominators (fwd, Must, ⋂): in(b)=⋂out(p), out(b)=in(b)∪{b}; init in(entry)=∅, interior=V (Top → GFP).",
+          "linked_concepts": [
+            "c.07-analysis.reaching-defs",
+            "c.07-analysis.liveness",
+            "c.07-analysis.available-expr"
+          ],
+          "slide_refs": [
+            {
+              "file": "07-analysis.pdf",
+              "pdf_pages": [
+                38,
+                39,
+                68,
+                70,
+                73,
+                74,
+                76,
+                77,
+                80,
+                81,
+                82
+              ],
+              "section_title": "Data-Flow Analyses Summary"
+            }
+          ]
+        },
+        {
+          "id": "tb.09-global-opt.df-worked",
+          "order": 3,
+          "kind": "worked_example",
+          "title_he": "דוגמה פתורה: השמה עצמית x := x + 1 ב־Liveness",
+          "title_en": "Worked Example: Liveness Order of def vs use",
+          "content": {
+            "he": "המלכודת הנפוצה ביותר ב־Liveness: מה קורה ל־x בכניסה לשורה x := x + 1 כש־x אינו חי ביציאה?",
+            "en_terms": [
+              "Liveness"
+            ]
+          },
+          "worked_steps": [
+            {
+              "step_num": 1,
+              "state_ltr": "IN(B) = (OUT(B) \\ {x}) ∪ {x}",
+              "explanation": {
+                "he": "קודם מחסרים את ההגדרה (kill={x}) ורק אחר כך מאחדים עם השימושים (use={x}).",
+                "en_terms": [
+                  "kill",
+                  "use"
+                ]
+              }
+            },
+            {
+              "step_num": 2,
+              "state_ltr": "Result: x ∈ IN(B) even when x ∉ OUT(B)!",
+              "explanation": {
+                "he": "משום שה־RHS קורא את הערך הישן של x לפני הכתיבה אליו.",
+                "en_terms": [
+                  "RHS"
+                ]
+              }
+            }
+          ],
+          "linked_concepts": [
+            "c.07-analysis.liveness"
+          ],
+          "slide_refs": [
+            {
+              "file": "07-analysis.pdf",
+              "pdf_pages": [
+                68,
+                70,
+                73
+              ],
+              "section_title": "Live Variables Transfer Function"
+            }
+          ]
+        }
+      ],
+      "challenges": [
+        {
+          "id": "ch.09-global-opt.reaching-defs-basic",
+          "subtopic_id": "09-global-opt.dataflow-fixpoint",
+          "order": 1,
+          "tier": "basic",
+          "interaction_type": "table_fill",
+          "prompt": {
+            "he": "חשב את נקודת השבת (IN/OUT) של Reaching Definitions עבור B1 (d1: x := 1) -> B2 (d2: x := 2).",
+            "en_terms": [
+              "Reaching Definitions"
+            ],
+            "ltr_block": "B1: d1: x := 1  (gen={d1}, kill={d1,d2})\nB2: d2: x := 2  (gen={d2}, kill={d1,d2})\nedge: B1 -> B2"
+          },
+          "hints": [
+            {
+              "he": "OUT = gen ∪ (IN − kill).",
+              "en_terms": [
+                "OUT",
+                "gen",
+                "IN",
+                "kill)"
+              ]
+            },
+            {
+              "he": "התחילו מבלוק הכניסה, שבו IN ריק.",
+              "en_terms": [
+                "IN"
+              ]
+            }
+          ],
+          "solution_walkthrough": [
+            {
+              "he": "IN: B1={}, B2={d1}; OUT: B1={d1}, B2={d2}.",
+              "en_terms": []
+            }
+          ],
+          "grading": {
+            "engine": "dataflow_fixpoint_exact",
+            "analysis": "reaching_defs",
+            "direction": "forward",
+            "expected_in": {
+              "B1": [],
+              "B2": [
+                "d1"
+              ]
+            },
+            "expected_out": {
+              "B1": [
+                "d1"
+              ],
+              "B2": [
+                "d2"
+              ]
+            },
+            "required_iterations_min": 1
+          },
+          "linked_concepts": [
+            "c.07-analysis.reaching-defs"
+          ],
+          "linked_traps": [],
+          "exam_refs": [],
+          "xp_reward": 35,
+          "estimated_minutes": 4
+        },
+        {
+          "id": "ch.09-global-opt.liveness-selfref-trap",
+          "subtopic_id": "09-global-opt.dataflow-fixpoint",
+          "order": 2,
+          "tier": "trap",
+          "interaction_type": "table_fill",
+          "prompt": {
+            "he": "מלכודת Liveness: עבור בלוק יחיד B1: x := x + 1 כאשר OUT(B1) = {y}, מצא את IN(B1) ו־OUT(B1).",
+            "en_terms": [
+              "Liveness"
+            ],
+            "ltr_block": "B1: x := x + 1   (def={x}, use={x})\nOUT(B1) = {y}"
+          },
+          "hints": [
+            {
+              "he": "השתמש בסדר התקני: IN(B1) = (OUT(B1) \\ def) ∪ use.",
+              "en_terms": [
+                "def",
+                "use"
+              ]
+            },
+            {
+              "he": "use={x} מחזיר את x לתוך IN(B1)!",
+              "en_terms": [
+                "use"
+              ]
+            }
+          ],
+          "solution_walkthrough": [
+            {
+              "he": "OUT(B1)={y}, IN(B1)=({y}\\{x})∪{x}={x, y}.",
+              "en_terms": []
+            }
+          ],
+          "grading": {
+            "engine": "dataflow_fixpoint_exact",
+            "analysis": "liveness",
+            "direction": "backward",
+            "expected_in": {
+              "B1": [
+                "x",
+                "y"
+              ]
+            },
+            "expected_out": {
+              "B1": [
+                "y"
+              ]
+            },
+            "required_iterations_min": 1
+          },
+          "linked_concepts": [
+            "c.07-analysis.liveness"
+          ],
+          "linked_traps": [
+            "t.07-analysis.liveness-order-def-use"
+          ],
+          "exam_refs": [],
+          "xp_reward": 40,
+          "estimated_minutes": 4
+        },
+        {
+          "id": "ch.09-global-opt.avail-expr-init-trap",
+          "subtopic_id": "09-global-opt.dataflow-fixpoint",
+          "order": 3,
+          "tier": "edge_case",
+          "interaction_type": "single_choice",
+          "prompt": {
+            "he": "מלכודת Must Analysis: באלגוריתם Available Expressions (חיתוך ⋂), כיצד חייבים לאתחל את OUT של צמתי הפנים (interior nodes) לפני האיטרציה הראשונה?",
+            "en_terms": [
+              "Must Analysis",
+              "Available Expressions"
+            ]
+          },
+          "options": [
+            {
+              "id": "a",
+              "label": {
+                "he": "בקבוצה kill של כל בלוק, והחיתוך ימלא אותה.",
+                "en_terms": [
+                  "kill"
+                ]
+              }
+            },
+            {
+              "id": "b",
+              "label": {
+                "he": "בקבוצה הריקה ∅, כמו ב־Reaching Definitions.",
+                "en_terms": [
+                  "Reaching Definitions"
+                ]
+              }
+            },
+            {
+              "id": "c",
+              "label": {
+                "he": "בקבוצה המלאה U של כל הביטויים.",
+                "en_terms": [
+                  "U"
+                ]
+              }
+            },
+            {
+              "id": "d",
+              "label": {
+                "he": "בקבוצה gen של כל בלוק, בלי להתחשב ב־kill.",
+                "en_terms": [
+                  "gen",
+                  "kill"
+                ]
+              }
+            }
+          ],
+          "hints": [
+            {
+              "he": "מהו איבר היחידה של פעולת החיתוך ⋂?",
+              "en_terms": []
+            },
+            {
+              "he": "∅ ⋂ A = ∅ תמיד — לכן חייבים להתחיל מ־U.",
+              "en_terms": []
+            }
+          ],
+          "solution_walkthrough": [
+            {
+              "he": "ב־Available Expressions (Must analysis): entry=∅ וצמתי הפנים מאותחלים ל־U (Top).",
+              "en_terms": [
+                "Available Expressions",
+                "Top"
+              ]
+            },
+            {
+              "he": "בקבוצה המלאה U (כל הביטויים — Top), משום ש־x ⋂ U = x. אתחול ב־∅ יתקע את החיתוך ב־∅ לעולם בלולאות.",
+              "en_terms": [
+                "Top"
+              ]
+            }
+          ],
+          "grading": {
+            "engine": "choice_exact",
+            "correct_option_ids": [
+              "c"
+            ],
+            "distractor_explanations": {
+              "a": {
+                "he": "דווקא לשם כך משתמשים באתחול U ובאיטרציות Fixpoint.",
+                "en_terms": [
+                  "Fixpoint"
+                ]
+              },
+              "b": {
+                "he": "∅ מאפס את כל החיתוכים בלולאות ויוצר תוצאה שגויה (לא מדויקת).",
+                "en_terms": []
+              },
+              "d": {
+                "he": "אינו מונוטוני או מוגדר היטב.",
+                "en_terms": []
+              }
+            }
+          },
+          "linked_concepts": [
+            "c.07-analysis.available-expr"
+          ],
+          "linked_traps": [
+            "t.07-analysis.avail-expr-init-top"
+          ],
+          "exam_refs": [],
+          "xp_reward": 40,
+          "estimated_minutes": 4
+        },
+        {
+          "id": "ch.09-global-opt.kleene-lattice-exam",
+          "subtopic_id": "09-global-opt.dataflow-fixpoint",
+          "order": 4,
+          "tier": "exam_level",
+          "interaction_type": "single_choice",
+          "prompt": {
+            "he": "איזה תנאי מבטיח לפי Kleene Fixed-Point Theorem שאיטרציות Data-Flow (ב־May analysis המתחילה מ־⊥ = ∅) יתכנסו בזמן סופי ל־Least Fixed Point?",
+            "en_terms": [
+              "Kleene Fixed-Point Theorem",
+              "Data-Flow",
+              "May analysis",
+              "Least Fixed Point"
+            ]
+          },
+          "options": [
+            {
+              "id": "a",
+              "label": {
+                "he": "ה־CFG של התוכנית אינו מכיל אף לולאה.",
+                "en_terms": [
+                  "CFG"
+                ]
+              }
+            },
+            {
+              "id": "b",
+              "label": {
+                "he": "F היא פונקציה קבועה שאינה תלויה בקלט.",
+                "en_terms": [
+                  "F"
+                ]
+              }
+            },
+            {
+              "id": "c",
+              "label": {
+                "he": "F מונוטונית וה־Lattice בעל גובה סופי.",
+                "en_terms": [
+                  "F",
+                  "Lattice"
+                ]
+              }
+            },
+            {
+              "id": "d",
+              "label": {
+                "he": "F מוגדרת רק באמצעות פעולות איחוד וחיבור.",
+                "en_terms": [
+                  "F"
+                ]
+              }
+            }
+          ],
+          "hints": [
+            {
+              "he": "עיין ב־07-analysis.pdf עמ' 48–50.",
+              "en_terms": []
+            },
+            {
+              "he": "מונוטוניות + שרשראות סופיות מבטיחות עצירה והתכנסות.",
+              "en_terms": []
+            }
+          ],
+          "solution_walkthrough": [
+            {
+              "he": "פונקציה מונוטונית מעל Lattice בגובה סופי מתכנסת בהכרח בזמן סופי: כלפי מעלה מ־⊥ ל־Least Fixed Point (May / ⋃), או באופן דואלי כלפי מטה מ־⊤ ל־Greatest Fixed Point (Must / ⋂).",
+              "en_terms": [
+                "Lattice",
+                "Least Fixed Point",
+                "Greatest Fixed Point"
+              ]
+            },
+            {
+              "he": "פונקציית המעבר F מונוטונית (order-preserving) וה־Lattice בעל גובה סופי (אין שרשרת עולה אינסופית).",
+              "en_terms": [
+                "order-preserving",
+                "Lattice"
+              ]
+            }
+          ],
+          "grading": {
+            "engine": "choice_exact",
+            "correct_option_ids": [
+              "c"
+            ],
+            "distractor_explanations": {
+              "a": {
+                "he": "Fixpoint מיועד בדיוק ל־CFG עם לולאות.",
+                "en_terms": [
+                  "Fixpoint",
+                  "CFG"
+                ]
+              },
+              "b": {
+                "he": "פונקציה קבועה אינה נדרשת — נדרשת מונוטוניות.",
+                "en_terms": []
+              },
+              "d": {
+                "he": "לא רלוונטי לתכונת ההתכנסות.",
+                "en_terms": []
+              }
+            }
+          },
+          "linked_concepts": [
+            "c.07-analysis.lattices-kleene"
+          ],
+          "linked_traps": [],
+          "exam_refs": [],
+          "xp_reward": 40,
+          "estimated_minutes": 4
+        }
+      ],
+      "boss_gate": {
+        "min_score_percent": 75,
+        "required_tiers": [
+          "basic",
+          "edge_case",
+          "trap",
+          "exam_level"
+        ]
+      }
+    },
+    {
+      "subtopic_id": "09-global-opt.ssa-and-cse",
+      "unlock_requires": [
+        "09-global-opt.dataflow-fixpoint"
+      ],
+      "teaching_module": [
+        {
+          "id": "tb.09-global-opt.ssa-intuition",
+          "order": 1,
+          "kind": "intuition",
+          "title_he": "מהו SSA (Static Single-Assignment) ולמה משתמשים ב־Φ?",
+          "title_en": "Intuition: Single Static Assignment & Phi Functions",
+          "content": {
+            "he": "ב־SSA כל השמה כותבת למשתנה חדש וייחודי (x1, x2, x3), וכל משתנה מקבל השמה אחת בלבד בקוד המקור. בנקודת מיזוג (merge point) אחרי if/else או בכניסה ללולאה, מציבים פונקציית Φ שבוחרת את הגרסה לפי הבלוק שממנו הגענו.",
+            "en_terms": [
+              "SSA",
+              "merge point"
+            ]
+          },
+          "linked_concepts": [
+            "c.08-optimizations.ssa-phi"
+          ],
+          "slide_refs": [
+            {
+              "file": "08-optimizations.pdf",
+              "pdf_pages": [
+                10,
+                11,
+                12,
+                13,
+                14
+              ],
+              "section_title": "Static Single-Assignment Form (SSA)"
+            }
+          ]
+        },
+        {
+          "id": "tb.09-global-opt.ssa-def",
+          "order": 2,
+          "kind": "formal_definition",
+          "title_he": "Aliasing במערכים ב־SSA ו־CSE (Common Subexpression Elimination)",
+          "title_en": "Formal Rule: Array Versioning in SSA & Local CSE",
+          "content": {
+            "he": "כשכותבים לאיבר מערך a[i] := x ב־SSA, בגלל בעיית Aliasing (לא יודעים אם i == j) מייצרים שם חדש עבור כל המערך (a2)! ב־CSE מבטלים חישובים חוזרים רק כשערכי האופרנדים לא השתנו בינתיים.",
+            "en_terms": [
+              "SSA",
+              "Aliasing",
+              "CSE"
+            ]
+          },
+          "en_definition_box": "SSA: every variable assigned exactly once. At CFG join: x3 = Phi(x1, x2). Array store in SSA: modifying any element creates a new array version name (e.g. a1 -> a2) to stay sound under aliasing. CSE: reuse previous expr value only while all operand versions match.",
+          "linked_concepts": [
+            "c.08-optimizations.ssa-phi",
+            "c.08-optimizations.block-dag"
+          ],
+          "slide_refs": [
+            {
+              "file": "08-optimizations.pdf",
+              "pdf_pages": [
+                9,
+                15,
+                16,
+                17,
+                18,
+                19
+              ],
+              "section_title": "CSE & Array Aliasing in SSA"
+            }
+          ]
+        },
+        {
+          "id": "tb.09-global-opt.cse-worked",
+          "order": 3,
+          "kind": "worked_example",
+          "title_he": "דוגמה פתורה: מיזוג Φ אחרי ענף if-else",
+          "title_en": "Worked Example: Placing Phi at Merge Block",
+          "content": {
+            "he": "נראה כיצד מתרגמים השמה מותנית ל־SSA.",
+            "en_terms": [
+              "SSA"
+            ]
+          },
+          "worked_steps": [
+            {
+              "step_num": 1,
+              "state_ltr": "if (flag) { x1 := 1; } else { x2 := 2; }",
+              "explanation": {
+                "he": "לכל ענף גרסה ייחודית של x.",
+                "en_terms": []
+              }
+            },
+            {
+              "step_num": 2,
+              "state_ltr": "merge: x3 := Phi(x1, x2)",
+              "explanation": {
+                "he": "פונקציית Phi מאחדת את שני המקורות בהתאם לענף שבוצע.",
+                "en_terms": [
+                  "Phi"
+                ]
+              }
+            }
+          ],
+          "linked_concepts": [
+            "c.08-optimizations.ssa-phi"
+          ],
+          "slide_refs": [
+            {
+              "file": "08-optimizations.pdf",
+              "pdf_pages": [
+                11,
+                12
+              ],
+              "section_title": "SSA Branches & Loops"
+            }
+          ]
+        }
+      ],
+      "challenges": [
+        {
+          "id": "ch.09-global-opt.ssa-branch-phi-basic",
+          "subtopic_id": "09-global-opt.ssa-and-cse",
+          "order": 1,
+          "tier": "basic",
+          "interaction_type": "single_choice",
+          "prompt": {
+            "he": "בקוד SSA שבו בענף then מוגדר x1 := 5 ובענף else מוגדר x2 := 9, מה נכתב בתחילת בלוק המיזוג (merge)?",
+            "en_terms": [
+              "SSA",
+              "merge"
+            ]
+          },
+          "options": [
+            {
+              "id": "a",
+              "label": {
+                "he": "x3 := x1 + x2",
+                "en_terms": [
+                  "x3",
+                  "x1",
+                  "x2"
+                ]
+              }
+            },
+            {
+              "id": "b",
+              "label": {
+                "he": "x3 := Φ(x1, x2)",
+                "en_terms": [
+                  "x3",
+                  "x1",
+                  "x2)"
+                ]
+              }
+            },
+            {
+              "id": "c",
+              "label": {
+                "he": "x3 := x1",
+                "en_terms": [
+                  "x3",
+                  "x1"
+                ]
+              }
+            },
+            {
+              "id": "d",
+              "label": {
+                "he": "x1 := x2",
+                "en_terms": [
+                  "x1",
+                  "x2"
+                ]
+              }
+            }
+          ],
+          "hints": [
+            {
+              "he": "ב־SSA אסור לכתוב פעמיים לאותו משתנה x1.",
+              "en_terms": [
+                "SSA"
+              ]
+            },
+            {
+              "he": "השתמש בפונקציית Φ ליצירת שם חדש x3.",
+              "en_terms": []
+            }
+          ],
+          "solution_walkthrough": [
+            {
+              "he": "x3 := Φ(x1, x2) שומרת על חוק ההשמה היחידה ב־SSA.",
+              "en_terms": [
+                "SSA"
+              ]
+            },
+            {
+              "he": "x3 := Φ(x1, x2) — בחירת הגרסה בהתאם לענף שממנו הגענו.",
+              "en_terms": []
+            }
+          ],
+          "grading": {
+            "engine": "choice_exact",
+            "correct_option_ids": [
+              "b"
+            ],
+            "distractor_explanations": {
+              "a": {
+                "he": "משנה את משמעות הקוד.",
+                "en_terms": []
+              },
+              "c": {
+                "he": "שגוי אם הענף שבוצע היה else.",
+                "en_terms": [
+                  "else"
+                ]
+              },
+              "d": {
+                "he": "מפר SSA כי כותב מחדש ל־x1.",
+                "en_terms": [
+                  "SSA"
+                ]
+              }
+            }
+          },
+          "linked_concepts": [
+            "c.08-optimizations.ssa-phi"
+          ],
+          "linked_traps": [],
+          "exam_refs": [],
+          "xp_reward": 25,
+          "estimated_minutes": 3
+        },
+        {
+          "id": "ch.09-global-opt.ssa-alias-edge",
+          "subtopic_id": "09-global-opt.ssa-and-cse",
+          "order": 2,
+          "tier": "edge_case",
+          "interaction_type": "single_choice",
+          "prompt": {
+            "he": "כיצד מתמודד ייצוג SSA (08-optimizations.pdf עמ' 18–19) עם שינוי איבר מערך a[i] := 7 כשלא ידוע אם i == j?",
+            "en_terms": [
+              "SSA"
+            ]
+          },
+          "options": [
+            {
+              "id": "a",
+              "label": {
+                "he": "יוצר גרסה חדשה של המערך כולו.",
+                "en_terms": []
+              }
+            },
+            {
+              "id": "b",
+              "label": {
+                "he": "יוצר גרסה חדשה רק לאיבר a[i].",
+                "en_terms": [
+                  "a",
+                  "i"
+                ]
+              }
+            },
+            {
+              "id": "c",
+              "label": {
+                "he": "משאיר את a ללא גרסאות ב־SSA.",
+                "en_terms": [
+                  "a",
+                  "SSA"
+                ]
+              }
+            },
+            {
+              "id": "d",
+              "label": {
+                "he": "מניח ש־i ≠ j ושומר את הגרסאות.",
+                "en_terms": [
+                  "i",
+                  "j"
+                ]
+              }
+            }
+          ],
+          "hints": [
+            {
+              "he": "בזמן קומפילציה לא ידועים ערכי אינדקסים דינמיים i ו־j.",
+              "en_terms": []
+            },
+            {
+              "he": "הפתרון השמרני הוא יצירת שם גרסה חדש לכל המערך.",
+              "en_terms": []
+            }
+          ],
+          "solution_walkthrough": [
+            {
+              "he": "כל כתיבה למערך יוצרת גרסה חדשה (a2) המייצגת את המערך המעודכן.",
+              "en_terms": []
+            },
+            {
+              "he": "מייצר גרסה חדשה (שם חדש) עבור כל המערך כולו, כדי להישאר תקף ושמרני מול Aliasing.",
+              "en_terms": [
+                "Aliasing"
+              ]
+            }
+          ],
+          "grading": {
+            "engine": "choice_exact",
+            "correct_option_ids": [
+              "a"
+            ],
+            "distractor_explanations": {
+              "b": {
+                "he": "היה גורם לשגיאות אופטימיזציה.",
+                "en_terms": []
+              },
+              "c": {
+                "he": "חסר היגיון.",
+                "en_terms": []
+              },
+              "d": {
+                "he": "לא בטוח ללא Alias Analysis.",
+                "en_terms": [
+                  "Alias Analysis"
+                ]
+              }
+            }
+          },
+          "linked_concepts": [
+            "c.08-optimizations.ssa-phi"
+          ],
+          "linked_traps": [],
+          "exam_refs": [],
+          "xp_reward": 35,
+          "estimated_minutes": 4
+        },
+        {
+          "id": "ch.09-global-opt.cse-dag-trap",
+          "subtopic_id": "09-global-opt.ssa-and-cse",
+          "order": 3,
+          "tier": "trap",
+          "interaction_type": "set_builder",
+          "prompt": {
+            "he": "בקטע מ־08-optimizations.pdf עמ' 15–17: אילו גרסאות b ו־c נקראות בשורה 3?",
+            "en_terms": [],
+            "ltr_block": "1: a1 := b0 + c0\n2: b1 := a1 - d0\n3: c1 := b1 + c0\nformat: key='rhs_line_3'"
+          },
+          "hints": [
+            {
+              "he": "שורה 2 שינתה את b מ־b0 ל־b1.",
+              "en_terms": []
+            },
+            {
+              "he": "c לא השתנה עדיין ולכן הוא עדיין c0.",
+              "en_terms": []
+            }
+          ],
+          "solution_walkthrough": [
+            {
+              "he": "שורה 3 קוראת את b1 ו־c0 — ולכן אי אפשר להחליף b1 + c0 ב־a1 (שחישב b0 + c0)!",
+              "en_terms": []
+            }
+          ],
+          "grading": {
+            "engine": "set_map_exact",
+            "canonical_sets": {
+              "rhs_line_3": [
+                "b1",
+                "c0"
+              ]
+            },
+            "order_sensitive": false,
+            "epsilon_symbol": "ε",
+            "eof_symbol": "$"
+          },
+          "linked_concepts": [
+            "c.08-optimizations.block-dag"
+          ],
+          "linked_traps": [],
+          "exam_refs": [],
+          "xp_reward": 35,
+          "estimated_minutes": 4,
+          "given_artifact_ltr": "answer keys: rhs_line_3"
+        },
+        {
+          "id": "ch.09-global-opt.ssa-benefits-exam",
+          "subtopic_id": "09-global-opt.ssa-and-cse",
+          "order": 4,
+          "tier": "exam_level",
+          "interaction_type": "single_choice",
+          "prompt": {
+            "he": "איזה יתרון מרכזי נותן ייצוג SSA (08-optimizations.pdf עמ' 14) לאופטימיזציות כמו Constant Propagation ו־Copy Propagation?",
+            "en_terms": [
+              "SSA",
+              "Constant Propagation",
+              "Copy Propagation"
+            ]
+          },
+          "options": [
+            {
+              "id": "a",
+              "label": {
+                "he": "כל שם מקבל רגיסטר, ולכן אין צורך בהקצאה.",
+                "en_terms": []
+              }
+            },
+            {
+              "id": "b",
+              "label": {
+                "he": "ה־Parsing וניתוח הטיפוסים הופכים למיותרים.",
+                "en_terms": [
+                  "Parsing"
+                ]
+              }
+            },
+            {
+              "id": "c",
+              "label": {
+                "he": "לכל שם יש הגדרה אחת, ולכן ההחלפה בטוחה.",
+                "en_terms": []
+              }
+            },
+            {
+              "id": "d",
+              "label": {
+                "he": "מספר השמות קטן, ולכן יש פחות מה לנתח.",
+                "en_terms": []
+              }
+            }
+          ],
+          "hints": [
+            {
+              "he": "כשכל שם מוגדר פעם אחת, היחס בין הגדרה לשימוש חד-משמעי.",
+              "en_terms": []
+            },
+            {
+              "he": "זה הופך Copy/Constant Propagation לפשוטים ומהירים.",
+              "en_terms": [
+                "Copy/Constant Propagation"
+              ]
+            }
+          ],
+          "solution_walkthrough": [
+            {
+              "he": "ייחוד ההגדרות (def-use) הופך אופטימיזציות מבוססות-זרימת-נתונים ליעילות ופשוטות בהרבה.",
+              "en_terms": [
+                "def-use"
+              ]
+            },
+            {
+              "he": "לכל משתנה יש הגדרה יחידה ומוכחת (def-use chains מפורשות), כך שאפשר להחליף שימושים בבטחה בלי לחשוש מהגדרה מחדש.",
+              "en_terms": [
+                "def-use chains"
+              ]
+            }
+          ],
+          "grading": {
+            "engine": "choice_exact",
+            "correct_option_ids": [
+              "c"
+            ],
+            "distractor_explanations": {
+              "a": {
+                "he": "בסוף התהליך עדיין צריך להקצות רגיסטרים פיזיים.",
+                "en_terms": []
+              },
+              "b": {
+                "he": "SSA נבנה הרבה אחרי Parsing.",
+                "en_terms": [
+                  "SSA",
+                  "Parsing"
+                ]
+              },
+              "d": {
+                "he": "להפך — SSA מוסיף שמות גרסה חדשים.",
+                "en_terms": [
+                  "SSA"
+                ]
+              }
+            }
+          },
+          "linked_concepts": [
+            "c.08-optimizations.ssa-phi",
+            "c.08-optimizations.block-dag",
+            "c.07-analysis.reaching-defs"
+          ],
+          "linked_traps": [],
+          "exam_refs": [],
+          "xp_reward": 40,
+          "estimated_minutes": 4
+        }
+      ],
+      "boss_gate": {
+        "min_score_percent": 75,
+        "required_tiers": [
+          "basic",
+          "edge_case",
+          "trap",
+          "exam_level"
+        ]
+      }
+    },
+    {
+      "subtopic_id": "09-global-opt.dominators-licm-loops",
+      "unlock_requires": [
+        "09-global-opt.ssa-and-cse"
+      ],
+      "teaching_module": [
+        {
+          "id": "tb.09-global-opt.dom-intuition",
+          "order": 1,
+          "kind": "intuition",
+          "title_he": "Dominators ו־Back Edges לזיהוי לולאות ב־CFG",
+          "title_en": "Intuition: Dominance & Natural Loop Detection",
+          "content": {
+            "he": "צומת u שולט (dominates) בצומת v אם כל נתיב מהכניסה ל־CFG אל v עובר דרך u. קשת t -> h נקראת Back Edge אם ורק אם h שולט ב־t — כך מזהים לולאות באופן פורמלי גם בקוד מכונה עם goto.",
+            "en_terms": [
+              "dominates",
+              "CFG",
+              "Back Edge",
+              "goto"
+            ]
+          },
+          "linked_concepts": [
+            "c.08-optimizations.dominators-licm"
+          ],
+          "slide_refs": [
+            {
+              "file": "08-optimizations.pdf",
+              "pdf_pages": [
+                30,
+                31,
+                32,
+                33,
+                34,
+                35,
+                36,
+                37
+              ],
+              "section_title": "Dominators & Back Edges"
+            }
+          ]
+        },
+        {
+          "id": "tb.09-global-opt.licm-def",
+          "order": 2,
+          "kind": "formal_definition",
+          "title_he": "תנאי הבטיחות של LICM וכללי Strength Reduction",
+          "title_en": "Formal Safety Rules: Valid Code Motion (LICM) & Strength Reduction",
+          "content": {
+            "he": "מותר להוציא חישוב Loop-Invariant מהגוף אל ה־pre-header רק אם מתקיימים תנאי בטיחות (כגון: d שולט בכל יציאות הלולאה שבהן a חי, ו־d הוא ההגדרה היחידה של a בלולאה). אחרת, בלולאה עם 0 איטרציות עלול להיווצר ערך שגוי או חריגה! ב־Strength Reduction מחליפים כפל יקר (t := 4 * i) בחיבור זול (t := t + 4).",
+            "en_terms": [
+              "Loop-Invariant",
+              "pre-header",
+              "Strength Reduction"
+            ]
+          },
+          "en_definition_box": "Dominators: in(b)=⋂{out(p)|p∈pred(b)}, out(b)=in(b)∪{b}. Back edge: t->h where h∈dom(t). Valid LICM hoist of d: a:=b op c to pre-header requires: (1) d dominates all loop exits where a is live, AND (2) d is the only definition of a in the loop (and safe against exceptions/zero-trip).",
+          "linked_concepts": [
+            "c.08-optimizations.dominators-licm"
+          ],
+          "slide_refs": [
+            {
+              "file": "08-optimizations.pdf",
+              "pdf_pages": [
+                39,
+                40,
+                41,
+                42,
+                43,
+                44,
+                45,
+                47,
+                48,
+                49
+              ],
+              "section_title": "Valid Code Motion (LICM) & Strength Reduction"
+            }
+          ]
+        },
+        {
+          "id": "tb.09-global-opt.licm-worked",
+          "order": 3,
+          "kind": "worked_example",
+          "title_he": "דוגמה פתורה: חישוב Dominators בגרף יהלום (B1 -> B2,B3 -> B4)",
+          "title_en": "Worked Example: Diamond CFG Dominator Sets",
+          "content": {
+            "he": "נבדוק את קבוצות ה־Dominators (IN/OUT) בגרף יהלום.",
+            "en_terms": [
+              "Dominators"
+            ]
+          },
+          "worked_steps": [
+            {
+              "step_num": 1,
+              "state_ltr": "B1: in={}, out={B1}",
+              "explanation": {
+                "he": "צומת הכניסה שולט רק בעצמו.",
+                "en_terms": []
+              }
+            },
+            {
+              "step_num": 2,
+              "state_ltr": "B2: in={B1}, out={B1, B2} ; B3: in={B1}, out={B1, B3}",
+              "explanation": {
+                "he": "כל נתיב ל־B2 או B3 עובר דרך B1.",
+                "en_terms": []
+              }
+            },
+            {
+              "step_num": 3,
+              "state_ltr": "B4: in=out(B2)∩out(B3)={B1}, out={B1, B4}",
+              "explanation": {
+                "he": "לא B2 ולא B3 שולטים ב־B4 כי אפשר להגיע דרך הענף השני.",
+                "en_terms": []
+              }
+            }
+          ],
+          "linked_concepts": [
+            "c.08-optimizations.dominators-licm"
+          ],
+          "slide_refs": [
+            {
+              "file": "08-optimizations.pdf",
+              "pdf_pages": [
+                35,
+                36
+              ],
+              "section_title": "Computing Dominators"
+            }
+          ]
+        }
+      ],
+      "challenges": [
+        {
+          "id": "ch.09-global-opt.dominators-basic",
+          "subtopic_id": "09-global-opt.dominators-licm-loops",
+          "order": 1,
+          "tier": "basic",
+          "interaction_type": "table_fill",
+          "prompt": {
+            "he": "חשב את קבוצות IN/OUT של אנליזת Dominators בגרף יהלום (B1->B2, B1->B3, B2->B4, B3->B4).",
+            "en_terms": [
+              "Dominators"
+            ],
+            "ltr_block": "edges: B1->B2, B1->B3, B2->B4, B3->B4\neq: in(b)=⋂out(p), out(b)=in(b)∪{b}"
+          },
+          "hints": [
+            {
+              "he": "בצומת מיזוג מחשבים חיתוך של OUT מכל הקודמים.",
+              "en_terms": [
+                "OUT"
+              ]
+            },
+            {
+              "he": "כל בלוק שולט בעצמו.",
+              "en_terms": []
+            }
+          ],
+          "solution_walkthrough": [
+            {
+              "he": "B1:({},{B1}), B2:({B1},{B1,B2}), B3:({B1},{B1,B3}), B4:({B1},{B1,B4}).",
+              "en_terms": []
+            }
+          ],
+          "grading": {
+            "engine": "dataflow_fixpoint_exact",
+            "analysis": "dominators",
+            "direction": "forward",
+            "expected_in": {
+              "B1": [],
+              "B2": [
+                "B1"
+              ],
+              "B3": [
+                "B1"
+              ],
+              "B4": [
+                "B1"
+              ]
+            },
+            "expected_out": {
+              "B1": [
+                "B1"
+              ],
+              "B2": [
+                "B1",
+                "B2"
+              ],
+              "B3": [
+                "B1",
+                "B3"
+              ],
+              "B4": [
+                "B1",
+                "B4"
+              ]
+            },
+            "required_iterations_min": 1
+          },
+          "linked_concepts": [
+            "c.08-optimizations.dominators-licm"
+          ],
+          "linked_traps": [],
+          "exam_refs": [],
+          "xp_reward": 40,
+          "estimated_minutes": 5
+        },
+        {
+          "id": "ch.09-global-opt.back-edge-edge",
+          "subtopic_id": "09-global-opt.dominators-licm-loops",
+          "order": 2,
+          "tier": "edge_case",
+          "interaction_type": "single_choice",
+          "prompt": {
+            "he": "מתי בדיוק קשת CFG מהצורה t -> h נחשבת ל־Back Edge המגדירה לולאה?",
+            "en_terms": [
+              "CFG",
+              "Back Edge"
+            ]
+          },
+          "options": [
+            {
+              "id": "a",
+              "label": {
+                "he": "כאשר ל־h יש שתי קשתות נכנסות או יותר.",
+                "en_terms": [
+                  "h"
+                ]
+              }
+            },
+            {
+              "id": "b",
+              "label": {
+                "he": "כאשר h מופיע בקוד בשורה נמוכה מ־t.",
+                "en_terms": [
+                  "h",
+                  "t"
+                ]
+              }
+            },
+            {
+              "id": "c",
+              "label": {
+                "he": "כאשר t שולט (dominates) ב־h.",
+                "en_terms": [
+                  "t",
+                  "dominates)",
+                  "h"
+                ]
+              }
+            },
+            {
+              "id": "d",
+              "label": {
+                "he": "כאשר h שולט (dominates) ב־t.",
+                "en_terms": [
+                  "h",
+                  "dominates)",
+                  "t"
+                ]
+              }
+            }
+          ],
+          "hints": [
+            {
+              "he": "h הוא ראש הלולאה (header) — כל כניסה לגוף הלולאה t חייבת לעבור דרכו.",
+              "en_terms": [
+                "header"
+              ]
+            },
+            {
+              "he": "עיין ב־08-optimizations.pdf עמ' 37.",
+              "en_terms": []
+            }
+          ],
+          "solution_walkthrough": [
+            {
+              "he": "קשת t -> h היא Back Edge כאשר h ∈ dom(t).",
+              "en_terms": [
+                "Back Edge"
+              ]
+            },
+            {
+              "he": "אם ורק אם h שולט (dominates) ב־t.",
+              "en_terms": [
+                "dominates"
+              ]
+            }
+          ],
+          "grading": {
+            "engine": "choice_exact",
+            "correct_option_ids": [
+              "d"
+            ],
+            "distractor_explanations": {
+              "a": {
+                "he": "אין קשר.",
+                "en_terms": []
+              },
+              "b": {
+                "he": "סדר מספרי שורות לא מבטיח שליטה (dominance) — עלול להיות קוד לא מובנה.",
+                "en_terms": [
+                  "dominance"
+                ]
+              },
+              "c": {
+                "he": "הפוך את הכיוון.",
+                "en_terms": []
+              }
+            }
+          },
+          "linked_concepts": [
+            "c.08-optimizations.dominators-licm"
+          ],
+          "linked_traps": [],
+          "exam_refs": [],
+          "xp_reward": 35,
+          "estimated_minutes": 3
+        },
+        {
+          "id": "ch.09-global-opt.licm-zero-trip-trap",
+          "subtopic_id": "09-global-opt.dominators-licm-loops",
+          "order": 3,
+          "tier": "trap",
+          "interaction_type": "single_choice",
+          "prompt": {
+            "he": "מלכודת LICM (08-optimizations.pdf עמ' 43–46): בלולאה הבאה, מדוע אסור להוציא את ההוראה a = x*x אל ה־pre-header?",
+            "en_terms": [
+              "LICM",
+              "pre-header"
+            ],
+            "ltr_block": "a = 0;\nfor (i = 0; i < n; i++)\n    if (f(i)) a = x * x;"
+          },
+          "options": [
+            {
+              "id": "a",
+              "label": {
+                "he": "הביטוי x*x תלוי ב־i, ולכן אינו Loop-Invariant.",
+                "en_terms": [
+                  "x",
+                  "i",
+                  "Loop-Invariant"
+                ]
+              }
+            },
+            {
+              "id": "b",
+              "label": {
+                "he": "ייתכן שההוראה לא רצה כלל, ו־a צריך להישאר 0.",
+                "en_terms": [
+                  "a"
+                ]
+              }
+            },
+            {
+              "id": "c",
+              "label": {
+                "he": "אין איסור: x*x קבוע, ולכן ההוצאה תמיד בטוחה.",
+                "en_terms": [
+                  "x"
+                ]
+              }
+            },
+            {
+              "id": "d",
+              "label": {
+                "he": "בלולאת for אי אפשר להוסיף בלוק pre-header.",
+                "en_terms": [
+                  "for",
+                  "pre-header"
+                ]
+              }
+            }
+          ],
+          "hints": [
+            {
+              "he": "מה יקרה כש־n=0 או f(i) מחזיר תמיד false?",
+              "en_terms": []
+            },
+            {
+              "he": "תנאי הבטיחות הראשון של LICM מופר.",
+              "en_terms": [
+                "LICM"
+              ]
+            }
+          ],
+          "solution_walkthrough": [
+            {
+              "he": "ההוצאה תשכתב בטעות את a מ־0 ל־x*x במסלול שבו התנאי לא התקיים.",
+              "en_terms": []
+            },
+            {
+              "he": "משום שהוראת a = x*x אינה שולטת ביציאות הלולאה — אם התנאי f(i) שקר (או n=0), a היה אמור להישאר 0!",
+              "en_terms": []
+            }
+          ],
+          "grading": {
+            "engine": "choice_exact",
+            "correct_option_ids": [
+              "b"
+            ],
+            "distractor_explanations": {
+              "a": {
+                "he": "x*x עצמו כן loop-invariant.",
+                "en_terms": [
+                  "loop-invariant"
+                ]
+              },
+              "c": {
+                "he": "שובר את סמנטיקת התוכנית במקרה false או 0 איטרציות.",
+                "en_terms": []
+              },
+              "d": {
+                "he": "אפשר לבנות pre-header לכל לולאה.",
+                "en_terms": [
+                  "pre-header"
+                ]
+              }
+            }
+          },
+          "linked_concepts": [
+            "c.08-optimizations.dominators-licm"
+          ],
+          "linked_traps": [
+            "t.08-optimizations.licm-unsafe-exit"
+          ],
+          "exam_refs": [],
+          "xp_reward": 40,
+          "estimated_minutes": 4
+        },
+        {
+          "id": "ch.09-global-opt.strength-reduction-exam",
+          "subtopic_id": "09-global-opt.dominators-licm-loops",
+          "order": 4,
+          "tier": "exam_level",
+          "interaction_type": "set_builder",
+          "prompt": {
+            "he": "ב־Strength Reduction (08-optimizations.pdf עמ' 48–49) עבור לולאה שבה i := i + 1 ובתוכה t := 4 * i, באיזו פעולה מחליפים את t בתוך הלולאה?",
+            "en_terms": [
+              "Strength Reduction"
+            ],
+            "ltr_block": "inside loop: i := i + 1 ; t := 4 * i\nformat: key='update' (without spaces)"
+          },
+          "hints": [
+            {
+              "he": "בכמה משתנה 4*i בכל איטרציה?",
+              "en_terms": [
+                "i"
+              ]
+            },
+            {
+              "he": "המטרה היא להחליף כפל בפעולה זולה יותר.",
+              "en_terms": []
+            }
+          ],
+          "solution_walkthrough": [
+            {
+              "he": "מאתחלים t := 4 * i_init ב־pre-header ומעדכנים t := t + 4 בתוך הלולאה.",
+              "en_terms": [
+                "pre-header"
+              ]
+            }
+          ],
+          "grading": {
+            "engine": "set_map_exact",
+            "canonical_sets": {
+              "update": [
+                "t:=t+4"
+              ]
+            },
+            "order_sensitive": false,
+            "epsilon_symbol": "ε",
+            "eof_symbol": "$"
+          },
+          "linked_concepts": [
+            "c.08-optimizations.dominators-licm"
+          ],
+          "linked_traps": [],
+          "exam_refs": [],
+          "xp_reward": 45,
+          "estimated_minutes": 4,
+          "given_artifact_ltr": "answer keys: update"
+        }
+      ],
+      "boss_gate": {
+        "min_score_percent": 75,
+        "required_tiers": [
+          "basic",
+          "edge_case",
+          "trap",
+          "exam_level"
+        ]
+      }
+    }
+  ],
+  "topic_exam_simulation": [
+    {
+      "id": "ch.09-global-opt.sim-avail-expr-cfg",
+      "subtopic_id": "09-global-opt.dataflow-fixpoint",
+      "order": 1,
+      "tier": "exam_level",
+      "interaction_type": "table_fill",
+      "prompt": {
+        "he": "בחינת סינתזה (Available Expressions, U={a+b}): בגרף יהלום B1->B2,B3->B4, מצא את IN/OUT של כל הבלוקים.",
+        "en_terms": [
+          "Available Expressions"
+        ],
+        "ltr_block": "edges: B1->B2, B1->B3, B2->B4, B3->B4\nB1: t1:=a+b  (gen={a+b}, kill={})\nB2: a:=1     (gen={},    kill={a+b})\nB3: y:=a+b   (gen={a+b}, kill={})\nB4: skip     (gen={},    kill={})\neq: in(b)=⋂out(p), out(b)=(in(b)\\kill)∪gen; init entry=∅, interior=U"
+      },
+      "hints": [
+        {
+          "he": "ביטוי זמין בכניסה רק אם הוא זמין בכל הקודמים.",
+          "en_terms": []
+        },
+        {
+          "he": "השמה למשתנה של הביטוי הורגת אותו.",
+          "en_terms": []
+        }
+      ],
+      "solution_walkthrough": [
+        {
+          "he": "a+b אינו זמין ב־B4 משום שהמסלול דרך B2 עדכן את a.",
+          "en_terms": []
+        }
+      ],
+      "grading": {
+        "engine": "dataflow_fixpoint_exact",
+        "analysis": "available_expr",
+        "direction": "forward",
+        "expected_in": {
+          "B1": [],
+          "B2": [
+            "a+b"
+          ],
+          "B3": [
+            "a+b"
+          ],
+          "B4": []
+        },
+        "expected_out": {
+          "B1": [
+            "a+b"
+          ],
+          "B2": [],
+          "B3": [
+            "a+b"
+          ],
+          "B4": []
+        },
+        "required_iterations_min": 1
+      },
+      "linked_concepts": [
+        "c.07-analysis.available-expr",
+        "c.07-analysis.lattices-kleene"
+      ],
+      "linked_traps": [
+        "t.07-analysis.avail-expr-init-top"
+      ],
+      "exam_refs": [],
+      "xp_reward": 60,
+      "estimated_minutes": 7
+    },
+    {
+      "id": "ch.09-global-opt.sim-liveness-graph-color",
+      "subtopic_id": "09-global-opt.dataflow-fixpoint",
+      "order": 2,
+      "tier": "exam_level",
+      "interaction_type": "single_choice",
+      "prompt": {
+        "he": "כיצד מתחבר תוצר Live Variables Analysis אל הקצאת רגיסטרים ב־Graph Coloring?",
+        "en_terms": [
+          "Live Variables Analysis",
+          "Graph Coloring"
+        ]
+      },
+      "options": [
+        {
+          "id": "a",
+          "label": {
+            "he": "קשת בין משתנים שמופיעים באותו Available Expression.",
+            "en_terms": [
+              "Available Expression"
+            ]
+          }
+        },
+        {
+          "id": "b",
+          "label": {
+            "he": "קשת בין שני משתנים שלעולם אינם חיים יחד.",
+            "en_terms": []
+          }
+        },
+        {
+          "id": "c",
+          "label": {
+            "he": "קשת בין שני משתנים שחיים באותה נקודה.",
+            "en_terms": []
+          }
+        },
+        {
+          "id": "d",
+          "label": {
+            "he": "קשת בין שני משתנים שמתים באותה נקודה.",
+            "en_terms": []
+          }
+        }
+      ],
+      "hints": [
+        {
+          "he": "אי אפשר לשים שני משתנים חיים בו־זמנית באותו רגיסטר.",
+          "en_terms": []
+        },
+        {
+          "he": "לכן קשת התנגשות (interference) נבנית ישירות מקבוצות ה־live.",
+          "en_terms": [
+            "interference",
+            "live"
+          ]
+        },
+        {
+          "he": "ב־k-coloring (Chaitin-Briggs): אם לא נותר צומת עם דרגה deg < k, בוחרים צומת ל־potential spill; הוא הופך ל־actual spill רק אם בשלב select כל k הצבעים תפוסים אצל שכניו.",
+          "en_terms": [
+            "k-coloring",
+            "Chaitin-Briggs",
+            "potential spill",
+            "actual spill",
+            "select"
+          ]
+        }
+      ],
+      "solution_walkthrough": [
+        {
+          "he": "Liveness מזינה את בניית קשתות ה־Interference Graph עבור אלגוריתם הצביעה. מקרה קצה של Spill: כשלכל הצמתים הנותרים יש deg ≥ k מסמנים מועמד כ־potential spill, ורק אם בשלב select לא נותר צבע פנוי מבצעים actual spill (שכתוב עם load/store ובנייה מחדש).",
+          "en_terms": [
+            "Liveness",
+            "Interference Graph",
+            "potential spill",
+            "actual spill",
+            "select"
+          ]
+        },
+        {
+          "he": "שני משתנים u, v מחוברים בקשת ב־Interference Graph אם שניהם חיים (live) בו־זמנית באותה נקודת תוכנית.",
+          "en_terms": [
+            "Interference Graph",
+            "live"
+          ]
+        }
+      ],
+      "grading": {
+        "engine": "choice_exact",
+        "correct_option_ids": [
+          "c"
+        ],
+        "distractor_explanations": {
+          "a": {
+            "he": "Available Expressions משמש ל־CSE גלובלי, לא לצביעת רגיסטרים.",
+            "en_terms": [
+              "Available Expressions",
+              "CSE"
+            ]
+          },
+          "b": {
+            "he": "Liveness היא הקלט הבסיסי של Graph Coloring.",
+            "en_terms": [
+              "Liveness",
+              "Graph Coloring"
+            ]
+          },
+          "d": {
+            "he": "משתנים מתים יכולים לחלוק רגיסטר ללא התנגשות.",
+            "en_terms": []
+          }
+        }
+      },
+      "linked_concepts": [
+        "c.07-analysis.liveness"
+      ],
+      "linked_traps": [],
+      "exam_refs": [],
+      "xp_reward": 45,
+      "estimated_minutes": 4
+    },
+    {
+      "id": "ch.09-global-opt.sim-licm-dominance",
+      "subtopic_id": "09-global-opt.dominators-licm-loops",
+      "order": 3,
+      "tier": "exam_level",
+      "interaction_type": "single_choice",
+      "prompt": {
+        "he": "איזה צמד תנאים הכרחי כדי להוציא בבטחה הוראה Loop-Invariant d: a := b + c אל ה־pre-header?",
+        "en_terms": [
+          "Loop-Invariant",
+          "pre-header"
+        ]
+      },
+      "options": [
+        {
+          "id": "a",
+          "label": {
+            "he": "d נמצא בענף מותנה, ו־a אינו נקרא לפני הלולאה.",
+            "en_terms": [
+              "d",
+              "a"
+            ]
+          }
+        },
+        {
+          "id": "b",
+          "label": {
+            "he": "a מוגדר פעמיים בלולאה, ושתי ההגדרות זהות.",
+            "en_terms": [
+              "a"
+            ]
+          }
+        },
+        {
+          "id": "c",
+          "label": {
+            "he": "d שולט ביציאות ש־a חי בהן, ואין עוד הגדרה ל־a.",
+            "en_terms": [
+              "d",
+              "a"
+            ]
+          }
+        },
+        {
+          "id": "d",
+          "label": {
+            "he": "b ו־c קבועים בלולאה, ומיקומו של d אינו משנה.",
+            "en_terms": [
+              "b",
+              "c",
+              "d"
+            ]
+          }
+        }
+      ],
+      "hints": [
+        {
+          "he": "עיין ב־08-optimizations.pdf עמ' 43–47.",
+          "en_terms": []
+        },
+        {
+          "he": "שני הכללים מונעים שינוי ערך של a במקרה של מסלול חלופי או הגדרה נוספת.",
+          "en_terms": []
+        }
+      ],
+      "solution_walkthrough": [
+        {
+          "he": "Dominance על כל היציאות שבהן a חי + הגדרה יחידה בלולאה מבטיחים LICM בטוח.",
+          "en_terms": [
+            "Dominance",
+            "LICM"
+          ]
+        },
+        {
+          "he": "d שולט בכל יציאות הלולאה שבהן a חי, ו־d הוא ההגדרה היחידה של a בתוך הלולאה.",
+          "en_terms": []
+        }
+      ],
+      "grading": {
+        "engine": "choice_exact",
+        "correct_option_ids": [
+          "c"
+        ],
+        "distractor_explanations": {
+          "a": {
+            "he": "מפר את תנאי השליטה (dominance).",
+            "en_terms": [
+              "dominance"
+            ]
+          },
+          "b": {
+            "he": "מפר את תנאי ההגדרה היחידה.",
+            "en_terms": []
+          },
+          "d": {
+            "he": "לא מספיק — עלול לשכתב ערך של a בענף שלא היה רץ.",
+            "en_terms": []
+          }
+        }
+      },
+      "linked_concepts": [
+        "c.08-optimizations.dominators-licm"
+      ],
+      "linked_traps": [
+        "t.08-optimizations.licm-unsafe-exit"
+      ],
+      "exam_refs": [],
+      "xp_reward": 45,
+      "estimated_minutes": 4
+    }
+  ]
+}

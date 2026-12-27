@@ -1,0 +1,6 @@
+{
+  "name": "Compiler Quest",
+  "description": "סביבת הלמידה והמשחק בעברית (RTL) לקורס 151131 — תורת הקומפילציה.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

@@ -1,0 +1,1160 @@
+{
+  "schema_version": "1.0.0",
+  "topic_id": "00-intro",
+  "title_he": "קומת הכניסה: מה זה מהדר (Introduction)",
+  "title_en": "Introduction to Compilation",
+  "ui_direction": "rtl",
+  "technical_terms_language": "en",
+  "intro_scene_3d": {
+    "zone_id": "zone_lobby",
+    "ambient_theme": "blueprint_dawn",
+    "narrative_he": {
+      "he": "הקוד הגיע ללובי של מגדל המהדר. לפני שעולים, צריך להבין את המסלול: מה נכנס לכל שלב, מה יוצא ממנו, ואיזו שגיאה נתפסת היכן.",
+      "en_terms": []
+    }
+  },
+  "subtopic_modules": [
+    {
+      "subtopic_id": "00-intro.pipeline-and-errors",
+      "unlock_requires": [],
+      "teaching_module": [
+        {
+          "id": "tb.00-intro.pipeline-and-errors-intro",
+          "order": 1,
+          "kind": "intuition",
+          "title_he": "המסע בתוך המהדר",
+          "title_en": "Journey Inside a Compiler",
+          "content": {
+            "he": "המהדר מעביר את הקוד בתחנות: Lexical Analysis, Syntax Analysis, Semantic Analysis, ייצור IR, אופטימיזציה וייצור קוד. כל תחנה מקבלת ייצוג אחד ומעבירה ייצוג עשיר יותר הלאה.",
+            "en_terms": [
+              "Lexical Analysis",
+              "Syntax Analysis",
+              "Semantic Analysis",
+              "IR"
+            ],
+            "ltr_block": "characters -> tokens -> AST -> annotated AST -> IR -> target code"
+          },
+          "linked_concepts": [
+            "c.00-intro.compiler-pipeline",
+            "c.00-intro.error-phase-classification"
+          ],
+          "slide_refs": [
+            {
+              "file": "00-intro.pdf",
+              "pdf_pages": [
+                30,
+                36,
+                37,
+                42
+              ],
+              "section_title": "Journey inside a compiler / Error Checking"
+            }
+          ]
+        },
+        {
+          "id": "tb.00-intro.pipeline-and-errors-def",
+          "order": 2,
+          "kind": "formal_definition",
+          "title_he": "שלבים ושגיאות",
+          "title_en": "Phases and Errors",
+          "content": {
+            "he": "Front End מנתח את שפת המקור, Back End מייצר קוד לשפת היעד, ו־IR מחבר ביניהם. כל שגיאה מדווחת בשלב המוקדם ביותר שיכול לזהות אותה. חוקי זיהוי חשובים (כדי לא לנחש): אסור למזהה להתחיל בספרה (למשל 9meters זו שגיאה מילולית), מספר עשרוני מותר עם נקודה אחת בלבד, ומחרוזת שנפתחה חייבת להיסגר במרכאות.",
+            "en_terms": [
+              "Front End",
+              "Back End",
+              "IR"
+            ]
+          },
+          "linked_concepts": [
+            "c.00-intro.compiler-pipeline",
+            "c.00-intro.error-phase-classification"
+          ],
+          "slide_refs": [
+            {
+              "file": "00-intro.pdf",
+              "pdf_pages": [
+                30,
+                36,
+                37,
+                42
+              ],
+              "section_title": "Journey inside a compiler / Error Checking"
+            }
+          ],
+          "en_definition_box": "Front End = lexical, syntax and semantic analysis. Back End = optimization and code generation. Runtime errors depend on values known only during execution."
+        },
+        {
+          "id": "tb.00-intro.pipeline-and-errors-worked",
+          "order": 3,
+          "kind": "worked_example",
+          "title_he": "מעקב אחרי שורה אחת",
+          "title_en": "Tracing One Line",
+          "content": {
+            "he": "אותה שורה משנה צורה בכל שלב.",
+            "en_terms": []
+          },
+          "linked_concepts": [
+            "c.00-intro.compiler-pipeline",
+            "c.00-intro.error-phase-classification"
+          ],
+          "slide_refs": [
+            {
+              "file": "00-intro.pdf",
+              "pdf_pages": [
+                30,
+                36,
+                37,
+                42
+              ],
+              "section_title": "Journey inside a compiler / Error Checking"
+            }
+          ],
+          "worked_steps": [
+            {
+              "step_num": 1,
+              "state_ltr": "x = b*b - 4*a*c",
+              "explanation": {
+                "he": "קלט: רצף תווים.",
+                "en_terms": []
+              }
+            },
+            {
+              "step_num": 2,
+              "state_ltr": "ID EQ ID MULT ID MINUS INT MULT ID MULT ID",
+              "explanation": {
+                "he": "הניתוח המילולי מפיק Token Stream.",
+                "en_terms": [
+                  "Token Stream"
+                ]
+              }
+            },
+            {
+              "step_num": 3,
+              "state_ltr": "=(x, -(*(b,b), *(*(4,a),c)))",
+              "explanation": {
+                "he": "הניתוח התחבירי בונה AST.",
+                "en_terms": [
+                  "AST"
+                ]
+              }
+            },
+            {
+              "step_num": 4,
+              "state_ltr": "R1=b*b ; R2=4*a ; R3=R2*c ; R4=R1-R3",
+              "explanation": {
+                "he": "נוצר IR, ורק אחריו קוד מכונה.",
+                "en_terms": [
+                  "IR"
+                ]
+              }
+            }
+          ]
+        }
+      ],
+      "challenges": [
+        {
+          "id": "ch.00-intro.pipeline-and-errors-order",
+          "subtopic_id": "00-intro.pipeline-and-errors",
+          "order": 1,
+          "tier": "basic",
+          "prompt": {
+            "he": "שבצו כל תוצר בשלב שמייצר אותו.",
+            "en_terms": []
+          },
+          "hints": [
+            {
+              "he": "חשבו מה נכנס לכל שלב ומה יוצא ממנו.",
+              "en_terms": []
+            },
+            {
+              "he": "עץ נבנה רק אחרי שיש Token Stream.",
+              "en_terms": [
+                "Token Stream"
+              ]
+            }
+          ],
+          "solution_walkthrough": [
+            {
+              "he": "ה־Lexer מפיק tokens, ה־Parser מפיק AST, הניתוח הסמנטי מעטר אותו בטיפוסים, וה־Back End מפיק קוד.",
+              "en_terms": [
+                "Lexer",
+                "tokens",
+                "Parser",
+                "AST",
+                "Back End"
+              ]
+            }
+          ],
+          "linked_concepts": [
+            "c.00-intro.compiler-pipeline"
+          ],
+          "linked_traps": [],
+          "exam_refs": [],
+          "xp_reward": 20,
+          "estimated_minutes": 4,
+          "interaction_type": "set_builder",
+          "given_artifact_ltr": "answer keys: Lexical, Syntax, Semantic, CodeGeneration\nitems: AST | target code | token stream | typed AST",
+          "grading": {
+            "engine": "set_map_exact",
+            "canonical_sets": {
+              "Lexical": [
+                "token stream"
+              ],
+              "Syntax": [
+                "AST"
+              ],
+              "Semantic": [
+                "typed AST"
+              ],
+              "CodeGeneration": [
+                "target code"
+              ]
+            },
+            "order_sensitive": false,
+            "epsilon_symbol": "ε",
+            "eof_symbol": "$"
+          }
+        },
+        {
+          "id": "ch.00-intro.pipeline-and-errors-errors",
+          "subtopic_id": "00-intro.pipeline-and-errors",
+          "order": 2,
+          "tier": "edge_case",
+          "prompt": {
+            "he": "מיינו כל שורה לפי השלב המוקדם ביותר שיכול לזהות את השגיאה.",
+            "en_terms": []
+          },
+          "hints": [
+            {
+              "he": "בדקו קודם אם אפשר בכלל לחתוך את השורה ל־Tokens.",
+              "en_terms": [
+                "Tokens"
+              ]
+            },
+            {
+              "he": "ערך של משתנה ידוע לרוב רק בזמן ריצה.",
+              "en_terms": []
+            }
+          ],
+          "solution_walkthrough": [
+            {
+              "he": "שם שמתחיל בספרה נכשל ב־Lexer; אופרטור חסר נכשל ב־Parser; אי־התאמת טיפוסים היא סמנטית; אינדקס שנקרא מהקלט נבדק בזמן ריצה.",
+              "en_terms": [
+                "Lexer",
+                "Parser"
+              ]
+            }
+          ],
+          "linked_concepts": [
+            "c.00-intro.error-phase-classification"
+          ],
+          "linked_traps": [],
+          "exam_refs": [],
+          "xp_reward": 30,
+          "estimated_minutes": 4,
+          "interaction_type": "set_builder",
+          "given_artifact_ltr": "answer keys: Lexical, Syntax, Semantic, Runtime\nitems: b = a[read()] | pi = 3oranges | x = 3 oranges | x = 4 * \"oranges\"",
+          "grading": {
+            "engine": "set_map_exact",
+            "canonical_sets": {
+              "Lexical": [
+                "pi = 3oranges"
+              ],
+              "Syntax": [
+                "x = 3 oranges"
+              ],
+              "Semantic": [
+                "x = 4 * \"oranges\""
+              ],
+              "Runtime": [
+                "b = a[read()]"
+              ]
+            },
+            "order_sensitive": false,
+            "epsilon_symbol": "ε",
+            "eof_symbol": "$"
+          }
+        },
+        {
+          "id": "ch.00-intro.pipeline-and-errors-unterminated",
+          "subtopic_id": "00-intro.pipeline-and-errors",
+          "order": 3,
+          "tier": "trap",
+          "prompt": {
+            "he": "באיזה שלב מתגלה מחרוזת שלא נסגרה, כמו בשורה הבאה?",
+            "en_terms": [],
+            "ltr_block": "pi = \"3.141562"
+          },
+          "hints": [
+            {
+              "he": "מי אחראי להחליט היכן מחרוזת מתחילה ונגמרת?",
+              "en_terms": []
+            },
+            {
+              "he": "בלי גרש סוגר לא נוצר Token.",
+              "en_terms": [
+                "Token"
+              ]
+            }
+          ],
+          "solution_walkthrough": [
+            {
+              "he": "מחרוזת היא Token אחד, ולכן ה־Lexer הוא שמגלה שהיא לא נסגרה.",
+              "en_terms": [
+                "Token",
+                "Lexer"
+              ]
+            }
+          ],
+          "linked_concepts": [
+            "c.00-intro.error-phase-classification"
+          ],
+          "linked_traps": [],
+          "exam_refs": [],
+          "xp_reward": 35,
+          "estimated_minutes": 4,
+          "interaction_type": "single_choice",
+          "options": [
+            {
+              "id": "a",
+              "label": {
+                "he": "Lexical Analysis, כי לא ניתן ליצור Token",
+                "en_terms": [
+                  "Lexical Analysis",
+                  "Token"
+                ]
+              }
+            },
+            {
+              "id": "b",
+              "label": {
+                "he": "Syntax Analysis, כי חסר סימן בביטוי",
+                "en_terms": [
+                  "Syntax Analysis"
+                ]
+              }
+            },
+            {
+              "id": "c",
+              "label": {
+                "he": "Semantic Analysis, כי הטיפוס אינו ידוע",
+                "en_terms": [
+                  "Semantic Analysis"
+                ]
+              }
+            },
+            {
+              "id": "d",
+              "label": {
+                "he": "Runtime, בזמן שהמחרוזת מודפסת",
+                "en_terms": [
+                  "Runtime"
+                ]
+              }
+            }
+          ],
+          "grading": {
+            "engine": "choice_exact",
+            "correct_option_ids": [
+              "a"
+            ],
+            "distractor_explanations": {
+              "b": {
+                "he": "ה־Parser מקבל Tokens שלמים; כאן לא נוצר Token.",
+                "en_terms": [
+                  "Parser",
+                  "Tokens",
+                  "Token"
+                ]
+              },
+              "c": {
+                "he": "אין עדיין טיפוסים לבדוק.",
+                "en_terms": []
+              },
+              "d": {
+                "he": "התוכנית לא תגיע לריצה.",
+                "en_terms": []
+              }
+            }
+          }
+        },
+        {
+          "id": "ch.00-intro.pipeline-and-errors-pipeline-exam",
+          "subtopic_id": "00-intro.pipeline-and-errors",
+          "order": 4,
+          "tier": "exam_level",
+          "prompt": {
+            "he": "שייכו כל בדיקה לחלק של המהדר שמבצע אותה.",
+            "en_terms": []
+          },
+          "hints": [
+            {
+              "he": "Front End תלוי בשפת המקור.",
+              "en_terms": [
+                "Front End"
+              ]
+            },
+            {
+              "he": "Back End תלוי במכונת היעד.",
+              "en_terms": [
+                "Back End"
+              ]
+            }
+          ],
+          "solution_walkthrough": [
+            {
+              "he": "בדיקות של שפת המקור שייכות ל־Front End, והחלטות על המכונה ל־Back End.",
+              "en_terms": [
+                "Front End",
+                "Back End"
+              ]
+            }
+          ],
+          "linked_concepts": [
+            "c.00-intro.compiler-pipeline",
+            "c.00-intro.error-phase-classification"
+          ],
+          "linked_traps": [],
+          "exam_refs": [],
+          "xp_reward": 50,
+          "estimated_minutes": 4,
+          "interaction_type": "set_builder",
+          "given_artifact_ltr": "answer keys: FrontEnd, BackEnd\nitems: illegal character | instruction selection | missing parenthesis | register allocation | undeclared variable",
+          "grading": {
+            "engine": "set_map_exact",
+            "canonical_sets": {
+              "FrontEnd": [
+                "undeclared variable",
+                "missing parenthesis",
+                "illegal character"
+              ],
+              "BackEnd": [
+                "register allocation",
+                "instruction selection"
+              ]
+            },
+            "order_sensitive": false,
+            "epsilon_symbol": "ε",
+            "eof_symbol": "$"
+          }
+        }
+      ],
+      "boss_gate": {
+        "min_score_percent": 75,
+        "required_tiers": [
+          "basic",
+          "edge_case",
+          "trap",
+          "exam_level"
+        ]
+      }
+    },
+    {
+      "subtopic_id": "00-intro.compiler-vs-interpreter",
+      "unlock_requires": [
+        "00-intro.pipeline-and-errors"
+      ],
+      "teaching_module": [
+        {
+          "id": "tb.00-intro.compiler-vs-interpreter-intro",
+          "order": 1,
+          "kind": "intuition",
+          "title_he": "מתרגם או מבצע",
+          "title_en": "Translate or Execute",
+          "content": {
+            "he": "Compiler מתרגם את כל התוכנית לקוד בשפת יעד, ואז מריצים את התוצר. Interpreter מנתח את התוכנית ומבצע אותה בעצמו על הקלט.",
+            "en_terms": [
+              "Compiler",
+              "Interpreter"
+            ]
+          },
+          "linked_concepts": [
+            "c.00-intro.compiler-pipeline"
+          ],
+          "slide_refs": [
+            {
+              "file": "00-intro.pdf",
+              "pdf_pages": [
+                17,
+                18,
+                21,
+                22,
+                23
+              ],
+              "section_title": "Compiler vs. Interpreter"
+            }
+          ]
+        },
+        {
+          "id": "tb.00-intro.compiler-vs-interpreter-def",
+          "order": 2,
+          "kind": "formal_definition",
+          "title_he": "הגדרות",
+          "title_en": "Definitions",
+          "content": {
+            "he": "שניהם חולקים Front End, אבל התוצר שונה: קוד להרצה לעומת פלט של התוכנית.",
+            "en_terms": [
+              "Front End"
+            ]
+          },
+          "linked_concepts": [
+            "c.00-intro.compiler-pipeline"
+          ],
+          "slide_refs": [
+            {
+              "file": "00-intro.pdf",
+              "pdf_pages": [
+                17,
+                18,
+                21,
+                22,
+                23
+              ],
+              "section_title": "Compiler vs. Interpreter"
+            }
+          ],
+          "en_definition_box": "A compiler translates a program from a source language into a target language. An interpreter executes the program directly and produces its output."
+        },
+        {
+          "id": "tb.00-intro.compiler-vs-interpreter-worked",
+          "order": 3,
+          "kind": "worked_example",
+          "title_he": "שני מסלולים",
+          "title_en": "Two Paths",
+          "content": {
+            "he": "השוו את הצינורות.",
+            "en_terms": []
+          },
+          "linked_concepts": [
+            "c.00-intro.compiler-pipeline"
+          ],
+          "slide_refs": [
+            {
+              "file": "00-intro.pdf",
+              "pdf_pages": [
+                17,
+                18,
+                21,
+                22,
+                23
+              ],
+              "section_title": "Compiler vs. Interpreter"
+            }
+          ],
+          "worked_steps": [
+            {
+              "step_num": 1,
+              "state_ltr": "source -> Frontend -> IR -> Backend -> executable",
+              "explanation": {
+                "he": "הידור: התוצר הוא קובץ להרצה.",
+                "en_terms": []
+              }
+            },
+            {
+              "step_num": 2,
+              "state_ltr": "executable + input -> output",
+              "explanation": {
+                "he": "הקלט נדרש רק בזמן הריצה.",
+                "en_terms": []
+              }
+            },
+            {
+              "step_num": 3,
+              "state_ltr": "source + input -> Frontend -> IR -> Engine -> output",
+              "explanation": {
+                "he": "פרשנות: המנוע מבצע את הייצוג בעצמו.",
+                "en_terms": []
+              }
+            }
+          ]
+        }
+      ],
+      "challenges": [
+        {
+          "id": "ch.00-intro.compiler-vs-interpreter-sort",
+          "subtopic_id": "00-intro.compiler-vs-interpreter",
+          "order": 1,
+          "tier": "basic",
+          "prompt": {
+            "he": "מיינו כל תיאור: Compiler או Interpreter.",
+            "en_terms": [
+              "Compiler",
+              "Interpreter"
+            ]
+          },
+          "hints": [
+            {
+              "he": "מי מוציא קובץ להרצה?",
+              "en_terms": []
+            },
+            {
+              "he": "מי צריך את הקלט כבר בזמן העיבוד?",
+              "en_terms": []
+            }
+          ],
+          "solution_walkthrough": [
+            {
+              "he": "Compiler מפיק executable ואינו צריך את הקלט; Interpreter מבצע ומפיק פלט.",
+              "en_terms": [
+                "Compiler",
+                "executable",
+                "Interpreter"
+              ]
+            }
+          ],
+          "linked_concepts": [
+            "c.00-intro.compiler-pipeline"
+          ],
+          "linked_traps": [],
+          "exam_refs": [],
+          "xp_reward": 20,
+          "estimated_minutes": 4,
+          "interaction_type": "set_builder",
+          "given_artifact_ltr": "answer keys: Compiler, Interpreter\nitems: does not need the program input | executes the program itself | needs source and input together | produces an executable",
+          "grading": {
+            "engine": "set_map_exact",
+            "canonical_sets": {
+              "Compiler": [
+                "produces an executable",
+                "does not need the program input"
+              ],
+              "Interpreter": [
+                "executes the program itself",
+                "needs source and input together"
+              ]
+            },
+            "order_sensitive": false,
+            "epsilon_symbol": "ε",
+            "eof_symbol": "$"
+          }
+        },
+        {
+          "id": "ch.00-intro.compiler-vs-interpreter-shared",
+          "subtopic_id": "00-intro.compiler-vs-interpreter",
+          "order": 2,
+          "tier": "edge_case",
+          "prompt": {
+            "he": "איזה חלק משותף בדרך כלל ל־Compiler ול־Interpreter?",
+            "en_terms": [
+              "Compiler",
+              "Interpreter"
+            ]
+          },
+          "hints": [
+            {
+              "he": "שניהם חייבים להבין את שפת המקור.",
+              "en_terms": []
+            },
+            {
+              "he": "היזכרו בתרשים Frontend/Backend.",
+              "en_terms": [
+                "Frontend",
+                "Backend"
+              ]
+            }
+          ],
+          "solution_walkthrough": [
+            {
+              "he": "שניהם מנתחים את המקור ובונים ייצוג ביניים.",
+              "en_terms": []
+            }
+          ],
+          "linked_concepts": [
+            "c.00-intro.compiler-pipeline"
+          ],
+          "linked_traps": [],
+          "exam_refs": [],
+          "xp_reward": 30,
+          "estimated_minutes": 4,
+          "interaction_type": "single_choice",
+          "options": [
+            {
+              "id": "a",
+              "label": {
+                "he": "הקצאת רגיסטרים למכונת היעד",
+                "en_terms": []
+              }
+            },
+            {
+              "id": "b",
+              "label": {
+                "he": "ה־Front End, שמנתח את קוד המקור",
+                "en_terms": [
+                  "Front End"
+                ]
+              }
+            },
+            {
+              "id": "c",
+              "label": {
+                "he": "כתיבת קובץ הרצה אל הדיסק",
+                "en_terms": []
+              }
+            },
+            {
+              "id": "d",
+              "label": {
+                "he": "בחירת הוראות Assembly",
+                "en_terms": [
+                  "Assembly"
+                ]
+              }
+            }
+          ],
+          "grading": {
+            "engine": "choice_exact",
+            "correct_option_ids": [
+              "b"
+            ],
+            "distractor_explanations": {
+              "a": {
+                "he": "אופיינית לייצור קוד.",
+                "en_terms": []
+              },
+              "c": {
+                "he": "Interpreter אינו כותב executable.",
+                "en_terms": [
+                  "Interpreter",
+                  "executable"
+                ]
+              },
+              "d": {
+                "he": "זה חלק מה־Back End.",
+                "en_terms": [
+                  "Back End"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "id": "ch.00-intro.compiler-vs-interpreter-zero",
+          "subtopic_id": "00-intro.compiler-vs-interpreter",
+          "order": 3,
+          "tier": "trap",
+          "prompt": {
+            "he": "בתוכנית מופיעה השורה הבאה, ו־x נקרא מהקלט. מה נכון לגבי Compiler?",
+            "en_terms": [
+              "x",
+              "Compiler"
+            ],
+            "ltr_block": "x = read(); y = 100 / x;"
+          },
+          "hints": [
+            {
+              "he": "מה ידוע בזמן הידור?",
+              "en_terms": []
+            },
+            {
+              "he": "הערך של x מגיע רק בריצה.",
+              "en_terms": [
+                "x"
+              ]
+            }
+          ],
+          "solution_walkthrough": [
+            {
+              "he": "ללא הערך של x אי אפשר לדעת אם תהיה חלוקה באפס.",
+              "en_terms": [
+                "x"
+              ]
+            }
+          ],
+          "linked_concepts": [
+            "c.00-intro.error-phase-classification"
+          ],
+          "linked_traps": [],
+          "exam_refs": [],
+          "xp_reward": 35,
+          "estimated_minutes": 4,
+          "interaction_type": "single_choice",
+          "options": [
+            {
+              "id": "a",
+              "label": {
+                "he": "ההידור מצליח; הכשל אפשרי רק בזמן ריצה",
+                "en_terms": []
+              }
+            },
+            {
+              "id": "b",
+              "label": {
+                "he": "ההידור נכשל ב־Semantic Analysis",
+                "en_terms": [
+                  "Semantic Analysis"
+                ]
+              }
+            },
+            {
+              "id": "c",
+              "label": {
+                "he": "ה־Lexer דוחה את אופרטור החילוק",
+                "en_terms": [
+                  "Lexer"
+                ]
+              }
+            },
+            {
+              "id": "d",
+              "label": {
+                "he": "ה־Parser דוחה חילוק במשתנה",
+                "en_terms": [
+                  "Parser"
+                ]
+              }
+            }
+          ],
+          "grading": {
+            "engine": "choice_exact",
+            "correct_option_ids": [
+              "a"
+            ],
+            "distractor_explanations": {
+              "b": {
+                "he": "הטיפוסים תקינים והערך לא ידוע.",
+                "en_terms": []
+              },
+              "c": {
+                "he": "האופרטור הוא Token חוקי.",
+                "en_terms": [
+                  "Token"
+                ]
+              },
+              "d": {
+                "he": "המבנה התחבירי חוקי.",
+                "en_terms": []
+              }
+            }
+          }
+        },
+        {
+          "id": "ch.00-intro.compiler-vs-interpreter-why-ir",
+          "subtopic_id": "00-intro.compiler-vs-interpreter",
+          "order": 4,
+          "tier": "exam_level",
+          "prompt": {
+            "he": "מהו היתרון המרכזי של IR שמפריד בין Front End ל־Back End?",
+            "en_terms": [
+              "IR",
+              "Front End",
+              "Back End"
+            ]
+          },
+          "hints": [
+            {
+              "he": "חשבו על 3 שפות ו־4 מכונות.",
+              "en_terms": []
+            },
+            {
+              "he": "כמה מתרגמים צריך לכתוב בכל גישה?",
+              "en_terms": []
+            }
+          ],
+          "solution_walkthrough": [
+            {
+              "he": "עם IR משותף כותבים Front End לכל שפה ו־Back End לכל מכונה, במקום מתרגם לכל זוג.",
+              "en_terms": [
+                "IR",
+                "Front End",
+                "Back End"
+              ]
+            }
+          ],
+          "linked_concepts": [
+            "c.00-intro.compiler-pipeline"
+          ],
+          "linked_traps": [],
+          "exam_refs": [],
+          "xp_reward": 50,
+          "estimated_minutes": 4,
+          "interaction_type": "single_choice",
+          "options": [
+            {
+              "id": "a",
+              "label": {
+                "he": "אפשר לוותר על הניתוח התחבירי",
+                "en_terms": []
+              }
+            },
+            {
+              "id": "b",
+              "label": {
+                "he": "התוכנית רצה תמיד ללא שגיאות",
+                "en_terms": []
+              }
+            },
+            {
+              "id": "c",
+              "label": {
+                "he": "אין צורך בטבלת סמלים",
+                "en_terms": []
+              }
+            },
+            {
+              "id": "d",
+              "label": {
+                "he": "אפשר לשלב כל Front End עם כל Back End",
+                "en_terms": [
+                  "Front End",
+                  "Back End"
+                ]
+              }
+            }
+          ],
+          "grading": {
+            "engine": "choice_exact",
+            "correct_option_ids": [
+              "d"
+            ],
+            "distractor_explanations": {
+              "a": {
+                "he": "הניתוח עדיין נדרש כדי לבנות IR.",
+                "en_terms": [
+                  "IR"
+                ]
+              },
+              "b": {
+                "he": "שגיאות ריצה עדיין אפשריות.",
+                "en_terms": []
+              },
+              "c": {
+                "he": "הניתוח הסמנטי זקוק לה.",
+                "en_terms": []
+              }
+            }
+          }
+        }
+      ],
+      "boss_gate": {
+        "min_score_percent": 75,
+        "required_tiers": [
+          "basic",
+          "edge_case",
+          "trap",
+          "exam_level"
+        ]
+      }
+    }
+  ],
+  "topic_exam_simulation": [
+    {
+      "id": "ch.00-intro.sim-chain",
+      "subtopic_id": "00-intro.pipeline-and-errors",
+      "order": 1,
+      "tier": "exam_level",
+      "prompt": {
+        "he": "שבצו כל ייצוג בשלב שצורך אותו כקלט.",
+        "en_terms": []
+      },
+      "hints": [
+        {
+          "he": "מה ה־Parser קורא?",
+          "en_terms": [
+            "Parser"
+          ]
+        },
+        {
+          "he": "ה־Back End עובד על ייצוג ביניים.",
+          "en_terms": [
+            "Back End"
+          ]
+        }
+      ],
+      "solution_walkthrough": [
+        {
+          "he": "ה־Lexer צורך תווים, ה־Parser צורך tokens, הניתוח הסמנטי צורך AST, ויצירת הקוד צורכת IR.",
+          "en_terms": [
+            "Lexer",
+            "Parser",
+            "tokens",
+            "AST",
+            "IR"
+          ]
+        }
+      ],
+      "linked_concepts": [
+        "c.00-intro.compiler-pipeline"
+      ],
+      "linked_traps": [],
+      "exam_refs": [],
+      "xp_reward": 50,
+      "estimated_minutes": 4,
+      "interaction_type": "set_builder",
+      "given_artifact_ltr": "answer keys: Lexer, Parser, SemanticAnalysis, CodeGeneration\nitems: AST | IR | characters | tokens",
+      "grading": {
+        "engine": "set_map_exact",
+        "canonical_sets": {
+          "Lexer": [
+            "characters"
+          ],
+          "Parser": [
+            "tokens"
+          ],
+          "SemanticAnalysis": [
+            "AST"
+          ],
+          "CodeGeneration": [
+            "IR"
+          ]
+        },
+        "order_sensitive": false,
+        "epsilon_symbol": "ε",
+        "eof_symbol": "$"
+      }
+    },
+    {
+      "id": "ch.00-intro.sim-errors",
+      "subtopic_id": "00-intro.pipeline-and-errors",
+      "order": 2,
+      "tier": "exam_level",
+      "prompt": {
+        "he": "לאיזה שלב שייכת כל שגיאה?",
+        "en_terms": []
+      },
+      "hints": [
+        {
+          "he": "התחילו מהשלב המוקדם ביותר.",
+          "en_terms": []
+        },
+        {
+          "he": "הצהרה חסרה מתגלה בעזרת טבלת הסמלים.",
+          "en_terms": []
+        }
+      ],
+      "solution_walkthrough": [
+        {
+          "he": "תו לא חוקי נתפס ב־Lexer, סוגר חסר ב־Parser, משתנה לא מוצהר בניתוח הסמנטי, וגלישה ממערך לפי קלט בריצה.",
+          "en_terms": [
+            "Lexer",
+            "Parser"
+          ]
+        }
+      ],
+      "linked_concepts": [
+        "c.00-intro.error-phase-classification"
+      ],
+      "linked_traps": [],
+      "exam_refs": [],
+      "xp_reward": 50,
+      "estimated_minutes": 4,
+      "interaction_type": "set_builder",
+      "given_artifact_ltr": "answer keys: Lexical, Syntax, Semantic, Runtime\nitems: illegal character | index out of bounds | unbalanced parenthesis | undeclared variable",
+      "grading": {
+        "engine": "set_map_exact",
+        "canonical_sets": {
+          "Lexical": [
+            "illegal character"
+          ],
+          "Syntax": [
+            "unbalanced parenthesis"
+          ],
+          "Semantic": [
+            "undeclared variable"
+          ],
+          "Runtime": [
+            "index out of bounds"
+          ]
+        },
+        "order_sensitive": false,
+        "epsilon_symbol": "ε",
+        "eof_symbol": "$"
+      }
+    },
+    {
+      "id": "ch.00-intro.sim-interp",
+      "subtopic_id": "00-intro.compiler-vs-interpreter",
+      "order": 3,
+      "tier": "exam_level",
+      "prompt": {
+        "he": "שינו שורה אחת בתוכנית. מה חייבים לעשות לפני ההרצה בגישת Compiler?",
+        "en_terms": [
+          "Compiler"
+        ]
+      },
+      "hints": [
+        {
+          "he": "מה מריצים בפועל?",
+          "en_terms": []
+        },
+        {
+          "he": "הקובץ הישן לא יודע על השינוי.",
+          "en_terms": []
+        }
+      ],
+      "solution_walkthrough": [
+        {
+          "he": "ה־executable נוצר מהמקור הקודם, ולכן מהדרים מחדש.",
+          "en_terms": [
+            "executable"
+          ]
+        }
+      ],
+      "linked_concepts": [
+        "c.00-intro.compiler-pipeline"
+      ],
+      "linked_traps": [],
+      "exam_refs": [],
+      "xp_reward": 50,
+      "estimated_minutes": 4,
+      "interaction_type": "single_choice",
+      "options": [
+        {
+          "id": "a",
+          "label": {
+            "he": "להריץ את אותו executable עם המקור",
+            "en_terms": [
+              "executable"
+            ]
+          }
+        },
+        {
+          "id": "b",
+          "label": {
+            "he": "לשנות רק את הקלט של התוכנית",
+            "en_terms": []
+          }
+        },
+        {
+          "id": "c",
+          "label": {
+            "he": "להדר מחדש וליצור executable מעודכן",
+            "en_terms": [
+              "executable"
+            ]
+          }
+        },
+        {
+          "id": "d",
+          "label": {
+            "he": "להפעיל רק את ה־Lexer על השורה",
+            "en_terms": [
+              "Lexer"
+            ]
+          }
+        }
+      ],
+      "grading": {
+        "engine": "choice_exact",
+        "correct_option_ids": [
+          "c"
+        ],
+        "distractor_explanations": {
+          "a": {
+            "he": "ה־executable אינו קורא את המקור.",
+            "en_terms": [
+              "executable"
+            ]
+          },
+          "b": {
+            "he": "השינוי הוא בקוד ולא בקלט.",
+            "en_terms": []
+          },
+          "d": {
+            "he": "כל שאר השלבים תלויים בתוצאה.",
+            "en_terms": []
+          }
+        }
+      }
+    }
+  ]
+}

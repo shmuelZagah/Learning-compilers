@@ -1,0 +1,1832 @@
+{
+  "schema_version": "1.0.0",
+  "topic_id": "02-recursive-descent",
+  "title_he": "ניתוח תחבירי ו־Recursive-Descent Parsing (שבוע 3 בסילבוס 151131)",
+  "title_en": "Syntactic Analysis & Recursive-Descent Parsing",
+  "ui_direction": "rtl",
+  "technical_terms_language": "en",
+  "intro_scene_3d": {
+    "zone_id": "zone_recursive_descent_tower",
+    "ambient_theme": "cobalt_callstack_spire",
+    "narrative_he": {
+      "he": "בשבוע 3 של קורס 151131 עוברים מ־Token Stream לבניית Parse Tree ו־AST באמצעות פונקציות רקורסיביות. כדי למנוע לולאות אינסופיות ו־Backtracking יקר, נבצע Left Recursion Removal ו־Left Factoring לפני כתיבת הקוד.",
+      "en_terms": [
+        "Token Stream",
+        "Parse Tree",
+        "AST",
+        "Backtracking",
+        "Left Recursion Removal",
+        "Left Factoring"
+      ]
+    }
+  },
+  "subtopic_modules": [
+    {
+      "subtopic_id": "02-recursive-descent.cfg-parse-tree-ast",
+      "unlock_requires": [],
+      "teaching_module": [
+        {
+          "id": "tb.02-recursive-descent.cfg-ast-intro",
+          "order": 1,
+          "kind": "intuition",
+          "title_he": "מ־Parse Tree ל־AST",
+          "title_en": "Intuition: Parse Tree vs. Abstract Syntax Tree (AST)",
+          "content": {
+            "he": "Parse Tree שומר כל פרט דקדוקי (סוגריים, צמתים מתווכים כמו E, T, F). ה־AST משמיט את הרעש התחבירי ושומר רק את מבנה הפעולות והאופרנדים הנחוץ ל־Semantic Analysis ו־Code Generation.",
+            "en_terms": [
+              "Parse Tree",
+              "AST",
+              "Semantic Analysis",
+              "Code Generation"
+            ],
+            "ltr_block": "expr: (a + b) * c\nAST:  MUL(ADD(ID(a), ID(b)), ID(c))"
+          },
+          "linked_concepts": [
+            "c.02-parsing-topdown.cfg-ambiguity"
+          ],
+          "slide_refs": [
+            {
+              "file": "02-parsing-topdown.pdf",
+              "pdf_pages": [
+                9,
+                10,
+                14,
+                16,
+                17
+              ],
+              "section_title": "CFG / Derivation / Parse Tree / Ambiguity"
+            }
+          ]
+        },
+        {
+          "id": "tb.02-recursive-descent.cfg-ast-def",
+          "order": 2,
+          "kind": "formal_definition",
+          "title_he": "הגדרות: CFG, Derivation, Parse Tree ו־AST",
+          "title_en": "Formal Definitions: CFG, Derivation & AST",
+          "content": {
+            "he": "בגזירה שמאלית (Leftmost Derivation) מחליפים בכל צעד את ה־Non-terminal השמאלי ביותר. ל־CFG עמום יש מילה אחת עם לפחות שני Parse Trees שונים.",
+            "en_terms": [
+              "Leftmost Derivation",
+              "Non-terminal",
+              "CFG",
+              "Parse Trees"
+            ]
+          },
+          "en_definition_box": "CFG G = <V, T, P, S>. Parse Tree: ordered rooted tree reflecting exact production expansions (leaves = terminals/ε). AST: condensed tree capturing essential semantic hierarchy (operators as internal nodes, operands as leaves; punctuation dropped).",
+          "linked_concepts": [
+            "c.02-parsing-topdown.cfg-ambiguity"
+          ],
+          "slide_refs": [
+            {
+              "file": "02-parsing-topdown.pdf",
+              "pdf_pages": [
+                9,
+                10,
+                14,
+                27,
+                28
+              ],
+              "section_title": "CFG / Top-down / Leftmost Derivation"
+            }
+          ]
+        },
+        {
+          "id": "tb.02-recursive-descent.ast-worked",
+          "order": 3,
+          "kind": "worked_example",
+          "title_he": "דוגמה פתורה: בניית AST לביטוי 1 + 2 * 3",
+          "title_en": "Worked Example: Precedence-Preserving AST",
+          "content": {
+            "he": "הפרדת דקדוק לרמות E (חיבור) ו־T (כפל) מבטיחה שה־AST ימקם כפל עמוק יותר מחיבור.",
+            "en_terms": [
+              "AST"
+            ]
+          },
+          "worked_steps": [
+            {
+              "step_num": 1,
+              "state_ltr": "E -> E + T | T ;  T -> T * F | F ;  F -> num | ( E )",
+              "explanation": {
+                "he": "רמת E מטפלת ב־'+' ורמת T ב־'*' כדי לכפות קדימות.",
+                "en_terms": []
+              }
+            },
+            {
+              "step_num": 2,
+              "state_ltr": "Leftmost: E => E + T => T + T => 1 + T => 1 + T * F => 1 + 2 * 3",
+              "explanation": {
+                "he": "הכפל נמצא בתת־העץ הימני של החיבור.",
+                "en_terms": []
+              }
+            },
+            {
+              "step_num": 3,
+              "state_ltr": "AST: {op:'+', left:1, right:{op:'*', left:2, right:3}}",
+              "explanation": {
+                "he": "צמתי הביניים E, T, F נמחקו — נשאר רק עץ המשמעות.",
+                "en_terms": []
+              }
+            }
+          ],
+          "linked_concepts": [
+            "c.02-parsing-topdown.cfg-ambiguity"
+          ],
+          "slide_refs": [
+            {
+              "file": "02-parsing-topdown.pdf",
+              "pdf_pages": [
+                14,
+                16,
+                17
+              ],
+              "section_title": "Parse Tree & Precedence"
+            }
+          ]
+        }
+      ],
+      "challenges": [
+        {
+          "id": "ch.02-recursive-descent.parse-tree-vs-ast-basic",
+          "subtopic_id": "02-recursive-descent.cfg-parse-tree-ast",
+          "order": 1,
+          "tier": "basic",
+          "interaction_type": "ast_tree_builder",
+          "prompt": {
+            "he": "בנה את עץ ה־AST הנכון עבור הביטוי \"(2 + 3) * 4\" (שים לב: סוגריים לא מופיעים כצמתים ב־AST).",
+            "en_terms": [
+              "AST"
+            ],
+            "ltr_block": "expr: (2 + 3) * 4\nformat: {op, left, right}"
+          },
+          "hints": [
+            {
+              "he": "איזו פעולה מתבצעת אחרונה? היא תהיה השורש.",
+              "en_terms": []
+            },
+            {
+              "he": "הסוגריים קובעים את מבנה העץ אך אינם צמתים בו.",
+              "en_terms": []
+            }
+          ],
+          "solution_walkthrough": [
+            {
+              "he": "הסוגריים משנים את מבנה העץ ומעלים את '*' לשורש, ואז נעלמים מן ה־AST.",
+              "en_terms": [
+                "AST"
+              ]
+            }
+          ],
+          "grading": {
+            "engine": "ast_exact",
+            "expected_json_tree": {
+              "op": "*",
+              "left": {
+                "op": "+",
+                "left": 2,
+                "right": 3
+              },
+              "right": 4
+            },
+            "check_operator_associativity": true
+          },
+          "linked_concepts": [
+            "c.02-parsing-topdown.cfg-ambiguity"
+          ],
+          "linked_traps": [],
+          "exam_refs": [],
+          "xp_reward": 30,
+          "estimated_minutes": 4
+        },
+        {
+          "id": "ch.02-recursive-descent.left-assoc-ast-edge",
+          "subtopic_id": "02-recursive-descent.cfg-parse-tree-ast",
+          "order": 2,
+          "tier": "edge_case",
+          "interaction_type": "ast_tree_builder",
+          "prompt": {
+            "he": "שמור על אסוציאטיביות שמאלית (Left-Associativity): בנה את ה־AST הנכון עבור \"10 - 3 - 2\" (כלומר (10 - 3) - 2 ולא 10 - (3 - 2)).",
+            "en_terms": [
+              "Left-Associativity",
+              "AST"
+            ],
+            "ltr_block": "expr: 10 - 3 - 2"
+          },
+          "hints": [
+            {
+              "he": "באופרטור Left-Associative, איזה חיסור מתבצע קודם?",
+              "en_terms": [
+                "Left-Associative"
+              ]
+            },
+            {
+              "he": "הפעולה שמתבצעת אחרונה נמצאת בשורש.",
+              "en_terms": []
+            }
+          ],
+          "solution_walkthrough": [
+            {
+              "he": "החישוב הוא (10 - 3) - 2 = 5. עץ ימני היה נותן 10 - (3 - 2) = 9 — שגיאה סמנטית!",
+              "en_terms": []
+            }
+          ],
+          "grading": {
+            "engine": "ast_exact",
+            "expected_json_tree": {
+              "op": "-",
+              "left": {
+                "op": "-",
+                "left": 10,
+                "right": 3
+              },
+              "right": 2
+            },
+            "check_operator_associativity": true
+          },
+          "linked_concepts": [
+            "c.02-parsing-topdown.cfg-ambiguity"
+          ],
+          "linked_traps": [],
+          "exam_refs": [],
+          "xp_reward": 35,
+          "estimated_minutes": 4
+        },
+        {
+          "id": "ch.02-recursive-descent.assoc-trap",
+          "subtopic_id": "02-recursive-descent.cfg-parse-tree-ast",
+          "order": 3,
+          "tier": "trap",
+          "interaction_type": "single_choice",
+          "prompt": {
+            "he": "מלכודת אחרי Left Recursion Removal: לאחר שהפכנו E -> E - T | T ל־E -> T E' ; E' -> - T E' | ε, איזו טעות עלולה לקרות בבניית AST?",
+            "en_terms": [
+              "Left Recursion Removal",
+              "AST"
+            ],
+            "ltr_block": "E -> T E'\nE' -> - T E' | ε\nInput: 10 - 3 - 2"
+          },
+          "options": [
+            {
+              "id": "a",
+              "label": {
+                "he": "נוצרת Left Recursion עקיפה, והמנתח נכנס ללולאה אינסופית.",
+                "en_terms": [
+                  "Left Recursion"
+                ]
+              }
+            },
+            {
+              "id": "b",
+              "label": {
+                "he": "אין טעות אפשרית, כי חיסור נותן אותה תוצאה בכל קיבוץ.",
+                "en_terms": []
+              }
+            },
+            {
+              "id": "c",
+              "label": {
+                "he": "עץ נטוי ימינה יחשב 10 - (3 - 2) במקום (10 - 3) - 2.",
+                "en_terms": []
+              }
+            },
+            {
+              "id": "d",
+              "label": {
+                "he": "השפה L(G) משתנה, ולכן הקלט 10 - 3 - 2 כבר לא ייגזר.",
+                "en_terms": [
+                  "L(G)"
+                ]
+              }
+            }
+          ],
+          "hints": [
+            {
+              "he": "רקורסיה ימנית מקבצת את המחסנית מימין לשמאל.",
+              "en_terms": []
+            },
+            {
+              "he": "חיסור אינו אסוציאטיבי — (10-3)-2 ≠ 10-(3-2).",
+              "en_terms": []
+            }
+          ],
+          "solution_walkthrough": [
+            {
+              "he": "סילוק רקורסיה שמאלית שומר על השפה (קבוצת המילים), אך הופך את מבנה ה־Parse Tree לימני — לכן חייבים inherited attribute או לולאת while לשמירת אסוציאטיביות שמאלית ב־AST.",
+              "en_terms": [
+                "Parse Tree",
+                "while",
+                "AST"
+              ]
+            },
+            {
+              "he": "העץ הנטוי ימינה עלול לחשב בטעות 10 - (3 - 2) = 9 במקום (10 - 3) - 2 = 5 אם לא בונים את ה־AST בלולאת while/inherited attribute.",
+              "en_terms": [
+                "AST",
+                "while"
+              ]
+            }
+          ],
+          "grading": {
+            "engine": "choice_exact",
+            "correct_option_ids": [
+              "c"
+            ],
+            "distractor_explanations": {
+              "a": {
+                "he": "הדקדוק החדש רקורסיבי ימינה בלבד.",
+                "en_terms": []
+              },
+              "b": {
+                "he": "9 ≠ 5 — טעות לוגית חמורה בקומפיילר.",
+                "en_terms": []
+              },
+              "d": {
+                "he": "קבוצת המילים L(G) נשמרת זהה לחלוטין.",
+                "en_terms": []
+              }
+            }
+          },
+          "linked_concepts": [
+            "c.02-parsing-topdown.cfg-ambiguity",
+            "c.02-parsing-topdown.left-recursion-removal"
+          ],
+          "linked_traps": [],
+          "exam_refs": [],
+          "xp_reward": 40,
+          "estimated_minutes": 4
+        },
+        {
+          "id": "ch.02-recursive-descent.height-exam",
+          "subtopic_id": "02-recursive-descent.cfg-parse-tree-ast",
+          "order": 4,
+          "tier": "exam_level",
+          "interaction_type": "single_choice",
+          "prompt": {
+            "he": "בדקדוק S -> ( S ) | ε (JCT 5785 Q9), מהו גובה ה־Parse Tree (מספר קשתות מהשורש לעלה הרחוק) עבור \"((()))\"?",
+            "en_terms": [
+              "Parse Tree"
+            ],
+            "ltr_block": "S -> ( S ) | ε\nInput: ((()))"
+          },
+          "options": [
+            {
+              "id": "a",
+              "label": {
+                "he": "3 קשתות",
+                "en_terms": []
+              }
+            },
+            {
+              "id": "b",
+              "label": {
+                "he": "4 קשתות",
+                "en_terms": []
+              }
+            },
+            {
+              "id": "c",
+              "label": {
+                "he": "5 קשתות",
+                "en_terms": []
+              }
+            },
+            {
+              "id": "d",
+              "label": {
+                "he": "6 קשתות",
+                "en_terms": []
+              }
+            }
+          ],
+          "hints": [
+            {
+              "he": "לכל זוג סוגריים נפתחת שכבת S חדשה, ובסוף יש קשת נוספת לעלה ε.",
+              "en_terms": []
+            },
+            {
+              "he": "עבור n זוגות סוגריים: n + 1 קשתות.",
+              "en_terms": []
+            }
+          ],
+          "solution_walkthrough": [
+            {
+              "he": "3 זוגות סוגריים יוצרים שרשרת של 4 צמתי S + עלה ε, כלומר גובה 4 קשתות.",
+              "en_terms": []
+            },
+            {
+              "he": "4 קשתות: S0 -> S1 -> S2 -> S3 -> ε.",
+              "en_terms": []
+            }
+          ],
+          "grading": {
+            "engine": "choice_exact",
+            "correct_option_ids": [
+              "b"
+            ],
+            "distractor_explanations": {
+              "a": {
+                "he": "שוכח את הקשת האחרונה S3 -> ε.",
+                "en_terms": []
+              },
+              "c": {
+                "he": "סופר צמתים (5) במקום קשתות (4).",
+                "en_terms": []
+              },
+              "d": {
+                "he": "סופר תווים במקום גובה העץ.",
+                "en_terms": []
+              }
+            }
+          },
+          "linked_concepts": [
+            "c.02-parsing-topdown.cfg-ambiguity"
+          ],
+          "linked_traps": [],
+          "exam_refs": [
+            {
+              "exam_id": "jct_5785_semA_moedA_en",
+              "question_num": "Q9",
+              "pdf_page": 5
+            }
+          ],
+          "xp_reward": 40,
+          "estimated_minutes": 4
+        }
+      ],
+      "boss_gate": {
+        "min_score_percent": 75,
+        "required_tiers": [
+          "basic",
+          "edge_case",
+          "trap",
+          "exam_level"
+        ]
+      }
+    },
+    {
+      "subtopic_id": "02-recursive-descent.left-recursion-and-factoring",
+      "unlock_requires": [
+        "02-recursive-descent.cfg-parse-tree-ast"
+      ],
+      "teaching_module": [
+        {
+          "id": "tb.02-recursive-descent.lr-lf-intro",
+          "order": 1,
+          "kind": "intuition",
+          "title_he": "שני האויבים של Recursive Descent",
+          "title_en": "Two Enemies of Recursive Descent",
+          "content": {
+            "he": "Left Recursion תוקעת פונקציה רקורסיבית ב־Stack Overflow מיידי כי היא קוראת לעצמה לפני שקראה אפילו Token אחד. Left Factoring פותר מצב שבו שתי חלופות מתחילות באותו Token וגורמות לבחירה עיוורת או Backtracking.",
+            "en_terms": [
+              "Left Recursion",
+              "Stack Overflow",
+              "Token",
+              "Left Factoring",
+              "Backtracking"
+            ]
+          },
+          "linked_concepts": [
+            "c.02-parsing-topdown.left-recursion-removal",
+            "c.02-parsing-topdown.left-factoring"
+          ],
+          "slide_refs": [
+            {
+              "file": "02-parsing-topdown.pdf",
+              "pdf_pages": [
+                53,
+                54,
+                55,
+                59,
+                60
+              ],
+              "section_title": "Left Factoring & Left Recursion"
+            }
+          ]
+        },
+        {
+          "id": "tb.02-recursive-descent.lr-lf-def",
+          "order": 2,
+          "kind": "formal_definition",
+          "title_he": "כללי הטרנספורמציה השקולים",
+          "title_en": "Formal Transformations: Direct LR Removal & Left Factoring",
+          "content": {
+            "he": "הטרנספורמציה משמרת את השפה L(G) באופן מדויק (אינה מוסיפה ואינה משמיטה מילים).",
+            "en_terms": []
+          },
+          "en_definition_box": "Direct Left Recursion Removal: A -> Aα1 | Aαm | β1 | βn  ==>  A -> β1A' | βnA' ;  A' -> α1A' | αmA' | ε. Left Factoring: A -> γα1 | γα2 | δ  ==>  A -> γA' | δ ;  A' -> α1 | α2.",
+          "linked_concepts": [
+            "c.02-parsing-topdown.left-recursion-removal",
+            "c.02-parsing-topdown.left-factoring"
+          ],
+          "slide_refs": [
+            {
+              "file": "02-parsing-topdown.pdf",
+              "pdf_pages": [
+                54,
+                60
+              ],
+              "section_title": "Left Factoring / Left Recursion Removal"
+            }
+          ]
+        },
+        {
+          "id": "tb.02-recursive-descent.indirect-lr-worked",
+          "order": 3,
+          "kind": "worked_example",
+          "title_he": "אלגוריתם סילוק Left Recursion עקיפה (Indirect)",
+          "title_en": "Worked Example: Eliminating Indirect Left Recursion",
+          "content": {
+            "he": "לפי אלגוריתם הספר (Dragon Book), מסדרים את המשתנים A1 through Ak ומציבים כל Ai -> Ajγ (כש־j < i) כדי להמיר רקורסיה עקיפה לישירה.",
+            "en_terms": [
+              "Dragon Book"
+            ]
+          },
+          "worked_steps": [
+            {
+              "step_num": 1,
+              "state_ltr": "Order: A1 = S, A2 = A.  G: S -> A a | b ;  A -> A c | S d | ε",
+              "explanation": {
+                "he": "קיים מסלול עקיף S => A a => S d a.",
+                "en_terms": []
+              }
+            },
+            {
+              "step_num": 2,
+              "state_ltr": "Substitute S into A -> S d:  A -> A c | A a d | b d | ε",
+              "explanation": {
+                "he": "כעת ה־Indirect הפך ל־Direct Left Recursion ב־A!",
+                "en_terms": [
+                  "Indirect",
+                  "Direct Left Recursion"
+                ]
+              }
+            },
+            {
+              "step_num": 3,
+              "state_ltr": "Eliminate direct LR on A:  A -> b d A' | A' ;  A' -> c A' | a d A' | ε",
+              "explanation": {
+                "he": "הסרנו את כל הרקורסיות השמאליות (שימו לב: A -> A' כי β2 = ε!).",
+                "en_terms": []
+              }
+            }
+          ],
+          "linked_concepts": [
+            "c.02-parsing-topdown.left-recursion-removal"
+          ],
+          "slide_refs": [
+            {
+              "file": "02-parsing-topdown.pdf",
+              "pdf_pages": [
+                59,
+                60
+              ],
+              "section_title": "Left Recursion"
+            }
+          ]
+        },
+        {
+          "id": "tb.02-recursive-descent.epsilon-beta-trap",
+          "order": 4,
+          "kind": "trap_alert",
+          "title_he": "למה סטודנטים נופלים כאן?",
+          "title_en": "Trap Alert: Forgetting β = ε",
+          "content": {
+            "he": "כשמופיעה חלופה A -> Aα | ε, ה־β שלך הוא ε — ולכן התוצאה היא A -> A' ; A' -> αA' | ε (ולא למחוק את ε!).",
+            "en_terms": []
+          },
+          "linked_concepts": [
+            "c.02-parsing-topdown.left-recursion-removal"
+          ],
+          "slide_refs": [
+            {
+              "file": "02-parsing-topdown.pdf",
+              "pdf_pages": [
+                60
+              ],
+              "section_title": "Left Recursion Removal"
+            }
+          ]
+        }
+      ],
+      "challenges": [
+        {
+          "id": "ch.02-recursive-descent.direct-lr-basic",
+          "subtopic_id": "02-recursive-descent.left-recursion-and-factoring",
+          "order": 1,
+          "tier": "basic",
+          "interaction_type": "single_choice",
+          "prompt": {
+            "he": "סלק Left Recursion ישירה מהדקדוק הבא:",
+            "en_terms": [
+              "Left Recursion"
+            ],
+            "ltr_block": "S -> S a | S b | c"
+          },
+          "options": [
+            {
+              "id": "a",
+              "label": {
+                "he": "S -> c S' ;  S' -> a S' | b S' | ε",
+                "en_terms": [
+                  "S",
+                  "c S",
+                  "a S",
+                  "b S"
+                ]
+              }
+            },
+            {
+              "id": "b",
+              "label": {
+                "he": "S -> a S' | b S' ;  S' -> c S' | ε",
+                "en_terms": [
+                  "S",
+                  "a S",
+                  "b S",
+                  "c S"
+                ]
+              }
+            },
+            {
+              "id": "c",
+              "label": {
+                "he": "S -> c S' | ε ;  S' -> a S' | b S'",
+                "en_terms": [
+                  "S",
+                  "c S",
+                  "a S",
+                  "b S"
+                ]
+              }
+            },
+            {
+              "id": "d",
+              "label": {
+                "he": "S -> c S' ;  S' -> a | b | ε",
+                "en_terms": [
+                  "S",
+                  "c S",
+                  "a",
+                  "b"
+                ]
+              }
+            }
+          ],
+          "hints": [
+            {
+              "he": "זהה β = c ו־α1 = a, α2 = b.",
+              "en_terms": []
+            },
+            {
+              "he": "כל חלופות α חייבות להופיע ב־S' לצד ε.",
+              "en_terms": []
+            }
+          ],
+          "solution_walkthrough": [
+            {
+              "he": "S מתחיל תמיד ב־c, ולאחר מכן S' מוסיף אפס או יותר מופעים של a או b.",
+              "en_terms": []
+            }
+          ],
+          "grading": {
+            "engine": "choice_exact",
+            "correct_option_ids": [
+              "a"
+            ],
+            "distractor_explanations": {
+              "b": {
+                "he": "מייצר מילים שמתחילות ב־a או b — לא בשפה.",
+                "en_terms": []
+              },
+              "c": {
+                "he": "מכניס ε ל־S (כך ש־ε ∈ L) ומוחק ε מ־S' (לא מסתיים לעולם).",
+                "en_terms": []
+              },
+              "d": {
+                "he": "אינו מאפשר יותר מתו אחד אחרי c.",
+                "en_terms": []
+              }
+            }
+          },
+          "linked_concepts": [
+            "c.02-parsing-topdown.left-recursion-removal"
+          ],
+          "linked_traps": [],
+          "exam_refs": [],
+          "xp_reward": 25,
+          "estimated_minutes": 3
+        },
+        {
+          "id": "ch.02-recursive-descent.nested-factoring-edge",
+          "subtopic_id": "02-recursive-descent.left-recursion-and-factoring",
+          "order": 2,
+          "tier": "edge_case",
+          "interaction_type": "single_choice",
+          "prompt": {
+            "he": "בצע Left Factoring מלא על דקדוק הצהרת מערך/קריאת פונקציה/משתנה (מקרה קצה של 3 חלופות):",
+            "en_terms": [
+              "Left Factoring"
+            ],
+            "ltr_block": "E -> id | id [ E ] | id ( E )"
+          },
+          "options": [
+            {
+              "id": "a",
+              "label": {
+                "he": "E -> id E' ;  E' -> [ E ] | ( E )",
+                "en_terms": [
+                  "E",
+                  "id E"
+                ]
+              }
+            },
+            {
+              "id": "b",
+              "label": {
+                "he": "E -> E' id ;  E' -> [ E ] | ( E ) | ε",
+                "en_terms": [
+                  "E",
+                  "id"
+                ]
+              }
+            },
+            {
+              "id": "c",
+              "label": {
+                "he": "E -> id [ E ] | id E' ;  E' -> ( E ) | ε",
+                "en_terms": [
+                  "E",
+                  "id",
+                  "id E"
+                ]
+              }
+            },
+            {
+              "id": "d",
+              "label": {
+                "he": "E -> id E' ;  E' -> [ E ] | ( E ) | ε",
+                "en_terms": [
+                  "E",
+                  "id E"
+                ]
+              }
+            }
+          ],
+          "hints": [
+            {
+              "he": "התחילית המשותפת לכל שלוש החלופות היא id.",
+              "en_terms": []
+            },
+            {
+              "he": "החלופה הראשונה היא id בלבד — מה נשאר אחרי הוצאת id?",
+              "en_terms": []
+            }
+          ],
+          "solution_walkthrough": [
+            {
+              "he": "החלופה id הופכת ל־id ε, ולכן E' חייב לכלול [ E ] | ( E ) | ε.",
+              "en_terms": []
+            }
+          ],
+          "grading": {
+            "engine": "choice_exact",
+            "correct_option_ids": [
+              "d"
+            ],
+            "distractor_explanations": {
+              "a": {
+                "he": "מאבד את המילה id בלבד (חסר ε).",
+                "en_terms": []
+              },
+              "b": {
+                "he": "הופך את סדר התחביר ומשנה את השפה.",
+                "en_terms": []
+              },
+              "c": {
+                "he": "לא פתר את ההתנגשות בין id [E] ל־id E'.",
+                "en_terms": []
+              }
+            }
+          },
+          "linked_concepts": [
+            "c.02-parsing-topdown.left-factoring"
+          ],
+          "linked_traps": [],
+          "exam_refs": [
+            {
+              "exam_id": "comp_he_fall26_moedB_0",
+              "question_num": "Q43",
+              "pdf_page": 16
+            }
+          ],
+          "xp_reward": 35,
+          "estimated_minutes": 4
+        },
+        {
+          "id": "ch.02-recursive-descent.indirect-lr-trap",
+          "subtopic_id": "02-recursive-descent.left-recursion-and-factoring",
+          "order": 3,
+          "tier": "trap",
+          "interaction_type": "single_choice",
+          "prompt": {
+            "he": "מלכודת β = ε: לאחר הצבת S לתוך A -> S d ב־G = { S -> A a | b ; A -> A c | S d | ε }, מהו הכלל התקני לאחר סילוק Left Recursion מ־A?",
+            "en_terms": [
+              "Left Recursion"
+            ],
+            "ltr_block": "A -> A c | A a d | b d | ε"
+          },
+          "options": [
+            {
+              "id": "a",
+              "label": {
+                "he": "A -> c A' | a d A' ;  A' -> b d | ε",
+                "en_terms": [
+                  "A",
+                  "c A",
+                  "a d A",
+                  "b d"
+                ]
+              }
+            },
+            {
+              "id": "b",
+              "label": {
+                "he": "A -> b d A' | ε ;  A' -> c A' | a d A'",
+                "en_terms": [
+                  "A",
+                  "b d A",
+                  "c A",
+                  "a d A"
+                ]
+              }
+            },
+            {
+              "id": "c",
+              "label": {
+                "he": "A -> b d A' | A' ;  A' -> c A' | a d A' | ε",
+                "en_terms": [
+                  "A",
+                  "b d A",
+                  "c A",
+                  "a d A"
+                ]
+              }
+            },
+            {
+              "id": "d",
+              "label": {
+                "he": "A -> b d A' ;  A' -> c A' | a d A' | ε",
+                "en_terms": [
+                  "A",
+                  "b d A",
+                  "c A",
+                  "a d A"
+                ]
+              }
+            }
+          ],
+          "hints": [
+            {
+              "he": "כמה חלופות β (שלא מתחילות ב־A) קיימות? שתיים: b d ו־ε.",
+              "en_terms": []
+            },
+            {
+              "he": "הצב β2 = ε בתוך β2 A' ותקבל A'.",
+              "en_terms": []
+            }
+          ],
+          "solution_walkthrough": [
+            {
+              "he": "אם משמיטים A' מ־A -> b d A' | A', מאבדים את היכולת לגזור מילים כמו c או a d שמתחילות ב־ε!",
+              "en_terms": []
+            }
+          ],
+          "grading": {
+            "engine": "choice_exact",
+            "correct_option_ids": [
+              "c"
+            ],
+            "distractor_explanations": {
+              "a": {
+                "he": "מייצר שפה שגויה לחלוטין.",
+                "en_terms": []
+              },
+              "b": {
+                "he": "A' אינו מסתיים לעולם כי חסר בו ε.",
+                "en_terms": []
+              },
+              "d": {
+                "he": "מאבד את המילים c, ad, ε שאינן מתחילות ב־bd.",
+                "en_terms": []
+              }
+            }
+          },
+          "linked_concepts": [
+            "c.02-parsing-topdown.left-recursion-removal"
+          ],
+          "linked_traps": [
+            "t.02-parsing-topdown.indirect-left-recursion"
+          ],
+          "exam_refs": [],
+          "xp_reward": 45,
+          "estimated_minutes": 5
+        },
+        {
+          "id": "ch.02-recursive-descent.lr-lf-exam",
+          "subtopic_id": "02-recursive-descent.left-recursion-and-factoring",
+          "order": 4,
+          "tier": "exam_level",
+          "interaction_type": "set_builder",
+          "prompt": {
+            "he": "נתון הדקדוק השקול לאחר סילוק Left Recursion: A -> b A' ; A' -> a A' | ε. סווג אילו מחרוזות שייכות לשפה L(A) ואילו נדחות.",
+            "en_terms": [
+              "Left Recursion"
+            ],
+            "ltr_block": "Inputs: b, ba, baaa, a, ab, ε"
+          },
+          "hints": [
+            {
+              "he": "כל מילה ב־L(A) חייבת להתחיל בתו 'b' יחיד.",
+              "en_terms": []
+            },
+            {
+              "he": "אחרי ה־'b' יכולים להופיע אפס או יותר תווי 'a'.",
+              "en_terms": []
+            }
+          ],
+          "solution_walkthrough": [
+            {
+              "he": "L(A) = b a* ולכן b, ba, baaa מתקבלות; a, ab, ε נדחות.",
+              "en_terms": []
+            }
+          ],
+          "grading": {
+            "engine": "set_map_exact",
+            "canonical_sets": {
+              "ACCEPT": [
+                "b",
+                "ba",
+                "baaa"
+              ],
+              "REJECT": [
+                "a",
+                "ab",
+                "ε"
+              ]
+            },
+            "order_sensitive": false,
+            "epsilon_symbol": "ε",
+            "eof_symbol": "$"
+          },
+          "linked_concepts": [
+            "c.02-parsing-topdown.left-recursion-removal"
+          ],
+          "linked_traps": [],
+          "exam_refs": [],
+          "xp_reward": 45,
+          "estimated_minutes": 5,
+          "given_artifact_ltr": "answer keys: ACCEPT, REJECT"
+        }
+      ],
+      "boss_gate": {
+        "min_score_percent": 75,
+        "required_tiers": [
+          "basic",
+          "edge_case",
+          "trap",
+          "exam_level"
+        ]
+      }
+    },
+    {
+      "subtopic_id": "02-recursive-descent.backtracking-and-recursive-descent",
+      "unlock_requires": [
+        "02-recursive-descent.left-recursion-and-factoring"
+      ],
+      "teaching_module": [
+        {
+          "id": "tb.02-recursive-descent.rd-impl-intro",
+          "order": 1,
+          "kind": "intuition",
+          "title_he": "פונקציה לכל Non-terminal + פונקציית match()",
+          "title_en": "Intuition: One Subroutine per Non-terminal",
+          "content": {
+            "he": "במנתח Recursive Descent כל Non-terminal ממומש כפונקציה שמשווה את ה־lookahead הנוכחי. אם משתמשים ב־Backtracking צריך לשחזר את מצביע הקלט בכל ניסיון כושל — וסיבוכיות הזמן עלולה להתנפח למעריכית.",
+            "en_terms": [
+              "Recursive Descent",
+              "Non-terminal",
+              "lookahead",
+              "Backtracking"
+            ],
+            "ltr_block": "void match(Token t) { if (cur == t) cur = next(); else error(); }"
+          },
+          "linked_concepts": [
+            "c.02-parsing-topdown.left-recursion-removal"
+          ],
+          "slide_refs": [
+            {
+              "file": "02-parsing-topdown.pdf",
+              "pdf_pages": [
+                29,
+                30,
+                31,
+                32,
+                33
+              ],
+              "section_title": "Recursive Descent Parsing"
+            }
+          ]
+        },
+        {
+          "id": "tb.02-recursive-descent.rd-iter-def",
+          "order": 2,
+          "kind": "formal_definition",
+          "title_he": "תבנית המרה איטרטיבית וקבלה מלאה",
+          "title_en": "Formal Rule: Iterative Loops & EOF Verification",
+          "content": {
+            "he": "אל תשכח לבדוק בסיום הריצה שהקלט הגיע ל־EOF ($), אחרת זנב שגוי בקלט עלול לעבור בשקט!",
+            "en_terms": [
+              "EOF"
+            ]
+          },
+          "en_definition_box": "Iterative RD template for A -> A α | β: void A() { B(); while (lookahead ∈ FIRST(α)) { match_alpha(); B(); } }. Top-level parser must assert lookahead == $ after calling start symbol S().",
+          "linked_concepts": [
+            "c.02-parsing-topdown.left-recursion-removal"
+          ],
+          "slide_refs": [
+            {
+              "file": "02-parsing-topdown.pdf",
+              "pdf_pages": [
+                31,
+                32,
+                60
+              ],
+              "section_title": "match() / Iterative Left Recursion"
+            }
+          ]
+        },
+        {
+          "id": "tb.02-recursive-descent.rd-trace-worked",
+          "order": 3,
+          "kind": "worked_example",
+          "title_he": "דוגמה פתורה: ספירת קריאות לפונקציות",
+          "title_en": "Worked Example: Tracing Recursive-Descent Call Counts",
+          "content": {
+            "he": "שאלה קלאסית ב־Fall 26 Moed B (Q5/Q9) וב־5786 (Q31–Q36): כמה פעמים תיקרא כל פונקציה על קלט נתון?",
+            "en_terms": []
+          },
+          "worked_steps": [
+            {
+              "step_num": 1,
+              "state_ltr": "void S() { L(); while (cur == ';') { match(';'); L(); } }",
+              "explanation": {
+                "he": "הלולאה ב־S() מבטיחה קריאה אחת ל־L() עבור כל פקודה מופרדת ב־';'.",
+                "en_terms": []
+              }
+            },
+            {
+              "step_num": 2,
+              "state_ltr": "Input: a ; b ; c $",
+              "explanation": {
+                "he": "S() נקראת פעם 1; L() נקראת 3 פעמים (פעם לפני ה־while ופעמיים בתוכו).",
+                "en_terms": [
+                  "while"
+                ]
+              }
+            }
+          ],
+          "linked_concepts": [
+            "c.02-parsing-topdown.left-recursion-removal"
+          ],
+          "slide_refs": [
+            {
+              "file": "02-parsing-topdown.pdf",
+              "pdf_pages": [
+                30,
+                32
+              ],
+              "section_title": "Recursive Descent"
+            }
+          ]
+        }
+      ],
+      "challenges": [
+        {
+          "id": "ch.02-recursive-descent.match-basic",
+          "subtopic_id": "02-recursive-descent.backtracking-and-recursive-descent",
+          "order": 1,
+          "tier": "basic",
+          "interaction_type": "single_choice",
+          "prompt": {
+            "he": "מהו תפקיד הפונקציה match(Token t) במנתח Recursive Descent?",
+            "en_terms": [
+              "Token",
+              "Recursive Descent"
+            ]
+          },
+          "options": [
+            {
+              "id": "a",
+              "label": {
+                "he": "לבדוק אם t שייך ל־FOLLOW של המשתנה בלי לקדם את הקלט.",
+                "en_terms": [
+                  "t",
+                  "FOLLOW"
+                ]
+              }
+            },
+            {
+              "id": "b",
+              "label": {
+                "he": "לקדם את הקלט ב־Token אחד, גם אם ה־lookahead אינו t.",
+                "en_terms": [
+                  "Token",
+                  "lookahead",
+                  "t"
+                ]
+              }
+            },
+            {
+              "id": "c",
+              "label": {
+                "he": "לאמת שה־lookahead הוא t ולקדם, אחרת Syntax Error.",
+                "en_terms": [
+                  "lookahead",
+                  "t",
+                  "Syntax Error"
+                ]
+              }
+            },
+            {
+              "id": "d",
+              "label": {
+                "he": "לדלג על Tokens בקלט עד שמופיע t ואז לדווח הצלחה.",
+                "en_terms": [
+                  "Tokens",
+                  "t"
+                ]
+              }
+            }
+          ],
+          "hints": [
+            {
+              "he": "בדוק את קוד הפונקציה במצגת 02-parsing-topdown.pdf עמ' 31.",
+              "en_terms": []
+            },
+            {
+              "he": "אם התו לא תואם, אי אפשר להמשיך כרגיל.",
+              "en_terms": []
+            }
+          ],
+          "solution_walkthrough": [
+            {
+              "he": "match(t) מאמתת cur == t ומקדמת ל־nextToken(), אחרת קוראת ל־error().",
+              "en_terms": []
+            },
+            {
+              "he": "לבדוק שה־lookahead הנוכחי שווה ל־t; אם כן לקדם את הקלט ב־Token אחד, ואם לא לדווח Syntax Error.",
+              "en_terms": [
+                "lookahead",
+                "Token",
+                "Syntax Error"
+              ]
+            }
+          ],
+          "grading": {
+            "engine": "choice_exact",
+            "correct_option_ids": [
+              "c"
+            ],
+            "distractor_explanations": {
+              "a": {
+                "he": "קבוצות FOLLOW מחושבות בזמן בניית המנתח, לא בכל תו.",
+                "en_terms": [
+                  "FOLLOW"
+                ]
+              },
+              "b": {
+                "he": "קידום עיוור מעביר קלט שגוי בשקט.",
+                "en_terms": []
+              },
+              "d": {
+                "he": "match אינה מדלגת על קלט; אי־התאמה היא שגיאה.",
+                "en_terms": [
+                  "match"
+                ]
+              }
+            }
+          },
+          "linked_concepts": [
+            "c.02-parsing-topdown.left-recursion-removal"
+          ],
+          "linked_traps": [],
+          "exam_refs": [],
+          "xp_reward": 20,
+          "estimated_minutes": 3
+        },
+        {
+          "id": "ch.02-recursive-descent.eof-check-edge",
+          "subtopic_id": "02-recursive-descent.backtracking-and-recursive-descent",
+          "order": 2,
+          "tier": "edge_case",
+          "interaction_type": "single_choice",
+          "prompt": {
+            "he": "מקרה קצה: קוד המנתח קורא ל־S() ומסיים בהצלחה בלי לקרוא ל־match(EOF). מה יקרה על הקלט \"1 + 2 ) ) )\"?",
+            "en_terms": [
+              "match(EOF)"
+            ],
+            "ltr_block": "int main() { cur = next(); S(); printf(\"OK\\n\"); }"
+          },
+          "options": [
+            {
+              "id": "a",
+              "label": {
+                "he": "המנתח יקרא שוב ל־S() ויכנס ללולאה על ה־\")\" הראשון.",
+                "en_terms": [
+                  "S()"
+                ]
+              }
+            },
+            {
+              "id": "b",
+              "label": {
+                "he": "המנתח ידלג על הסוגריים המיותרים כחלק מ־error recovery.",
+                "en_terms": [
+                  "error recovery"
+                ]
+              }
+            },
+            {
+              "id": "c",
+              "label": {
+                "he": "יתקבל Syntax Error, כי נשארו בקלט סוגריים ללא התאמה.",
+                "en_terms": [
+                  "Syntax Error"
+                ]
+              }
+            },
+            {
+              "id": "d",
+              "label": {
+                "he": "יודפס \"OK\", כי S() בדקה רק תחילית חוקית.",
+                "en_terms": [
+                  "OK",
+                  "S()"
+                ]
+              }
+            }
+          ],
+          "hints": [
+            {
+              "he": "S() צורך רק את \"1 + 2\" וחוזר ל־main.",
+              "en_terms": []
+            },
+            {
+              "he": "מי בודק את שארית הקלט אחרי ש־S() מסתיים?",
+              "en_terms": []
+            }
+          ],
+          "solution_walkthrough": [
+            {
+              "he": "חייבים לבדוק cur == EOF ($) לאחר S() כדי להבטיח שכל זרם הקלט נצרך במלואו.",
+              "en_terms": [
+                "EOF"
+              ]
+            },
+            {
+              "he": "המנתח ידפיס \"OK\" בטעות למרות זנב שגוי \") ) )\" משום ש־S() זיהה תחילית חוקית בלבד.",
+              "en_terms": []
+            }
+          ],
+          "grading": {
+            "engine": "choice_exact",
+            "correct_option_ids": [
+              "d"
+            ],
+            "distractor_explanations": {
+              "a": {
+                "he": "הלולאה ב־E() עוצרת כי ')' לא שייך ל־{'+', '-'}.",
+                "en_terms": []
+              },
+              "b": {
+                "he": "מנתח ללא error recovery אינו מתקן תווים.",
+                "en_terms": [
+                  "error recovery"
+                ]
+              },
+              "c": {
+                "he": "ללא בדיקת EOF לא תתגלה השגיאה.",
+                "en_terms": [
+                  "EOF"
+                ]
+              }
+            }
+          },
+          "linked_concepts": [
+            "c.02-parsing-topdown.left-recursion-removal"
+          ],
+          "linked_traps": [],
+          "exam_refs": [],
+          "xp_reward": 30,
+          "estimated_minutes": 4
+        },
+        {
+          "id": "ch.02-recursive-descent.backtracking-trap",
+          "subtopic_id": "02-recursive-descent.backtracking-and-recursive-descent",
+          "order": 3,
+          "tier": "trap",
+          "interaction_type": "single_choice",
+          "prompt": {
+            "he": "מלכודת Backtracking: במנתח Recursive Descent עם Backtracking עבור S -> c A d ; A -> a b | a, מריצים על \"c a d\". מה קורה בניסיון הראשון?",
+            "en_terms": [
+              "Backtracking",
+              "Recursive Descent"
+            ],
+            "ltr_block": "S -> c A d\nA -> a b | a\nInput: c a d"
+          },
+          "options": [
+            {
+              "id": "a",
+              "label": {
+                "he": "חוזרים לתחילת S, מבטלים את 'c' ומנסים כלל אחר של S.",
+                "en_terms": [
+                  "S",
+                  "c"
+                ]
+              }
+            },
+            {
+              "id": "b",
+              "label": {
+                "he": "Syntax Error מיידי ב־'d', בלי לנסות את החלופה A -> a.",
+                "en_terms": [
+                  "Syntax Error",
+                  "d",
+                  "A",
+                  "a"
+                ]
+              }
+            },
+            {
+              "id": "c",
+              "label": {
+                "he": "A -> a b מצליח, כי 'd' נחשב חלק מהחלופה הראשונה.",
+                "en_terms": [
+                  "A",
+                  "a b",
+                  "d"
+                ]
+              }
+            },
+            {
+              "id": "d",
+              "label": {
+                "he": "A -> a b נכשל ב־'b', חוזרים אחורה ומנסים A -> a.",
+                "en_terms": [
+                  "A",
+                  "a b",
+                  "b",
+                  "a"
+                ]
+              }
+            }
+          ],
+          "hints": [
+            {
+              "he": "עקוב אחר מצביע הקלט בתוך פונקציית A().",
+              "en_terms": []
+            },
+            {
+              "he": "חובה לשחזר את המצביע ל־'a' לפני שמנסים את החלופה השנייה A -> a!",
+              "en_terms": []
+            }
+          ],
+          "solution_walkthrough": [
+            {
+              "he": "ב־Backtracking שומרים את המיקום לפני A -> a b, משחזרים אותו בכישלון, ואז A -> a מצליח ו־d תואם.",
+              "en_terms": [
+                "Backtracking"
+              ]
+            },
+            {
+              "he": "A -> a b מצליח על 'a', נכשל על 'b' מול 'd', משחזר מצביע ל־'a', ומצליח עם A -> a.",
+              "en_terms": []
+            }
+          ],
+          "grading": {
+            "engine": "choice_exact",
+            "correct_option_ids": [
+              "d"
+            ],
+            "distractor_explanations": {
+              "a": {
+                "he": "ההתאמה של 'c' הצליחה ואין צורך לסגת אחורה ממנה.",
+                "en_terms": []
+              },
+              "b": {
+                "he": "זה קורה רק ב־Predictive Parser ללא Backtracking.",
+                "en_terms": [
+                  "Predictive Parser",
+                  "Backtracking"
+                ]
+              },
+              "c": {
+                "he": "אין 'b' בקלט \"c a d\".",
+                "en_terms": []
+              }
+            }
+          },
+          "linked_concepts": [
+            "c.02-parsing-topdown.left-factoring"
+          ],
+          "linked_traps": [],
+          "exam_refs": [],
+          "xp_reward": 35,
+          "estimated_minutes": 4
+        },
+        {
+          "id": "ch.02-recursive-descent.call-count-exam",
+          "subtopic_id": "02-recursive-descent.backtracking-and-recursive-descent",
+          "order": 4,
+          "tier": "exam_level",
+          "interaction_type": "trace_stepper",
+          "prompt": {
+            "he": "בצע מעקב קריאות של S() ו־E() עבור הקלט \"id ; id\" ב־Recursive Descent איטרטיבי.",
+            "en_terms": [
+              "Recursive Descent"
+            ],
+            "ltr_block": "void S() { E(); while (cur == ';') { match(';'); E(); } }\nInput: id ; id $\nformat: stack='<active_fn>' input='<rem>$' action='<call/match/return>'"
+          },
+          "hints": [
+            {
+              "he": "התחל עם S() שקוראת ל־E() הראשונה.",
+              "en_terms": []
+            },
+            {
+              "he": "אחרי match(';') נקראת E() השנייה.",
+              "en_terms": []
+            }
+          ],
+          "solution_walkthrough": [
+            {
+              "he": "S() -> E() -> match(id) -> match(';') -> E() -> match(id) -> return.",
+              "en_terms": []
+            }
+          ],
+          "grading": {
+            "engine": "trace_exact",
+            "expected_steps": [
+              {
+                "stack": "S",
+                "input": "id;id$",
+                "action": "call E"
+              },
+              {
+                "stack": "E",
+                "input": "id;id$",
+                "action": "match(id)"
+              },
+              {
+                "stack": "S",
+                "input": ";id$",
+                "action": "match(';')"
+              },
+              {
+                "stack": "S",
+                "input": "id$",
+                "action": "call E"
+              },
+              {
+                "stack": "E",
+                "input": "id$",
+                "action": "match(id)"
+              },
+              {
+                "stack": "S",
+                "input": "$",
+                "action": "return"
+              }
+            ],
+            "ignore_whitespace": true
+          },
+          "linked_concepts": [
+            "c.02-parsing-topdown.left-recursion-removal"
+          ],
+          "linked_traps": [],
+          "exam_refs": [
+            {
+              "exam_id": "comp_en_fall26_moedB_0",
+              "question_num": "Q9",
+              "pdf_page": 5
+            }
+          ],
+          "xp_reward": 50,
+          "estimated_minutes": 6,
+          "given_artifact_ltr": "\nallowed actions: call E | match(id) | match(';') | return"
+        }
+      ],
+      "boss_gate": {
+        "min_score_percent": 75,
+        "required_tiers": [
+          "basic",
+          "edge_case",
+          "trap",
+          "exam_level"
+        ]
+      }
+    }
+  ],
+  "topic_exam_simulation": [
+    {
+      "id": "ch.02-recursive-descent.sim-iterative-count",
+      "subtopic_id": "02-recursive-descent.backtracking-and-recursive-descent",
+      "order": 1,
+      "tier": "exam_level",
+      "interaction_type": "single_choice",
+      "prompt": {
+        "he": "בסגנון Fall 26 Moed B Q5: נתון דקדוק שבו 2 משתנים בעלי Left Recursion ישירה (StmtList, Expr) ו־3 משתנים ללא רקורסיה שמאלית. כמה פונקציות איטרטיביות (with while-loop) יהיו במנתח Recursive Descent?",
+        "en_terms": [
+          "Left Recursion",
+          "Recursive Descent"
+        ],
+        "ltr_block": "Recursive-left NTs: StmtList, Expr\nNon-left-recursive NTs: Stmt, Term, Factor"
+      },
+      "options": [
+        {
+          "id": "a",
+          "label": {
+            "he": "2, אחת לכל משתנה עם Left Recursion ישירה.",
+            "en_terms": [
+              "Left Recursion"
+            ]
+          }
+        },
+        {
+          "id": "b",
+          "label": {
+            "he": "3, אחת לכל משתנה ללא Left Recursion.",
+            "en_terms": [
+              "Left Recursion"
+            ]
+          }
+        },
+        {
+          "id": "c",
+          "label": {
+            "he": "5, אחת לכל משתנה שמופיע בדקדוק.",
+            "en_terms": []
+          }
+        },
+        {
+          "id": "d",
+          "label": {
+            "he": "0, כי Recursive Descent משתמש רק ברקורסיה.",
+            "en_terms": [
+              "Recursive Descent"
+            ]
+          }
+        }
+      ],
+      "hints": [
+        {
+          "he": "כל Left Recursion ישירה הופכת ללולאת while בתוך הפונקציה של אותו Non-terminal.",
+          "en_terms": [
+            "Left Recursion",
+            "while",
+            "Non-terminal"
+          ]
+        },
+        {
+          "he": "ספור רק את המשתנים שדורשים סילוק רקורסיה שמאלית.",
+          "en_terms": []
+        }
+      ],
+      "solution_walkthrough": [
+        {
+          "he": "רק StmtList ו־Expr הופכים לפונקציות איטרטיביות עם while, כלומר 2 פונקציות.",
+          "en_terms": [
+            "while"
+          ]
+        },
+        {
+          "he": "2 פונקציות איטרטיביות — אחת עבור כל משתנה בעל Left Recursion ישירה (StmtList, Expr).",
+          "en_terms": [
+            "Left Recursion"
+          ]
+        }
+      ],
+      "grading": {
+        "engine": "choice_exact",
+        "correct_option_ids": [
+          "a"
+        ],
+        "distractor_explanations": {
+          "b": {
+            "he": "מבלבל בין המשתנים הרגילים לרקורסיביים משמאל.",
+            "en_terms": []
+          },
+          "c": {
+            "he": "לא כל Non-terminal דורש לולאת while.",
+            "en_terms": [
+              "Non-terminal",
+              "while"
+            ]
+          },
+          "d": {
+            "he": "ללא המרה לאיטרציה נוצר Stack Overflow.",
+            "en_terms": [
+              "Stack Overflow"
+            ]
+          }
+        }
+      },
+      "linked_concepts": [
+        "c.02-parsing-topdown.left-recursion-removal"
+      ],
+      "linked_traps": [],
+      "exam_refs": [
+        {
+          "exam_id": "comp_en_fall26_moedB_0",
+          "question_num": "Q5",
+          "pdf_page": 4
+        },
+        {
+          "exam_id": "jct_5786_semA_moedA_he",
+          "question_num": "Q31-Q36",
+          "pdf_page": 13
+        }
+      ],
+      "xp_reward": 50,
+      "estimated_minutes": 4
+    },
+    {
+      "id": "ch.02-recursive-descent.sim-ast-precedence",
+      "subtopic_id": "02-recursive-descent.cfg-parse-tree-ast",
+      "order": 2,
+      "tier": "exam_level",
+      "interaction_type": "ast_tree_builder",
+      "prompt": {
+        "he": "בנה את ה־AST המדויק עבור הביטוי \"1 + 2 * 3 - 4\" (כפל קודם לחיבור/חיסור, וחיבור/חיסור אסוציאטיביים משמאל).",
+        "en_terms": [
+          "AST"
+        ],
+        "ltr_block": "expr: 1 + 2 * 3 - 4"
+      },
+      "hints": [
+        {
+          "he": "ראשית מקבצים \"2 * 3\", אחר כך \"1 + (2 * 3)\", ובסוף מחסרים 4.",
+          "en_terms": []
+        },
+        {
+          "he": "השורש הוא '-' עם right = 4.",
+          "en_terms": []
+        }
+      ],
+      "solution_walkthrough": [
+        {
+          "he": "הסדר הוא ((1 + (2 * 3)) - 4) = 3.",
+          "en_terms": []
+        }
+      ],
+      "grading": {
+        "engine": "ast_exact",
+        "expected_json_tree": {
+          "op": "-",
+          "left": {
+            "op": "+",
+            "left": 1,
+            "right": {
+              "op": "*",
+              "left": 2,
+              "right": 3
+            }
+          },
+          "right": 4
+        },
+        "check_operator_associativity": true
+      },
+      "linked_concepts": [
+        "c.02-parsing-topdown.cfg-ambiguity"
+      ],
+      "linked_traps": [],
+      "exam_refs": [],
+      "xp_reward": 55,
+      "estimated_minutes": 6
+    },
+    {
+      "id": "ch.02-recursive-descent.sim-lf-purpose",
+      "subtopic_id": "02-recursive-descent.left-recursion-and-factoring",
+      "order": 3,
+      "tier": "exam_level",
+      "interaction_type": "single_choice",
+      "prompt": {
+        "he": "ב־JCT 5786/Fall 26 (Q43): מדוע אי אפשר להחליף Left Factoring ב־Left Recursion Removal?",
+        "en_terms": [
+          "Left Factoring",
+          "Left Recursion Removal"
+        ]
+      },
+      "options": [
+        {
+          "id": "a",
+          "label": {
+            "he": "Left Recursion Removal חל רק על ביטויים רגולריים.",
+            "en_terms": [
+              "Left Recursion Removal"
+            ]
+          }
+        },
+        {
+          "id": "b",
+          "label": {
+            "he": "Left Factoring פועל רק על קוד ביניים, אחרי ה־Parsing.",
+            "en_terms": [
+              "Left Factoring",
+              "Parsing"
+            ]
+          }
+        },
+        {
+          "id": "c",
+          "label": {
+            "he": "שניהם פותרים תחילית משותפת, ולכן אפשר להחליף ביניהם.",
+            "en_terms": []
+          }
+        },
+        {
+          "id": "d",
+          "label": {
+            "he": "האחד פותר תחילית משותפת, השני רקורסיה משמאל.",
+            "en_terms": []
+          }
+        }
+      ],
+      "hints": [
+        {
+          "he": "בדוק את התבניות: γα | γβ לעומת Aα | β.",
+          "en_terms": []
+        },
+        {
+          "he": "אחת מונעת Stack Overflow והשנייה מונעת ניחוש/Backtracking.",
+          "en_terms": [
+            "Stack Overflow",
+            "Backtracking"
+          ]
+        }
+      ],
+      "solution_walkthrough": [
+        {
+          "he": "לכל טרנספורמציה תפקיד אורתוגונלי: ביטול לולאות אינסופיות מול דחיית החלטה על תחילית משותפת.",
+          "en_terms": []
+        },
+        {
+          "he": "אלו שתי בעיות שונות: Left Factoring מטפל בתחילית משותפת (בחירה), בעוד Left Recursion Removal מטפל ברקורסיה עצמית משמאל (לולאה אינסופית).",
+          "en_terms": [
+            "Left Factoring",
+            "Left Recursion Removal"
+          ]
+        }
+      ],
+      "grading": {
+        "engine": "choice_exact",
+        "correct_option_ids": [
+          "d"
+        ],
+        "distractor_explanations": {
+          "a": {
+            "he": "רקורסיה שמאלית היא בעיה של CFGs.",
+            "en_terms": [
+              "CFGs"
+            ]
+          },
+          "b": {
+            "he": "אלו טרנספורמציות של Syntax Analysis.",
+            "en_terms": [
+              "Syntax Analysis"
+            ]
+          },
+          "c": {
+            "he": "Left Recursion Removal לא מסיר תחילית משותפת בין β1 ל־β2.",
+            "en_terms": [
+              "Left Recursion Removal"
+            ]
+          }
+        }
+      },
+      "linked_concepts": [
+        "c.02-parsing-topdown.left-factoring",
+        "c.02-parsing-topdown.left-recursion-removal"
+      ],
+      "linked_traps": [],
+      "exam_refs": [
+        {
+          "exam_id": "comp_he_fall26_moedB_0",
+          "question_num": "Q43",
+          "pdf_page": 16
+        }
+      ],
+      "xp_reward": 45,
+      "estimated_minutes": 4
+    }
+  ]
+}

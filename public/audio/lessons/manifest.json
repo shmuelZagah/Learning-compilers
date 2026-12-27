@@ -1,0 +1,57 @@
+{
+  "p1-overview": {
+    "url": "/audio/lessons/p1-overview.mp3",
+    "durationSec": 36.74,
+    "bytes": 294189
+  },
+  "p2-trace": {
+    "url": "/audio/lessons/p2-trace.mp3",
+    "durationSec": 41.88,
+    "bytes": 335277
+  },
+  "p3-lexical": {
+    "url": "/audio/lessons/p3-lexical.mp3",
+    "durationSec": 27.77,
+    "bytes": 222381
+  },
+  "p4-syntax": {
+    "url": "/audio/lessons/p4-syntax.mp3",
+    "durationSec": 31.27,
+    "bytes": 250413
+  },
+  "p5-semantic": {
+    "url": "/audio/lessons/p5-semantic.mp3",
+    "durationSec": 31.49,
+    "bytes": 252141
+  },
+  "p6-runtime": {
+    "url": "/audio/lessons/p6-runtime.mp3",
+    "durationSec": 52.61,
+    "bytes": 421101
+  },
+  "ci1-compiler": {
+    "url": "/audio/lessons/ci1-compiler.mp3",
+    "durationSec": 23.35,
+    "bytes": 187053
+  },
+  "ci2-interpreter": {
+    "url": "/audio/lessons/ci2-interpreter.mp3",
+    "durationSec": 20.4,
+    "bytes": 163437
+  },
+  "ci3-shared": {
+    "url": "/audio/lessons/ci3-shared.mp3",
+    "durationSec": 26.78,
+    "bytes": 214509
+  },
+  "ci4-edit": {
+    "url": "/audio/lessons/ci4-edit.mp3",
+    "durationSec": 23.93,
+    "bytes": 191661
+  },
+  "ci5-runtime-ir": {
+    "url": "/audio/lessons/ci5-runtime-ir.mp3",
+    "durationSec": 51.22,
+    "bytes": 409965
+  }
+}

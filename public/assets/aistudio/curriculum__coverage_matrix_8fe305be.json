@@ -1,0 +1,2742 @@
+{
+  "schema_version": "1.0.0",
+  "syllabus_version": "1.0.0",
+  "concepts": [
+    {
+      "id": "c.00-intro.compiler-pipeline",
+      "topic_id": "00-intro",
+      "subtopic_id": "00-intro.pipeline-and-errors",
+      "name_en": "Compilation Pipeline",
+      "definition_en": "Ordered sequence of phases transforming source code into target code via IR.",
+      "explanation_he": {
+        "he": "רצף השלבים המפריד בין Front End (ניתוח השפה) ל־Back End (יצירת קוד מכונה) דרך IR.",
+        "en_terms": [
+          "Front End",
+          "Back End",
+          "IR"
+        ]
+      },
+      "mastery_level": "recognition",
+      "slide_coverage": "complete",
+      "slide_refs": [
+        {
+          "file": "00-intro.pdf",
+          "pdf_pages": [
+            30,
+            36,
+            42
+          ],
+          "section_title": "Detailed Anatomy"
+        }
+      ],
+      "exam_refs": [],
+      "linked_teaching_blocks": [
+        "tb.00-intro.pipeline-and-errors-intro",
+        "tb.00-intro.pipeline-and-errors-def",
+        "tb.00-intro.pipeline-and-errors-worked",
+        "tb.00-intro.compiler-vs-interpreter-intro",
+        "tb.00-intro.compiler-vs-interpreter-def",
+        "tb.00-intro.compiler-vs-interpreter-worked"
+      ],
+      "linked_challenges": [
+        "ch.00-intro.pipeline-and-errors-order",
+        "ch.00-intro.pipeline-and-errors-pipeline-exam",
+        "ch.00-intro.compiler-vs-interpreter-sort",
+        "ch.00-intro.compiler-vs-interpreter-shared",
+        "ch.00-intro.compiler-vs-interpreter-why-ir",
+        "ch.00-intro.sim-chain",
+        "ch.00-intro.sim-interp"
+      ]
+    },
+    {
+      "id": "c.00-intro.error-phase-classification",
+      "topic_id": "00-intro",
+      "subtopic_id": "00-intro.pipeline-and-errors",
+      "name_en": "Phase Error Classification",
+      "definition_en": "Categorizing errors into Lexical, Syntax, Semantic, or Runtime based on the earliest detecting phase.",
+      "explanation_he": {
+        "he": "לכל שגיאה יש שלב מוקדם ביותר שבו ניתן לזהות אותה: Lexical, Syntax, Semantic או Runtime.",
+        "en_terms": [
+          "Lexical",
+          "Syntax",
+          "Semantic",
+          "Runtime"
+        ]
+      },
+      "mastery_level": "application",
+      "slide_coverage": "complete",
+      "slide_refs": [
+        {
+          "file": "00-intro.pdf",
+          "pdf_pages": [
+            37,
+            38,
+            39,
+            40,
+            41
+          ],
+          "section_title": "Error Checking"
+        }
+      ],
+      "exam_refs": [],
+      "linked_teaching_blocks": [
+        "tb.00-intro.pipeline-and-errors-intro",
+        "tb.00-intro.pipeline-and-errors-def",
+        "tb.00-intro.pipeline-and-errors-worked"
+      ],
+      "linked_challenges": [
+        "ch.00-intro.pipeline-and-errors-errors",
+        "ch.00-intro.pipeline-and-errors-unterminated",
+        "ch.00-intro.pipeline-and-errors-pipeline-exam",
+        "ch.00-intro.compiler-vs-interpreter-zero",
+        "ch.00-intro.sim-errors"
+      ]
+    },
+    {
+      "id": "c.01-lexical.token-vs-lexeme",
+      "topic_id": "01-lexical",
+      "subtopic_id": "01-lexical.tokens-and-regex",
+      "name_en": "Token vs. Lexeme",
+      "definition_en": "A lexeme is a concrete character sequence matching a pattern; a token is the abstract category emitted to the parser.",
+      "explanation_he": {
+        "he": "Lexeme הוא רצף התווים הממשי בקוד, ואילו Token הוא הסוג המופשט (למשל ID או NUM) שנשלח למנתח התחבירי.",
+        "en_terms": [
+          "Lexeme",
+          "Token",
+          "ID",
+          "NUM"
+        ]
+      },
+      "mastery_level": "recognition",
+      "slide_coverage": "complete",
+      "slide_refs": [
+        {
+          "file": "01-lexical.pdf",
+          "pdf_pages": [
+            4,
+            7
+          ],
+          "section_title": "Terminology"
+        }
+      ],
+      "exam_refs": [],
+      "linked_teaching_blocks": [
+        "tb.01-lexical.token-vs-lexeme-intro",
+        "tb.01-lexical.token-lexeme-def",
+        "tb.01-lexical.regex-example"
+      ],
+      "linked_challenges": [
+        "ch.01-lexical.token-vs-lexeme-basic",
+        "ch.01-lexical.regex-escape-edge",
+        "ch.01-lexical.regex-comment-trap",
+        "ch.01-lexical.token-vs-lexeme-exam",
+        "ch.01-lexical.regex-limit-trap",
+        "ch.01-lexical.sim-error-recovery"
+      ]
+    },
+    {
+      "id": "c.01-lexical.thompson-nfa",
+      "topic_id": "01-lexical",
+      "subtopic_id": "01-lexical.regex-to-nfa-dfa",
+      "name_en": "Thompson NFA Construction",
+      "definition_en": "Inductive construction mapping base regexes, union, concatenation, and Kleene star to ε-NFAs.",
+      "explanation_he": {
+        "he": "בנייה אינדוקטיבית של NFA עם מעברי ε עבור איחוד, שרשור וחזרה של Regular Expressions.",
+        "en_terms": [
+          "NFA",
+          "Regular Expressions"
+        ]
+      },
+      "mastery_level": "construction",
+      "slide_coverage": "complete",
+      "slide_refs": [
+        {
+          "file": "01-lexical.pdf",
+          "pdf_pages": [
+            19,
+            20,
+            21,
+            22,
+            23,
+            24
+          ],
+          "section_title": "RE to NFA"
+        }
+      ],
+      "exam_refs": [],
+      "linked_teaching_blocks": [
+        "tb.01-lexical.thompson-nfa-intro",
+        "tb.01-lexical.subset-dfa-intro",
+        "tb.01-lexical.thompson-steps"
+      ],
+      "linked_challenges": [
+        "ch.01-lexical.thompson-nfa-basic",
+        "ch.01-lexical.thompson-nfa-exam"
+      ]
+    },
+    {
+      "id": "c.01-lexical.subset-dfa",
+      "topic_id": "01-lexical",
+      "subtopic_id": "01-lexical.regex-to-nfa-dfa",
+      "name_en": "DFA Conversion & Combined Scanner",
+      "definition_en": "Combining per-token NFAs under a shared start state and converting to a deterministic automaton via subset construction.",
+      "explanation_he": {
+        "he": "איחוד האוטומטים של כל הטוקנים ממצב התחלה משותף והמרתם ל־DFA דטרמיניסטי.",
+        "en_terms": [
+          "DFA"
+        ]
+      },
+      "mastery_level": "construction",
+      "slide_coverage": "complete",
+      "slide_refs": [
+        {
+          "file": "01-lexical.pdf",
+          "pdf_pages": [
+            27,
+            29
+          ],
+          "section_title": "Combined DFA"
+        }
+      ],
+      "exam_refs": [],
+      "linked_teaching_blocks": [
+        "tb.01-lexical.subset-dfa-intro",
+        "tb.01-lexical.thompson-steps",
+        "tb.01-lexical.dfa-3d-cue"
+      ],
+      "linked_challenges": [
+        "ch.01-lexical.subset-dfa-edge",
+        "ch.01-lexical.subset-dfa-trap",
+        "ch.01-lexical.thompson-nfa-exam",
+        "ch.01-lexical.longest-match-vs-keyword-exam",
+        "ch.01-lexical.sim-q43-operators",
+        "ch.01-lexical.sim-abba-vs-abaa"
+      ]
+    },
+    {
+      "id": "c.01-lexical.maximal-munch",
+      "topic_id": "01-lexical",
+      "subtopic_id": "01-lexical.maximal-munch-flex",
+      "name_en": "Maximal Munch & Priority",
+      "definition_en": "Always consume the longest matching prefix; break equal-length ties by first rule order and backtrack to the last accepting state.",
+      "explanation_he": {
+        "he": "בחירת התחילית הארוכה ביותר התואמת לתבנית, שבירת שוויון לפי סדר הכללים ו־Backtracking למצב מקבל אחרון.",
+        "en_terms": [
+          "Maximal Munch",
+          "Backtracking"
+        ]
+      },
+      "mastery_level": "application",
+      "slide_coverage": "complete",
+      "slide_refs": [
+        {
+          "file": "01-lexical.pdf",
+          "pdf_pages": [
+            28,
+            30
+          ],
+          "section_title": "Ambiguity resolution"
+        }
+      ],
+      "exam_refs": [
+        {
+          "exam_id": "jct_5786_semA_moedA_he",
+          "question_num": "Q42-Q43",
+          "pdf_page": 18
+        }
+      ],
+      "linked_teaching_blocks": [
+        "tb.01-lexical.maximal-munch-intro",
+        "tb.01-lexical.maximal-munch-def",
+        "tb.01-lexical.maximal-munch-steps",
+        "tb.01-lexical.trap-alert-flex"
+      ],
+      "linked_challenges": [
+        "ch.01-lexical.regex-comment-trap",
+        "ch.01-lexical.subset-dfa-trap",
+        "ch.01-lexical.maximal-munch-basic",
+        "ch.01-lexical.flex-order-edge",
+        "ch.01-lexical.backtrack-to-last-accept-trap",
+        "ch.01-lexical.longest-match-vs-keyword-exam",
+        "ch.01-lexical.sim-q43-operators",
+        "ch.01-lexical.sim-abba-vs-abaa",
+        "ch.01-lexical.sim-error-recovery"
+      ]
+    },
+    {
+      "id": "c.02-parsing-topdown.cfg-ambiguity",
+      "topic_id": "02-parsing-topdown",
+      "subtopic_id": "02-parsing-topdown.cfg-and-ambiguity",
+      "name_en": "CFG Ambiguity",
+      "definition_en": "A CFG is ambiguous iff some terminal string has two distinct leftmost derivations (equivalently, two distinct parse trees).",
+      "explanation_he": {
+        "he": "דקדוק הוא עמום אם קיימת מילה אחת בעלת שני עצי גזירה (Parse Trees) או שתי גזירות שמאליות שונות.",
+        "en_terms": [
+          "CFG",
+          "Parse Trees"
+        ]
+      },
+      "mastery_level": "analysis",
+      "slide_coverage": "complete",
+      "slide_refs": [
+        {
+          "file": "02-parsing-topdown.pdf",
+          "pdf_pages": [
+            16,
+            17,
+            18
+          ],
+          "section_title": "Ambiguity"
+        }
+      ],
+      "exam_refs": [
+        {
+          "exam_id": "jct_5785_semA_moedA_en",
+          "question_num": "Q9",
+          "pdf_page": 5
+        }
+      ],
+      "linked_teaching_blocks": [
+        "tb.02-recursive-descent.cfg-ast-intro",
+        "tb.02-recursive-descent.cfg-ast-def",
+        "tb.02-recursive-descent.ast-worked"
+      ],
+      "linked_challenges": [
+        "ch.02-recursive-descent.parse-tree-vs-ast-basic",
+        "ch.02-recursive-descent.left-assoc-ast-edge",
+        "ch.02-recursive-descent.assoc-trap",
+        "ch.02-recursive-descent.height-exam",
+        "ch.02-recursive-descent.sim-ast-precedence"
+      ]
+    },
+    {
+      "id": "c.02-parsing-topdown.first-sets",
+      "topic_id": "02-parsing-topdown",
+      "subtopic_id": "02-parsing-topdown.first-follow-sets",
+      "name_en": "FIRST Sets",
+      "definition_en": "FIRST(α) is the set of terminals (and possibly ε) that can begin strings derived from α.",
+      "explanation_he": {
+        "he": "קבוצת הטרמינלים (וכן ε אם ניתן לגזור מילה ריקה) היכולים להופיע כתו ראשון בגזירה של α.",
+        "en_terms": [
+          "FIRST"
+        ]
+      },
+      "mastery_level": "construction",
+      "slide_coverage": "complete",
+      "slide_refs": [
+        {
+          "file": "02-parsing-topdown.pdf",
+          "pdf_pages": [
+            36,
+            37,
+            38
+          ],
+          "section_title": "FIRST Sets"
+        }
+      ],
+      "exam_refs": [
+        {
+          "exam_id": "comp_en_fall26_moedB_0",
+          "question_num": "Q1-Q4",
+          "pdf_page": 3
+        }
+      ],
+      "linked_teaching_blocks": [
+        "tb.03-ll-parsing.nff-intro",
+        "tb.03-ll-parsing.nff-def",
+        "tb.03-ll-parsing.nff-worked"
+      ],
+      "linked_challenges": [
+        "ch.03-ll-parsing.nullable-basic",
+        "ch.03-ll-parsing.follow-cascade-edge",
+        "ch.03-ll-parsing.sim-table-cyc"
+      ]
+    },
+    {
+      "id": "c.02-parsing-topdown.follow-sets",
+      "topic_id": "02-parsing-topdown",
+      "subtopic_id": "02-parsing-topdown.first-follow-sets",
+      "name_en": "FOLLOW Sets",
+      "definition_en": "FOLLOW(A) is the set of terminals (and $) that can appear immediately to the right of non-terminal A in some sentential form.",
+      "explanation_he": {
+        "he": "קבוצת הטרמינלים (כולל $) היכולים להופיע מיד מימין ל־Non-terminal הנתון A בצורת משפט חוקית.",
+        "en_terms": [
+          "FOLLOW",
+          "Non-terminal"
+        ]
+      },
+      "mastery_level": "construction",
+      "slide_coverage": "complete",
+      "slide_refs": [
+        {
+          "file": "02-parsing-topdown.pdf",
+          "pdf_pages": [
+            41,
+            42
+          ],
+          "section_title": "FOLLOW Sets"
+        }
+      ],
+      "exam_refs": [
+        {
+          "exam_id": "jct_5785_semA_moedA_en",
+          "question_num": "Q33",
+          "pdf_page": 15
+        }
+      ],
+      "linked_teaching_blocks": [
+        "tb.03-ll-parsing.nff-intro",
+        "tb.03-ll-parsing.nff-def",
+        "tb.03-ll-parsing.nff-worked"
+      ],
+      "linked_challenges": [
+        "ch.03-ll-parsing.follow-cascade-edge",
+        "ch.03-ll-parsing.follow-no-eps-trap",
+        "ch.03-ll-parsing.follow-exam",
+        "ch.03-ll-parsing.sim-table-cyc"
+      ]
+    },
+    {
+      "id": "c.02-parsing-topdown.ll1-table",
+      "topic_id": "02-parsing-topdown",
+      "subtopic_id": "02-parsing-topdown.ll1-table-and-pda",
+      "name_en": "LL(1) Table & Condition",
+      "definition_en": "A grammar is LL(1) iff every cell (A, a) of its predictive parsing table contains at most one production.",
+      "explanation_he": {
+        "he": "דקדוק הוא LL(1) אמ\"מ אין שום התנגשות של שני כללים באותו תא בטבלת הניתוח (A, a).",
+        "en_terms": [
+          "LL(1)"
+        ]
+      },
+      "mastery_level": "construction",
+      "slide_coverage": "complete",
+      "slide_refs": [
+        {
+          "file": "02-parsing-topdown.pdf",
+          "pdf_pages": [
+            46,
+            47,
+            48
+          ],
+          "section_title": "Transition Table"
+        }
+      ],
+      "exam_refs": [
+        {
+          "exam_id": "jct_5786_semA_moedA_he",
+          "question_num": "Q3",
+          "pdf_page": 3
+        }
+      ],
+      "linked_teaching_blocks": [
+        "tb.03-ll-parsing.table-intro",
+        "tb.03-ll-parsing.table-def",
+        "tb.03-ll-parsing.table-worked",
+        "tb.03-ll-parsing.pda-err-intro",
+        "tb.03-ll-parsing.pda-err-def",
+        "tb.03-ll-parsing.pda-err-worked"
+      ],
+      "linked_challenges": [
+        "ch.03-ll-parsing.table-fill-basic",
+        "ch.03-ll-parsing.conflict-cell-edge",
+        "ch.03-ll-parsing.conflict-trap",
+        "ch.03-ll-parsing.empty-cells-exam",
+        "ch.03-ll-parsing.pda-eps-basic",
+        "ch.03-ll-parsing.pda-error-detect-edge",
+        "ch.03-ll-parsing.acceptable-set-trap",
+        "ch.03-ll-parsing.pda-exam",
+        "ch.03-ll-parsing.sim-table-cyc",
+        "ch.03-ll-parsing.sim-ll1-vs-lr1",
+        "ch.03-ll-parsing.sim-err-time-complexity"
+      ]
+    },
+    {
+      "id": "c.02-parsing-topdown.left-factoring",
+      "topic_id": "02-parsing-topdown",
+      "subtopic_id": "02-parsing-topdown.left-factoring-and-recursion",
+      "name_en": "Left Factoring",
+      "definition_en": "Rewriting productions with a shared prefix into a factored non-terminal to defer choice until distinguishing lookahead arrives.",
+      "explanation_he": {
+        "he": "הוצאת תחילית משותפת מחוץ לכללי גזירה כדי לדחות את הבחירה עד להגעת תו מבחין.",
+        "en_terms": [
+          "Left Factoring",
+          "Lookahead"
+        ]
+      },
+      "mastery_level": "construction",
+      "slide_coverage": "complete",
+      "slide_refs": [
+        {
+          "file": "02-parsing-topdown.pdf",
+          "pdf_pages": [
+            53,
+            54,
+            55
+          ],
+          "section_title": "Left Factoring"
+        }
+      ],
+      "exam_refs": [
+        {
+          "exam_id": "comp_he_fall26_moedB_0",
+          "question_num": "Q43",
+          "pdf_page": 16
+        }
+      ],
+      "linked_teaching_blocks": [
+        "tb.02-recursive-descent.lr-lf-intro",
+        "tb.02-recursive-descent.lr-lf-def"
+      ],
+      "linked_challenges": [
+        "ch.02-recursive-descent.nested-factoring-edge",
+        "ch.02-recursive-descent.backtracking-trap",
+        "ch.02-recursive-descent.sim-lf-purpose"
+      ]
+    },
+    {
+      "id": "c.02-parsing-topdown.left-recursion-removal",
+      "topic_id": "02-parsing-topdown",
+      "subtopic_id": "02-parsing-topdown.left-factoring-and-recursion",
+      "name_en": "Left Recursion Removal & Iteration",
+      "definition_en": "Transforming A -> Aα | β into right-recursive A -> βA', A' -> αA' | ε (or iterative loop in Recursive Descent).",
+      "explanation_he": {
+        "he": "סילוק רקורסיה שמאלית ישירה/עקיפה כדי למנוע לולאה אינסופית ב־Top-Down Parsing, כולל המרה ללולאה.",
+        "en_terms": [
+          "Top-Down Parsing",
+          "Recursive Descent"
+        ]
+      },
+      "mastery_level": "construction",
+      "slide_coverage": "partial",
+      "slide_refs": [
+        {
+          "file": "02-parsing-topdown.pdf",
+          "pdf_pages": [
+            59,
+            60
+          ],
+          "section_title": "Left Recursion Removal"
+        }
+      ],
+      "exam_refs": [
+        {
+          "exam_id": "comp_en_fall26_moedB_0",
+          "question_num": "Q5",
+          "pdf_page": 4
+        },
+        {
+          "exam_id": "jct_5786_semA_moedA_he",
+          "question_num": "Q31-Q36",
+          "pdf_page": 13
+        }
+      ],
+      "linked_teaching_blocks": [
+        "tb.02-recursive-descent.lr-lf-intro",
+        "tb.02-recursive-descent.lr-lf-def",
+        "tb.02-recursive-descent.indirect-lr-worked",
+        "tb.02-recursive-descent.epsilon-beta-trap",
+        "tb.02-recursive-descent.rd-impl-intro",
+        "tb.02-recursive-descent.rd-iter-def",
+        "tb.02-recursive-descent.rd-trace-worked"
+      ],
+      "linked_challenges": [
+        "ch.02-recursive-descent.assoc-trap",
+        "ch.02-recursive-descent.direct-lr-basic",
+        "ch.02-recursive-descent.indirect-lr-trap",
+        "ch.02-recursive-descent.lr-lf-exam",
+        "ch.02-recursive-descent.match-basic",
+        "ch.02-recursive-descent.eof-check-edge",
+        "ch.02-recursive-descent.call-count-exam",
+        "ch.02-recursive-descent.sim-iterative-count",
+        "ch.02-recursive-descent.sim-lf-purpose"
+      ]
+    },
+    {
+      "id": "c.03-parsing-bottomup.lr0-closure-goto",
+      "topic_id": "03-parsing-bottomup",
+      "subtopic_id": "03-parsing-bottomup.shift-reduce-and-lr0",
+      "name_en": "LR(0) Closure & GOTO",
+      "definition_en": "Closure expands items with dot before non-terminal B by adding B -> •γ; GOTO advances the dot across symbol X and closes.",
+      "explanation_he": {
+        "he": "בניית מצבי אוטומט LR(0) באמצעות פעולות Closure ו־GOTO על פריטים מנוקדים.",
+        "en_terms": [
+          "LR(0)",
+          "Closure",
+          "GOTO"
+        ]
+      },
+      "mastery_level": "construction",
+      "slide_coverage": "complete",
+      "slide_refs": [
+        {
+          "file": "03-parsing-bottomup.pdf",
+          "pdf_pages": [
+            34,
+            35,
+            36,
+            37,
+            38,
+            39
+          ],
+          "section_title": "LR(0) Automaton"
+        }
+      ],
+      "exam_refs": [
+        {
+          "exam_id": "comp_en_fall26_moedB_0",
+          "question_num": "Q13",
+          "pdf_page": 7
+        }
+      ],
+      "linked_teaching_blocks": [
+        "tb.04-lr-parsing.lr0-intro",
+        "tb.04-lr-parsing.lr0-def",
+        "tb.04-lr-parsing.lr0-worked"
+      ],
+      "linked_challenges": [
+        "ch.04-lr-parsing.closure-basic",
+        "ch.04-lr-parsing.automaton-edge",
+        "ch.04-lr-parsing.epsilon-item-trap",
+        "ch.04-lr-parsing.left-rec-lr-exam",
+        "ch.04-lr-parsing.sim-assign-state-count"
+      ]
+    },
+    {
+      "id": "c.03-parsing-bottomup.lr0-conflicts",
+      "topic_id": "03-parsing-bottomup",
+      "subtopic_id": "03-parsing-bottomup.lr0-slr-tables",
+      "name_en": "LR(0) Shift/Reduce & Reduce/Reduce",
+      "definition_en": "A state with both a shift and reduce item (or two reduce items) has an LR(0) conflict because LR(0) ignores lookahead.",
+      "explanation_he": {
+        "he": "LR(0) מבצע Reduce על כל עמודת הטרמינלים ללא Lookahead, ולכן נוצרים קונפליקטים במצבים מעורבים.",
+        "en_terms": [
+          "LR(0)",
+          "Reduce",
+          "Lookahead"
+        ]
+      },
+      "mastery_level": "analysis",
+      "slide_coverage": "complete",
+      "slide_refs": [
+        {
+          "file": "03-parsing-bottomup.pdf",
+          "pdf_pages": [
+            56,
+            57,
+            58,
+            59
+          ],
+          "section_title": "LR(0) Conflicts"
+        }
+      ],
+      "exam_refs": [],
+      "linked_teaching_blocks": [
+        "tb.04-lr-parsing.slr-intro"
+      ],
+      "linked_challenges": [
+        "ch.04-lr-parsing.slr-conflict-edge",
+        "ch.04-lr-parsing.sim-bison-ambig"
+      ]
+    },
+    {
+      "id": "c.03-parsing-bottomup.slr1-table",
+      "topic_id": "03-parsing-bottomup",
+      "subtopic_id": "03-parsing-bottomup.lr0-slr-tables",
+      "name_en": "SLR(1) ACTION/GOTO Table",
+      "definition_en": "Place reduce A -> α only in columns a ∈ FOLLOW(A); shift and GOTO remain identical to LR(0).",
+      "explanation_he": {
+        "he": "ב־SLR(1) רושמים Reduce עבור A -> α רק בעמודות של FOLLOW(A) כדי לצמצם קונפליקטים.",
+        "en_terms": [
+          "SLR(1)",
+          "Reduce",
+          "FOLLOW"
+        ]
+      },
+      "mastery_level": "construction",
+      "slide_coverage": "complete",
+      "slide_refs": [
+        {
+          "file": "03-parsing-bottomup.pdf",
+          "pdf_pages": [
+            72,
+            78,
+            79,
+            83
+          ],
+          "section_title": "SLR(1)"
+        }
+      ],
+      "exam_refs": [
+        {
+          "exam_id": "comp_en_fall26_moedB_0",
+          "question_num": "Q18",
+          "pdf_page": 8
+        }
+      ],
+      "linked_teaching_blocks": [
+        "tb.04-lr-parsing.slr-intro",
+        "tb.04-lr-parsing.slr-def",
+        "tb.04-lr-parsing.slr-worked"
+      ],
+      "linked_challenges": [
+        "ch.04-lr-parsing.lr0-table-basic",
+        "ch.04-lr-parsing.slr-conflict-edge",
+        "ch.04-lr-parsing.reduce-pop-trap",
+        "ch.04-lr-parsing.lr-trace-exam",
+        "ch.04-lr-parsing.sim-assign-state-count",
+        "ch.04-lr-parsing.sim-ast-on-reduce"
+      ]
+    },
+    {
+      "id": "c.03-parsing-bottomup.lr1-items",
+      "topic_id": "03-parsing-bottomup",
+      "subtopic_id": "03-parsing-bottomup.lr1-and-lalr",
+      "name_en": "LR(1) Lookahead Closure",
+      "definition_en": "Each item carries a specific lookahead [A -> α•Bβ, a]; closure adds [B -> •γ, b] for b ∈ FIRST(βa).",
+      "explanation_he": {
+        "he": "לכל פריט LR(1) מוצמד Lookahead מדויק הנלקח מ־FIRST(βa) ולא מכל FOLLOW(B).",
+        "en_terms": [
+          "LR(1)",
+          "Lookahead",
+          "FIRST"
+        ]
+      },
+      "mastery_level": "construction",
+      "slide_coverage": "complete",
+      "slide_refs": [
+        {
+          "file": "03-parsing-bottomup.pdf",
+          "pdf_pages": [
+            84,
+            86,
+            87,
+            92
+          ],
+          "section_title": "LR(1) Items"
+        }
+      ],
+      "exam_refs": [],
+      "linked_teaching_blocks": [
+        "tb.04-lr-parsing.slr-worked",
+        "tb.04-lr-parsing.lr1-intro",
+        "tb.04-lr-parsing.lr1-def",
+        "tb.04-lr-parsing.lalr-worked"
+      ],
+      "linked_challenges": [
+        "ch.04-lr-parsing.lr1-closure-basic",
+        "ch.04-lr-parsing.lalr-merge-trap",
+        "ch.04-lr-parsing.lalr-state-count-exam"
+      ]
+    },
+    {
+      "id": "c.03-parsing-bottomup.lalr-merge",
+      "topic_id": "03-parsing-bottomup",
+      "subtopic_id": "03-parsing-bottomup.lr1-and-lalr",
+      "name_en": "LALR(1) State Merging",
+      "definition_en": "Merges LR(1) states sharing identical LR(0) cores by unioning lookaheads; preserves SR conflicts but can introduce RR conflicts.",
+      "explanation_he": {
+        "he": "מיזוג מצבי LR(1) בעלי ליבת LR(0) זהה; לעולם אינו יוצר Shift/Reduce חדש אך עלול ליצור Reduce/Reduce.",
+        "en_terms": [
+          "LALR(1)",
+          "LR(1)",
+          "LR(0)",
+          "Shift/Reduce",
+          "Reduce/Reduce"
+        ]
+      },
+      "mastery_level": "analysis",
+      "slide_coverage": "complete",
+      "slide_refs": [
+        {
+          "file": "03-parsing-bottomup.pdf",
+          "pdf_pages": [
+            94,
+            95
+          ],
+          "section_title": "LALR"
+        }
+      ],
+      "exam_refs": [],
+      "linked_teaching_blocks": [
+        "tb.04-lr-parsing.lr1-intro",
+        "tb.04-lr-parsing.lr1-def"
+      ],
+      "linked_challenges": [
+        "ch.04-lr-parsing.lalr-merge-trap",
+        "ch.04-lr-parsing.lalr-state-count-exam"
+      ]
+    },
+    {
+      "id": "c.03-parsing-bottomup.grammar-hierarchy",
+      "topic_id": "03-parsing-bottomup",
+      "subtopic_id": "03-parsing-bottomup.lr1-and-lalr",
+      "name_en": "Grammar Class Hierarchy",
+      "definition_en": "Strict inclusions: LR(0) ⊂ SLR(1) ⊂ LALR(1) ⊂ LR(1) ⊂ Non-ambiguous CFG, and LL(1) ⊂ LR(1).",
+      "explanation_he": {
+        "he": "יחסי ההכלה בין מחלקות הדקדוקים והיחס בין LL(1) למחלקות LR.",
+        "en_terms": [
+          "LL(1)",
+          "LR"
+        ]
+      },
+      "mastery_level": "recognition",
+      "slide_coverage": "complete",
+      "slide_refs": [
+        {
+          "file": "03-parsing-bottomup.pdf",
+          "pdf_pages": [
+            62,
+            96,
+            97
+          ],
+          "section_title": "Grammar Hierarchy"
+        }
+      ],
+      "exam_refs": [],
+      "linked_teaching_blocks": [
+        "tb.04-lr-parsing.lr1-intro",
+        "tb.04-lr-parsing.lr1-def"
+      ],
+      "linked_challenges": [
+        "ch.04-lr-parsing.hierarchy-edge",
+        "ch.04-lr-parsing.lalr-state-count-exam",
+        "ch.04-lr-parsing.sim-bison-ambig"
+      ]
+    },
+    {
+      "id": "c.04-semantic.symbol-table-scopes",
+      "topic_id": "04-semantic",
+      "subtopic_id": "04-semantic.scopes-and-symbol-table",
+      "name_en": "Scope-Structured Symbol Table",
+      "definition_en": "Stack-structured scope table mapping (Scope, Identifier) to type/kind metadata with shadowing on nested scopes.",
+      "explanation_he": {
+        "he": "טבלת סמלים מבוססת מחסנית היקפים (Scopes) התומכת בהסתרת שמות (Shadowing) ופינוי בעת סגירת Scope.",
+        "en_terms": [
+          "Scopes",
+          "Shadowing",
+          "Scope"
+        ]
+      },
+      "mastery_level": "application",
+      "slide_coverage": "complete",
+      "slide_refs": [
+        {
+          "file": "04-semantic.pdf",
+          "pdf_pages": [
+            12,
+            13,
+            14,
+            15,
+            16
+          ],
+          "section_title": "Symbol Table"
+        }
+      ],
+      "exam_refs": [
+        {
+          "exam_id": "comp_en_fall26_moedB_0",
+          "question_num": "Q22",
+          "pdf_page": 10
+        },
+        {
+          "exam_id": "comp_en_fall26_moedB_0",
+          "question_num": "Q26",
+          "pdf_page": 11
+        }
+      ],
+      "linked_teaching_blocks": [
+        "tb.05-semantic-sdt.scope-intuition",
+        "tb.05-semantic-sdt.scope-def",
+        "tb.05-semantic-sdt.scope-worked"
+      ],
+      "linked_challenges": [
+        "ch.05-semantic-sdt.scope-lookup-basic",
+        "ch.05-semantic-sdt.duplicate-vs-shadow-edge",
+        "ch.05-semantic-sdt.shadowing-cleanup-trap",
+        "ch.05-semantic-sdt.scope-trace-exam",
+        "ch.05-semantic-sdt.sim-type-call-check"
+      ]
+    },
+    {
+      "id": "c.04-semantic.synthesized-vs-inherited",
+      "topic_id": "04-semantic",
+      "subtopic_id": "04-semantic.attribute-grammars",
+      "name_en": "Synthesized vs. Inherited Attributes",
+      "definition_en": "Synthesized flow bottom-up from children; Inherited flow top-down from parent or left/right siblings.",
+      "explanation_he": {
+        "he": "Synthesized עוברות מלמטה למעלה (מהילדים לאב); Inherited עוברות מההורה או מהאחים.",
+        "en_terms": [
+          "Synthesized",
+          "Inherited"
+        ]
+      },
+      "mastery_level": "analysis",
+      "slide_coverage": "complete",
+      "slide_refs": [
+        {
+          "file": "04-semantic.pdf",
+          "pdf_pages": [
+            30,
+            31
+          ],
+          "section_title": "Synthesized vs Inherited"
+        }
+      ],
+      "exam_refs": [
+        {
+          "exam_id": "comp_en_fall26_moedB_0",
+          "question_num": "Q44",
+          "pdf_page": 16
+        }
+      ],
+      "linked_teaching_blocks": [
+        "tb.05-semantic-sdt.attr-intuition",
+        "tb.05-semantic-sdt.sl-def",
+        "tb.05-semantic-sdt.sdt-worked"
+      ],
+      "linked_challenges": [
+        "ch.05-semantic-sdt.synth-vs-inh-basic",
+        "ch.05-semantic-sdt.l-attributed-edge",
+        "ch.05-semantic-sdt.sim-sdt-eval-order",
+        "ch.05-semantic-sdt.sim-s-vs-l-parser"
+      ]
+    },
+    {
+      "id": "c.04-semantic.s-vs-l-attributed",
+      "topic_id": "04-semantic",
+      "subtopic_id": "04-semantic.attribute-grammars",
+      "name_en": "S-Attributed vs. L-Attributed",
+      "definition_en": "S-attributed uses only synthesized attributes (LR-friendly); L-attributed restricts inherited dependencies to parent or left siblings (LL/DFS-friendly).",
+      "explanation_he": {
+        "he": "S-attributed מתאימה ל־Bottom-Up (LR) ואילו L-attributed מתאימה ל־Top-Down ולמעבר שמאל-לימין.",
+        "en_terms": [
+          "S-attributed",
+          "L-attributed",
+          "Bottom-Up",
+          "LR",
+          "Top-Down"
+        ]
+      },
+      "mastery_level": "analysis",
+      "slide_coverage": "complete",
+      "slide_refs": [
+        {
+          "file": "04-semantic.pdf",
+          "pdf_pages": [
+            32,
+            35,
+            38,
+            39
+          ],
+          "section_title": "S/L-attributed"
+        }
+      ],
+      "exam_refs": [
+        {
+          "exam_id": "jct_5786_semA_moedA_he",
+          "question_num": "Q41",
+          "pdf_page": 17
+        }
+      ],
+      "linked_teaching_blocks": [
+        "tb.05-semantic-sdt.sl-def",
+        "tb.05-semantic-sdt.sdt-worked"
+      ],
+      "linked_challenges": [
+        "ch.05-semantic-sdt.l-attributed-edge",
+        "ch.05-semantic-sdt.right-sibling-trap",
+        "ch.05-semantic-sdt.marker-conflict-exam",
+        "ch.05-semantic-sdt.sim-sdt-eval-order",
+        "ch.05-semantic-sdt.sim-s-vs-l-parser"
+      ]
+    },
+    {
+      "id": "c.04-semantic.type-equivalence",
+      "topic_id": "04-semantic",
+      "subtopic_id": "04-semantic.type-checking-and-subtyping",
+      "name_en": "Nominal vs. Structural Equivalence",
+      "definition_en": "Nominal compares type names/declarations; Structural compares recursive field/shape structure.",
+      "explanation_he": {
+        "he": "Nominal בודקת זהות שמות טיפוסים ואילו Structural בודקת דמיון מבני של השדות.",
+        "en_terms": [
+          "Nominal",
+          "Structural"
+        ]
+      },
+      "mastery_level": "recognition",
+      "slide_coverage": "complete",
+      "slide_refs": [
+        {
+          "file": "04-semantic.pdf",
+          "pdf_pages": [
+            62,
+            63,
+            64
+          ],
+          "section_title": "Type Equivalence"
+        }
+      ],
+      "exam_refs": [
+        {
+          "exam_id": "comp_en_fall26_moedB_0",
+          "question_num": "Q30",
+          "pdf_page": 12
+        }
+      ],
+      "linked_teaching_blocks": [
+        "tb.05-semantic-sdt.type-intuition",
+        "tb.05-semantic-sdt.equiv-def"
+      ],
+      "linked_challenges": [
+        "ch.05-semantic-sdt.typing-rule-basic",
+        "ch.05-semantic-sdt.nominal-vs-structural-edge"
+      ]
+    },
+    {
+      "id": "c.04-semantic.lvalue-rvalue-subtyping",
+      "topic_id": "04-semantic",
+      "subtopic_id": "04-semantic.type-checking-and-subtyping",
+      "name_en": "l-value, r-value & Subtyping",
+      "definition_en": "An l-value denotes an assignable memory location; an r-value denotes a value. Upcasting is safe when T <: S.",
+      "explanation_he": {
+        "he": "l-value מייצג כתובת זיכרון ברת־השמה לעומת r-value שמייצג ערך; Subtyping מאפשר Upcast.",
+        "en_terms": [
+          "l-value",
+          "r-value",
+          "Subtyping",
+          "Upcast"
+        ]
+      },
+      "mastery_level": "application",
+      "slide_coverage": "complete",
+      "slide_refs": [
+        {
+          "file": "04-semantic.pdf",
+          "pdf_pages": [
+            67,
+            68,
+            69,
+            72,
+            76
+          ],
+          "section_title": "l-value / Subtyping"
+        }
+      ],
+      "exam_refs": [],
+      "linked_teaching_blocks": [
+        "tb.05-semantic-sdt.equiv-def",
+        "tb.05-semantic-sdt.subtyping-worked"
+      ],
+      "linked_challenges": [
+        "ch.05-semantic-sdt.lvalue-rvalue-trap",
+        "ch.05-semantic-sdt.subtyping-upcast-exam",
+        "ch.05-semantic-sdt.sim-type-call-check"
+      ]
+    },
+    {
+      "id": "c.05-intermediate.3ac-control",
+      "topic_id": "05-intermediate",
+      "subtopic_id": "05-intermediate.three-address-code",
+      "name_en": "3AC Control-Flow Translation",
+      "definition_en": "Lowering assignments, arrays, if-else, and while loops into instructions with at most three operands and explicit jumps.",
+      "explanation_he": {
+        "he": "תרגום מבני בקרה וביטויים ל־Three-Address Code עם קפיצות מותנות ולא מותנות.",
+        "en_terms": [
+          "Three-Address Code"
+        ]
+      },
+      "mastery_level": "construction",
+      "slide_coverage": "complete",
+      "slide_refs": [
+        {
+          "file": "05-intermediate.pdf",
+          "pdf_pages": [
+            6,
+            16,
+            18,
+            19,
+            20
+          ],
+          "section_title": "3AC"
+        }
+      ],
+      "exam_refs": [
+        {
+          "exam_id": "comp_en_fall26_moedB_0",
+          "question_num": "Q46",
+          "pdf_page": 17
+        }
+      ],
+      "linked_teaching_blocks": [
+        "tb.06-ir-codegen.tac-intuition",
+        "tb.06-ir-codegen.quad-def",
+        "tb.06-ir-codegen.while-worked"
+      ],
+      "linked_challenges": [
+        "ch.06-ir-codegen.tac-temp-basic",
+        "ch.06-ir-codegen.if-else-labels-edge",
+        "ch.06-ir-codegen.quad-vs-triple-trap",
+        "ch.06-ir-codegen.while-control-trace-exam",
+        "ch.06-ir-codegen.sim-tac-equiv"
+      ]
+    },
+    {
+      "id": "c.05-intermediate.short-circuit",
+      "topic_id": "05-intermediate",
+      "subtopic_id": "05-intermediate.short-circuit-backpatching",
+      "name_en": "Short-Circuit Boolean Evaluation",
+      "definition_en": "Evaluating B1 and B2 / B1 or B2 by jumping directly to trueLabel/falseLabel (or fall) without evaluating unnecessary right operands.",
+      "explanation_he": {
+        "he": "תרגום ביטויים בוליאניים בקיצור דרך באמצעות תוויות true/false ו־fall-through.",
+        "en_terms": [
+          "true/false",
+          "fall-through"
+        ]
+      },
+      "mastery_level": "construction",
+      "slide_coverage": "partial",
+      "slide_refs": [
+        {
+          "file": "05-intermediate.pdf",
+          "pdf_pages": [
+            24,
+            25,
+            26,
+            27,
+            29,
+            31
+          ],
+          "section_title": "Short-Circuit"
+        }
+      ],
+      "exam_refs": [
+        {
+          "exam_id": "jct_5785_semA_moedA_en",
+          "question_num": "Q29",
+          "pdf_page": 13
+        },
+        {
+          "exam_id": "jct_5786_semA_moedA_he",
+          "question_num": "Q29",
+          "pdf_page": 12
+        }
+      ],
+      "linked_teaching_blocks": [
+        "tb.06-ir-codegen.sc-intuition",
+        "tb.06-ir-codegen.sc-def",
+        "tb.06-ir-codegen.sc-worked"
+      ],
+      "linked_challenges": [
+        "ch.06-ir-codegen.or-labels-basic",
+        "ch.06-ir-codegen.and-fall-edge",
+        "ch.06-ir-codegen.not-flip-trap",
+        "ch.06-ir-codegen.backpatch-lists-exam",
+        "ch.06-ir-codegen.sim-short-circuit-fall",
+        "ch.06-ir-codegen.sim-bool-tree-labels"
+      ]
+    },
+    {
+      "id": "c.05-intermediate.llvm-terminators",
+      "topic_id": "05-intermediate",
+      "subtopic_id": "05-intermediate.llvm-ir-basics",
+      "name_en": "LLVM IR Basic Block Terminators",
+      "definition_en": "Every LLVM IR basic block begins with a label and ends with exactly one terminator (br, ret, switch).",
+      "explanation_he": {
+        "he": "כל Basic Block ב־LLVM IR חייב להתחיל בתווית ולהסתיים בהוראת Terminator.",
+        "en_terms": [
+          "Basic Block",
+          "LLVM IR",
+          "Terminator"
+        ]
+      },
+      "mastery_level": "application",
+      "slide_coverage": "complete",
+      "slide_refs": [
+        {
+          "file": "05-intermediate.pdf",
+          "pdf_pages": [
+            40,
+            42,
+            43
+          ],
+          "section_title": "LLVM Gotchas"
+        }
+      ],
+      "exam_refs": [],
+      "linked_teaching_blocks": [
+        "tb.06-ir-codegen.llvm-intuition",
+        "tb.06-ir-codegen.llvm-def",
+        "tb.06-ir-codegen.llvm-worked"
+      ],
+      "linked_challenges": [
+        "ch.06-ir-codegen.llvm-mem-basic",
+        "ch.06-ir-codegen.llvm-icmp-br-edge",
+        "ch.06-ir-codegen.llvm-terminator-trap",
+        "ch.06-ir-codegen.llvm-block-valid-exam"
+      ]
+    },
+    {
+      "id": "c.06-codegen.basic-block-leaders",
+      "topic_id": "06-codegen",
+      "subtopic_id": "06-codegen.basic-blocks-cfg",
+      "name_en": "Basic Block Leaders & CFG",
+      "definition_en": "Leaders are the first instruction, any jump target, and any instruction immediately following a jump.",
+      "explanation_he": {
+        "he": "חלוקת 3AC ל־Basic Blocks על ידי זיהוי Leaders ובניית קשתות CFG.",
+        "en_terms": [
+          "3AC",
+          "Basic Blocks",
+          "Leaders",
+          "CFG"
+        ]
+      },
+      "mastery_level": "construction",
+      "slide_coverage": "complete",
+      "slide_refs": [
+        {
+          "file": "06-codegen.pdf",
+          "pdf_pages": [
+            17,
+            18,
+            20,
+            21
+          ],
+          "section_title": "Basic Blocks"
+        }
+      ],
+      "exam_refs": [],
+      "linked_teaching_blocks": [
+        "tb.08-basic-blocks.leaders-intuition",
+        "tb.08-basic-blocks.dag-def",
+        "tb.08-basic-blocks.dag-worked"
+      ],
+      "linked_challenges": [
+        "ch.08-basic-blocks.leaders-basic",
+        "ch.08-basic-blocks.dag-reuse-edge",
+        "ch.08-basic-blocks.after-jump-trap",
+        "ch.08-basic-blocks.dag-overwrite-exam",
+        "ch.08-basic-blocks.sim-leaders-count"
+      ]
+    },
+    {
+      "id": "c.06-codegen.next-use",
+      "topic_id": "06-codegen",
+      "subtopic_id": "06-codegen.basic-blocks-cfg",
+      "name_en": "Next-Use Information",
+      "definition_en": "Backward scan within a basic block tracking whether each variable is live on exit and the exact line of its next use.",
+      "explanation_he": {
+        "he": "סריקה אחורה בתוך Basic Block לרישום מצב חיים (live) והשורה הבאה שבה נעשה שימוש במשתנה.",
+        "en_terms": [
+          "Basic Block",
+          "live"
+        ]
+      },
+      "mastery_level": "construction",
+      "slide_coverage": "missing",
+      "slide_refs": [],
+      "exam_refs": [
+        {
+          "exam_id": "comp_en_fall26_moedB_0",
+          "question_num": "Q32",
+          "pdf_page": 13
+        },
+        {
+          "exam_id": "comp_he_fall26_moedB_0",
+          "question_num": "Q32",
+          "pdf_page": 13
+        }
+      ],
+      "linked_teaching_blocks": [
+        "tb.08-basic-blocks.nextuse-intuition",
+        "tb.08-basic-blocks.gc-def",
+        "tb.08-basic-blocks.gc-worked"
+      ],
+      "linked_challenges": [
+        "ch.08-basic-blocks.nextuse-basic",
+        "ch.08-basic-blocks.evict-live-trap",
+        "ch.08-basic-blocks.sim-nextuse-live"
+      ]
+    },
+    {
+      "id": "c.06-codegen.graph-coloring",
+      "topic_id": "06-codegen",
+      "subtopic_id": "06-codegen.graph-coloring-regalloc",
+      "name_en": "Interference Graph Coloring",
+      "definition_en": "Nodes represent variables; edges connect simultaneously live variables. Kempe's stack heuristic assigns k registers or spills.",
+      "explanation_he": {
+        "he": "צביעת גרף הפרעה ב־k צבעים עם דחיפת צמתים מדרגה קטנה מ־k והחלטת Spill.",
+        "en_terms": [
+          "Spill"
+        ]
+      },
+      "mastery_level": "construction",
+      "slide_coverage": "complete",
+      "slide_refs": [
+        {
+          "file": "06-codegen.pdf",
+          "pdf_pages": [
+            35,
+            36,
+            38,
+            39,
+            40,
+            41,
+            42,
+            47,
+            54
+          ],
+          "section_title": "Graph Coloring"
+        }
+      ],
+      "exam_refs": [
+        {
+          "exam_id": "jct_5786_semA_moedA_he",
+          "question_num": "Q45-Q46",
+          "pdf_page": 19
+        }
+      ],
+      "linked_teaching_blocks": [
+        "tb.08-basic-blocks.gc-def"
+      ],
+      "linked_challenges": [
+        "ch.08-basic-blocks.potential-spill-edge",
+        "ch.08-basic-blocks.k-color-trace-exam",
+        "ch.08-basic-blocks.sim-k3-clique"
+      ]
+    },
+    {
+      "id": "c.06-codegen.ia32-peephole",
+      "topic_id": "06-codegen",
+      "subtopic_id": "06-codegen.ia32-and-peephole",
+      "name_en": "IA-32 Addressing & Peephole Matcher",
+      "definition_en": "Distinguishing AT&T (src, dst) vs Intel (dst, src), base-displacement addressing, and Expander/Simplifier/Matcher.",
+      "explanation_he": {
+        "he": "קריאת IA-32 ב־AT&T מול Intel וזיהוי שלושת שלבי Peephole Instruction Selection.",
+        "en_terms": [
+          "IA-32",
+          "AT&T",
+          "Intel",
+          "Peephole Instruction Selection"
+        ]
+      },
+      "mastery_level": "recognition",
+      "slide_coverage": "complete",
+      "slide_refs": [
+        {
+          "file": "06-codegen.pdf",
+          "pdf_pages": [
+            57,
+            63,
+            84,
+            85,
+            86
+          ],
+          "section_title": "IA-32 & Peephole"
+        }
+      ],
+      "exam_refs": [],
+      "linked_teaching_blocks": [
+        "tb.08-basic-blocks.ia32-intuition",
+        "tb.08-basic-blocks.peephole-def",
+        "tb.08-basic-blocks.peephole-worked"
+      ],
+      "linked_challenges": [
+        "ch.08-basic-blocks.att-order-basic",
+        "ch.08-basic-blocks.peephole-stages-edge",
+        "ch.08-basic-blocks.lea-vs-mov-trap",
+        "ch.08-basic-blocks.peephole-window-exam"
+      ]
+    },
+    {
+      "id": "c.07-analysis.lattices-kleene",
+      "topic_id": "07-analysis",
+      "subtopic_id": "07-analysis.lattices-and-fixpoints",
+      "name_en": "Lattices & Kleene Fixpoint",
+      "definition_en": "A monotonic function F on a finite-height complete lattice reaches the least fixed point by iterating F^i(⊥).",
+      "explanation_he": {
+        "he": "חישוב נקודת שבת מינימלית (LFP) באיטרציות Kleene או Chaotic Iterations על Lattice סופי.",
+        "en_terms": [
+          "LFP",
+          "Kleene",
+          "Chaotic Iterations",
+          "Lattice"
+        ]
+      },
+      "mastery_level": "analysis",
+      "slide_coverage": "complete",
+      "slide_refs": [
+        {
+          "file": "07-analysis.pdf",
+          "pdf_pages": [
+            27,
+            48,
+            49,
+            62
+          ],
+          "section_title": "Lattices & Fixpoint"
+        }
+      ],
+      "exam_refs": [],
+      "linked_teaching_blocks": [
+        "tb.09-global-opt.df-intuition"
+      ],
+      "linked_challenges": [
+        "ch.09-global-opt.kleene-lattice-exam",
+        "ch.09-global-opt.sim-avail-expr-cfg"
+      ]
+    },
+    {
+      "id": "c.07-analysis.reaching-defs",
+      "topic_id": "07-analysis",
+      "subtopic_id": "07-analysis.reaching-definitions",
+      "name_en": "Reaching Definitions",
+      "definition_en": "Forward may-analysis (∪) computing which (var, label) assignments may reach each program point.",
+      "explanation_he": {
+        "he": "אנליזת May קדימה עם איחוד (∪) המחשבת אילו השמות עשויות להגיע לכל נקודה.",
+        "en_terms": [
+          "May"
+        ]
+      },
+      "mastery_level": "construction",
+      "slide_coverage": "complete",
+      "slide_refs": [
+        {
+          "file": "07-analysis.pdf",
+          "pdf_pages": [
+            38,
+            39,
+            81
+          ],
+          "section_title": "Reaching Definitions"
+        }
+      ],
+      "exam_refs": [],
+      "linked_teaching_blocks": [
+        "tb.09-global-opt.df-def"
+      ],
+      "linked_challenges": [
+        "ch.09-global-opt.reaching-defs-basic",
+        "ch.09-global-opt.ssa-benefits-exam"
+      ]
+    },
+    {
+      "id": "c.07-analysis.liveness",
+      "topic_id": "07-analysis",
+      "subtopic_id": "07-analysis.liveness-analysis",
+      "name_en": "Live Variables Analysis",
+      "definition_en": "Backward may-analysis (∪): out(ℓ) = in(ℓ) \\ {x} ∪ FV(expr) for assignments x := expr.",
+      "explanation_he": {
+        "he": "אנליזת May אחורה עם איחוד (∪) לבדיקת המשתנים שעשויים להיקרא לפני השמה חדשה.",
+        "en_terms": [
+          "May"
+        ]
+      },
+      "mastery_level": "construction",
+      "slide_coverage": "complete",
+      "slide_refs": [
+        {
+          "file": "07-analysis.pdf",
+          "pdf_pages": [
+            68,
+            70,
+            73
+          ],
+          "section_title": "Live Variables"
+        }
+      ],
+      "exam_refs": [
+        {
+          "exam_id": "jct_5786_semA_moedA_he",
+          "question_num": "Q45-Q46",
+          "pdf_page": 19
+        }
+      ],
+      "linked_teaching_blocks": [
+        "tb.09-global-opt.df-def",
+        "tb.09-global-opt.df-worked"
+      ],
+      "linked_challenges": [
+        "ch.09-global-opt.liveness-selfref-trap",
+        "ch.09-global-opt.sim-liveness-graph-color"
+      ]
+    },
+    {
+      "id": "c.07-analysis.available-expr",
+      "topic_id": "07-analysis",
+      "subtopic_id": "07-analysis.available-expressions",
+      "name_en": "Available Expressions",
+      "definition_en": "Forward must-analysis (∩) finding expressions computed on ALL paths without operand redefinition; interior initialized to ⊤.",
+      "explanation_he": {
+        "he": "אנליזת Must קדימה עם חיתוך (∩) המאתחלת צמתים פנימיים לכלל הביטויים (⊤) ולא ל־∅.",
+        "en_terms": [
+          "Must"
+        ]
+      },
+      "mastery_level": "construction",
+      "slide_coverage": "complete",
+      "slide_refs": [
+        {
+          "file": "07-analysis.pdf",
+          "pdf_pages": [
+            74,
+            76,
+            77,
+            80
+          ],
+          "section_title": "Available Expressions"
+        }
+      ],
+      "exam_refs": [],
+      "linked_teaching_blocks": [
+        "tb.09-global-opt.df-def"
+      ],
+      "linked_challenges": [
+        "ch.09-global-opt.avail-expr-init-trap",
+        "ch.09-global-opt.sim-avail-expr-cfg"
+      ]
+    },
+    {
+      "id": "c.08-optimizations.ssa-phi",
+      "topic_id": "08-optimizations",
+      "subtopic_id": "08-optimizations.local-and-ssa",
+      "name_en": "SSA & Phi Functions",
+      "definition_en": "Static Single Assignment gives every variable definition a unique name; control-flow joins merge versions using φ-nodes.",
+      "explanation_he": {
+        "he": "בצורת SSA כל משתנה מקבל ערך פעם אחת בלבד, ומיזוג מסלולים נעשה באמצעות φ.",
+        "en_terms": [
+          "SSA"
+        ]
+      },
+      "mastery_level": "construction",
+      "slide_coverage": "complete",
+      "slide_refs": [
+        {
+          "file": "08-optimizations.pdf",
+          "pdf_pages": [
+            10,
+            11,
+            12,
+            14,
+            19
+          ],
+          "section_title": "SSA"
+        }
+      ],
+      "exam_refs": [],
+      "linked_teaching_blocks": [
+        "tb.09-global-opt.ssa-intuition",
+        "tb.09-global-opt.ssa-def",
+        "tb.09-global-opt.cse-worked"
+      ],
+      "linked_challenges": [
+        "ch.09-global-opt.ssa-branch-phi-basic",
+        "ch.09-global-opt.ssa-alias-edge",
+        "ch.09-global-opt.ssa-benefits-exam"
+      ]
+    },
+    {
+      "id": "c.08-optimizations.block-dag",
+      "topic_id": "08-optimizations",
+      "subtopic_id": "08-optimizations.local-and-ssa",
+      "name_en": "Basic Block DAG (CSE)",
+      "definition_en": "A DAG merges identical operand+operator nodes inside a basic block to detect common subexpressions.",
+      "explanation_he": {
+        "he": "בניית DAG עבור Basic Block לצורך זיהוי Common Subexpressions מקומיים.",
+        "en_terms": [
+          "DAG",
+          "Basic Block",
+          "Common Subexpressions"
+        ]
+      },
+      "mastery_level": "construction",
+      "slide_coverage": "partial",
+      "slide_refs": [
+        {
+          "file": "08-optimizations.pdf",
+          "pdf_pages": [
+            15,
+            16,
+            17
+          ],
+          "section_title": "CSE"
+        }
+      ],
+      "exam_refs": [
+        {
+          "exam_id": "jct_5785_semA_moedA_en",
+          "question_num": "Q44",
+          "pdf_page": 20
+        }
+      ],
+      "linked_teaching_blocks": [
+        "tb.09-global-opt.ssa-def"
+      ],
+      "linked_challenges": [
+        "ch.09-global-opt.cse-dag-trap",
+        "ch.09-global-opt.ssa-benefits-exam"
+      ]
+    },
+    {
+      "id": "c.08-optimizations.dominators-licm",
+      "topic_id": "08-optimizations",
+      "subtopic_id": "08-optimizations.dominators-and-loops",
+      "name_en": "Dominators, Back Edges & LICM",
+      "definition_en": "A back edge t→h has h dominating t; hoisting loop-invariant d to pre-header requires dominating exits, unique def, and dominating uses.",
+      "explanation_he": {
+        "he": "חישוב Dominators לזיהוי Back Edges ובדיקת 3 התנאים ל־Loop-Invariant Code Motion.",
+        "en_terms": [
+          "Dominators",
+          "Back Edges",
+          "Loop-Invariant Code Motion"
+        ]
+      },
+      "mastery_level": "analysis",
+      "slide_coverage": "complete",
+      "slide_refs": [
+        {
+          "file": "08-optimizations.pdf",
+          "pdf_pages": [
+            32,
+            35,
+            36,
+            37,
+            43,
+            44,
+            45,
+            47
+          ],
+          "section_title": "Dominators & LICM"
+        }
+      ],
+      "exam_refs": [],
+      "linked_teaching_blocks": [
+        "tb.09-global-opt.dom-intuition",
+        "tb.09-global-opt.licm-def",
+        "tb.09-global-opt.licm-worked"
+      ],
+      "linked_challenges": [
+        "ch.09-global-opt.dominators-basic",
+        "ch.09-global-opt.back-edge-edge",
+        "ch.09-global-opt.licm-zero-trip-trap",
+        "ch.09-global-opt.strength-reduction-exam",
+        "ch.09-global-opt.sim-licm-dominance"
+      ]
+    },
+    {
+      "id": "c.09-activation.frame-layout",
+      "topic_id": "09-activation",
+      "subtopic_id": "09-activation.frames-and-cdecl",
+      "name_en": "Activation Record & Offsets",
+      "definition_en": "Stack frame holds parameters (+offset), return addr (+4), saved FP (0), and locals (-offset) under down-growing stack.",
+      "explanation_he": {
+        "he": "חישוב Offsets יחסית ל־%ebp במחסנית הגדלה כלפי מטה, כולל Saved %ebp ו־Return Address.",
+        "en_terms": [
+          "Offsets",
+          "Saved %ebp",
+          "Return Address"
+        ]
+      },
+      "mastery_level": "construction",
+      "slide_coverage": "complete",
+      "slide_refs": [
+        {
+          "file": "09-activation.pdf",
+          "pdf_pages": [
+            13,
+            14,
+            16,
+            23,
+            25
+          ],
+          "section_title": "Activation Record"
+        }
+      ],
+      "exam_refs": [],
+      "linked_teaching_blocks": [
+        "tb.07-runtime-env.frame-intuition",
+        "tb.07-runtime-env.frame-def",
+        "tb.07-runtime-env.frame-worked"
+      ],
+      "linked_challenges": [
+        "ch.07-runtime-env.frame-offsets-basic",
+        "ch.07-runtime-env.static-vs-dynamic-edge",
+        "ch.07-runtime-env.caller-vs-callee-trap",
+        "ch.07-runtime-env.frame-layout-exam"
+      ]
+    },
+    {
+      "id": "c.09-activation.access-control-links",
+      "topic_id": "09-activation",
+      "subtopic_id": "09-activation.nested-procedures-links-display",
+      "name_en": "Control Link vs. Access Link",
+      "definition_en": "Control (dynamic) link points to caller frame; Access (static) link points to lexically enclosing procedure's latest frame.",
+      "explanation_he": {
+        "he": "Control Link מצביע לקורא בזמן ריצה, ואילו Access Link מצביע למסגרת הפרוצדורה העוטפת לקסיקלית.",
+        "en_terms": [
+          "Control Link",
+          "Access Link"
+        ]
+      },
+      "mastery_level": "analysis",
+      "slide_coverage": "complete",
+      "slide_refs": [
+        {
+          "file": "09-activation.pdf",
+          "pdf_pages": [
+            27,
+            29,
+            30,
+            31,
+            32,
+            33
+          ],
+          "section_title": "Nested Procedures"
+        }
+      ],
+      "exam_refs": [
+        {
+          "exam_id": "jct_5785_semA_moedA_en",
+          "question_num": "Q18",
+          "pdf_page": 9
+        },
+        {
+          "exam_id": "jct_5786_semA_moedA_he",
+          "question_num": "Q14",
+          "pdf_page": 7
+        }
+      ],
+      "linked_teaching_blocks": [
+        "tb.07-runtime-env.links-intuition",
+        "tb.07-runtime-env.display-def",
+        "tb.07-runtime-env.display-worked"
+      ],
+      "linked_challenges": [
+        "ch.07-runtime-env.frame-layout-exam",
+        "ch.07-runtime-env.access-hops-basic",
+        "ch.07-runtime-env.sibling-link-trap",
+        "ch.07-runtime-env.display-trace-exam",
+        "ch.07-runtime-env.sim-access-vs-control",
+        "ch.07-runtime-env.sim-display-lookup"
+      ]
+    },
+    {
+      "id": "c.09-activation.display-array",
+      "topic_id": "09-activation",
+      "subtopic_id": "09-activation.nested-procedures-links-display",
+      "name_en": "Display Array",
+      "definition_en": "Global array Display[d] caching the current active frame pointer for each lexical nesting depth d for O(1) non-local access.",
+      "explanation_he": {
+        "he": "מערך גלובלי Display[d] המאפשר גישה ב־O(1) למשתנים חיצוניים לפי עומק הקינון הסטטי.",
+        "en_terms": [
+          "Display[d]"
+        ]
+      },
+      "mastery_level": "application",
+      "slide_coverage": "missing",
+      "slide_refs": [],
+      "exam_refs": [
+        {
+          "exam_id": "jct_5785_semA_moedA_en",
+          "question_num": "Q14-Q21",
+          "pdf_page": 6
+        },
+        {
+          "exam_id": "jct_5786_semA_moedA_he",
+          "question_num": "Q11-Q18",
+          "pdf_page": 6
+        }
+      ],
+      "linked_teaching_blocks": [
+        "tb.07-runtime-env.display-def",
+        "tb.07-runtime-env.display-worked"
+      ],
+      "linked_challenges": [
+        "ch.07-runtime-env.display-update-edge",
+        "ch.07-runtime-env.display-trace-exam",
+        "ch.07-runtime-env.sim-display-lookup"
+      ]
+    },
+    {
+      "id": "c.10-memory-oop.gc-algorithms",
+      "topic_id": "10-memory-oop",
+      "subtopic_id": "10-memory-oop.manual-and-gc",
+      "name_en": "Garbage Collection Families",
+      "definition_en": "Comparing Reference Counting (fails on cycles), Mark-and-Sweep (fragmentation), and Copying GC (compacts, half-heap).",
+      "explanation_he": {
+        "he": "השוואה בין Reference Counting (נכשל ב־Cycles), Mark-and-Sweep ו־Copying GC.",
+        "en_terms": [
+          "Reference Counting",
+          "Cycles",
+          "Mark-and-Sweep",
+          "Copying GC"
+        ]
+      },
+      "mastery_level": "analysis",
+      "slide_coverage": "complete",
+      "slide_refs": [
+        {
+          "file": "10-memory+oop.pdf",
+          "pdf_pages": [
+            22,
+            26,
+            27,
+            33,
+            43,
+            47,
+            48
+          ],
+          "section_title": "GC Techniques"
+        }
+      ],
+      "exam_refs": [],
+      "linked_teaching_blocks": [
+        "tb.07-runtime-env.heap-intuition",
+        "tb.07-runtime-env.gc-def",
+        "tb.07-runtime-env.gc-worked",
+        "tb.10-memory-oop.manual-and-gc-intro",
+        "tb.10-memory-oop.manual-and-gc-def",
+        "tb.10-memory-oop.manual-and-gc-worked"
+      ],
+      "linked_challenges": [
+        "ch.10-memory-oop.manual-and-gc-bugs",
+        "ch.10-memory-oop.manual-and-gc-reach",
+        "ch.10-memory-oop.manual-and-gc-rc",
+        "ch.10-memory-oop.manual-and-gc-families",
+        "ch.10-memory-oop.manual-and-gc-q1",
+        "ch.10-memory-oop.manual-and-gc-q2",
+        "ch.10-memory-oop.sim-gc-graph",
+        "ch.07-runtime-env.leak-vs-dangling-basic",
+        "ch.07-runtime-env.rc-cycle-trap",
+        "ch.07-runtime-env.copying-gc-edge",
+        "ch.07-runtime-env.gc-family-match-exam",
+        "ch.07-runtime-env.sim-gc-cycle-vs-ms"
+      ]
+    },
+    {
+      "id": "c.10-memory-oop.vtable-dispatch",
+      "topic_id": "10-memory-oop",
+      "subtopic_id": "10-memory-oop.objects-and-dispatch",
+      "name_en": "Dispatch Vector (vtable)",
+      "definition_en": "Every object stores a pointer to its class's compile-time dispatch vector mapping method IDs to code addresses.",
+      "explanation_he": {
+        "he": "פריסת אובייקט הכוללת מצביע ל־Dispatch Vector (vtable) עבור Dynamic Dispatch בזמן ריצה.",
+        "en_terms": [
+          "Dispatch Vector",
+          "vtable",
+          "Dynamic Dispatch"
+        ]
+      },
+      "mastery_level": "application",
+      "slide_coverage": "complete",
+      "slide_refs": [
+        {
+          "file": "10-memory+oop.pdf",
+          "pdf_pages": [
+            62,
+            63,
+            64,
+            65,
+            67
+          ],
+          "section_title": "Dispatch Vectors"
+        }
+      ],
+      "exam_refs": [],
+      "linked_teaching_blocks": [
+        "tb.10-memory-oop.objects-and-dispatch-intro",
+        "tb.10-memory-oop.objects-and-dispatch-def",
+        "tb.10-memory-oop.objects-and-dispatch-worked"
+      ],
+      "linked_challenges": [
+        "ch.10-memory-oop.objects-and-dispatch-table",
+        "ch.10-memory-oop.objects-and-dispatch-fields",
+        "ch.10-memory-oop.objects-and-dispatch-static",
+        "ch.10-memory-oop.objects-and-dispatch-call",
+        "ch.10-memory-oop.sim-override"
+      ]
+    },
+    {
+      "id": "c.10-memory-oop.generics-exceptions",
+      "topic_id": "10-memory-oop",
+      "subtopic_id": "10-memory-oop.oop-generics-exceptions",
+      "name_en": "Generics & Exception Tables",
+      "definition_en": "C++ Templates duplicate code per type; Java uses coercion/erasure. PC-to-handler table avoids try-entry overhead.",
+      "explanation_he": {
+        "he": "הבדלי מימוש Generics (C++ מול Java) וניהול Exceptions עם טבלת PC-to-Handler.",
+        "en_terms": [
+          "Generics",
+          "Exceptions",
+          "PC-to-Handler"
+        ]
+      },
+      "mastery_level": "recognition",
+      "slide_coverage": "complete",
+      "slide_refs": [
+        {
+          "file": "10-memory+oop.pdf",
+          "pdf_pages": [
+            71,
+            72,
+            74,
+            76,
+            84,
+            86
+          ],
+          "section_title": "Generics & Exceptions"
+        }
+      ],
+      "exam_refs": [],
+      "linked_teaching_blocks": [
+        "tb.10-memory-oop.oop-generics-exceptions-intro",
+        "tb.10-memory-oop.oop-generics-exceptions-def",
+        "tb.10-memory-oop.oop-generics-exceptions-worked"
+      ],
+      "linked_challenges": [
+        "ch.10-memory-oop.oop-generics-exceptions-impl",
+        "ch.10-memory-oop.oop-generics-exceptions-bounds",
+        "ch.10-memory-oop.oop-generics-exceptions-try-cost",
+        "ch.10-memory-oop.oop-generics-exceptions-unwind",
+        "ch.10-memory-oop.sim-checks"
+      ]
+    }
+  ],
+  "traps": [
+    {
+      "id": "t.01-lexical.longest-match-vs-keyword",
+      "topic_id": "01-lexical",
+      "subtopic_id": "01-lexical.maximal-munch-flex",
+      "title_he": "אורך התאמה קודם לעדיפות כלל",
+      "title_en": "Maximal Munch Beats Rule Priority",
+      "common_mistake": {
+        "he": "לבחור את הטוקן `if` לפני `id` עבור המחרוזת `iffy` כי `if` מופיע ראשון בקובץ.",
+        "en_terms": [
+          "if",
+          "id",
+          "iffy"
+        ]
+      },
+      "correct_reasoning": {
+        "he": "Maximal Munch נבדק תמיד לפני Priority: לכן `iffy` הוא `ID` אחד ולא `IF` ואחריו `ID(fy)`.",
+        "en_terms": [
+          "Maximal Munch",
+          "Priority",
+          "ID",
+          "IF"
+        ]
+      },
+      "minimal_counterexample": "rules: [IF: 'if', ID: '[a-z]+']\ninput: 'iffy' -> ID('iffy'), NOT [IF, ID('fy')]",
+      "exam_refs": [
+        {
+          "exam_id": "jct_5786_semA_moedA_he",
+          "question_num": "Q42-Q43",
+          "pdf_page": 18
+        }
+      ],
+      "linked_challenges": [
+        "ch.01-lexical.regex-comment-trap",
+        "ch.01-lexical.subset-dfa-trap",
+        "ch.01-lexical.maximal-munch-basic",
+        "ch.01-lexical.sim-q43-operators",
+        "ch.01-lexical.sim-abba-vs-abaa"
+      ]
+    },
+    {
+      "id": "t.01-lexical.backtrack-to-last-accept",
+      "topic_id": "01-lexical",
+      "subtopic_id": "01-lexical.maximal-munch-flex",
+      "title_he": "שחזור למצב מקבל קודם (ולא שגיאה)",
+      "title_en": "Backtracking vs. Immediate Error",
+      "common_mistake": {
+        "he": "לזרוק Lexical Error ברגע שהאוטומט נתקע אחרי קריאת התחילית `aba` בקלט `abaa`.",
+        "en_terms": [
+          "Lexical Error"
+        ]
+      },
+      "correct_reasoning": {
+        "he": "חייבים לשחזר (Backtrack) למצב המקבל האחרון שהגענו אליו ולהמשיך משארית הקלט.",
+        "en_terms": [
+          "Backtrack"
+        ]
+      },
+      "minimal_counterexample": "regex: a*b+ | a\ninput: 'abaa' -> gets stuck at 'aba', backtracks to 'ab'",
+      "exam_refs": [],
+      "linked_challenges": [
+        "ch.01-lexical.thompson-nfa-exam",
+        "ch.01-lexical.backtrack-to-last-accept-trap",
+        "ch.01-lexical.longest-match-vs-keyword-exam"
+      ]
+    },
+    {
+      "id": "t.02-parsing-topdown.epsilon-in-follow",
+      "topic_id": "02-parsing-topdown",
+      "subtopic_id": "02-parsing-topdown.first-follow-sets",
+      "title_he": "הכנסת ε לתוך FOLLOW",
+      "title_en": "Never Put ε in FOLLOW",
+      "common_mistake": {
+        "he": "להוסיף `ε` לקבוצת `FOLLOW(A)` כאשר `B -> αAβ` ו־`β =>* ε`.",
+        "en_terms": [
+          "FOLLOW(A)"
+        ]
+      },
+      "correct_reasoning": {
+        "he": "`ε` לעולם אינה שייכת לקבוצת `FOLLOW`. מוסיפים במקום זאת את `FOLLOW(B)`.",
+        "en_terms": [
+          "FOLLOW(B)"
+        ]
+      },
+      "minimal_counterexample": "S -> A b ; A -> ε\nFOLLOW(A) = { b }  // NEVER { b, ε }",
+      "exam_refs": [
+        {
+          "exam_id": "comp_en_fall26_moedB_0",
+          "question_num": "Q1-Q4",
+          "pdf_page": 3
+        }
+      ],
+      "linked_challenges": [
+        "ch.03-ll-parsing.follow-no-eps-trap",
+        "ch.03-ll-parsing.sim-table-cyc"
+      ]
+    },
+    {
+      "id": "t.02-parsing-topdown.ll1-nullable-conflict",
+      "topic_id": "02-parsing-topdown",
+      "subtopic_id": "02-parsing-topdown.ll1-table-and-pda",
+      "title_he": "חיתוך FIRST עם FOLLOW בכלל Nullable",
+      "title_en": "FIRST/FOLLOW Conflict on Nullable Rule",
+      "common_mistake": {
+        "he": "לבדוק רק חיתוך בין `FIRST(α)` ל־`FIRST(β)` ולפספס התנגשות כאשר `α` היא Nullable.",
+        "en_terms": [
+          "FIRST(α)",
+          "FIRST(β)",
+          "Nullable"
+        ]
+      },
+      "correct_reasoning": {
+        "he": "אם `α =>* ε`, חייבים לבדוק גם `FIRST(β) ∩ FOLLOW(A) = ∅`.",
+        "en_terms": [
+          "FIRST(β)",
+          "FOLLOW(A)"
+        ]
+      },
+      "minimal_counterexample": "A -> a | ε ; S -> A a b\nFIRST(a)={a}, FOLLOW(A)={a} -> NOT LL(1)!",
+      "exam_refs": [
+        {
+          "exam_id": "jct_5785_semA_moedA_en",
+          "question_num": "Q36",
+          "pdf_page": 16
+        }
+      ],
+      "linked_challenges": [
+        "ch.03-ll-parsing.conflict-cell-edge",
+        "ch.03-ll-parsing.conflict-trap",
+        "ch.03-ll-parsing.sim-ll1-vs-lr1"
+      ]
+    },
+    {
+      "id": "t.02-parsing-topdown.indirect-left-recursion",
+      "topic_id": "02-parsing-topdown",
+      "subtopic_id": "02-parsing-topdown.left-factoring-and-recursion",
+      "title_he": "רקורסיה שמאלית עקיפה מוסווית",
+      "title_en": "Hidden Indirect Left Recursion",
+      "common_mistake": {
+        "he": "לוותר על סילוק Left Recursion כשאין כלל מהצורה `A -> Aα`.",
+        "en_terms": [
+          "Left Recursion"
+        ]
+      },
+      "correct_reasoning": {
+        "he": "חייבים לבדוק מעגלים דרך משתנים אחרים (למשל `S -> Aa`, `A -> Sb`) או דרך משתנים Nullable.",
+        "en_terms": [
+          "Nullable"
+        ]
+      },
+      "minimal_counterexample": "S -> A a | b\nA -> A c | S d | ε  // Indirect LR via S => Aa => Sda",
+      "exam_refs": [],
+      "linked_challenges": [
+        "ch.02-recursive-descent.indirect-lr-trap"
+      ]
+    },
+    {
+      "id": "t.02-parsing-topdown.wrong-pda-push-order",
+      "topic_id": "02-parsing-topdown",
+      "subtopic_id": "02-parsing-topdown.ll1-table-and-pda",
+      "title_he": "סדר דחיפה הפוך למחסנית PDA",
+      "title_en": "PDA Right-to-Left Push Order",
+      "common_mistake": {
+        "he": "לדחוף את צד ימין של כלל `A -> X Y Z` משמאל לימין כך ש־`Z` בראש המחסנית.",
+        "en_terms": [
+          "PDA"
+        ]
+      },
+      "correct_reasoning": {
+        "he": "כדי ש־`X` ייבדק ראשון בראש המחסנית, דוחפים את הסמלים בסדר הפוך: `Z`, אחר כך `Y`, ואז `X`.",
+        "en_terms": []
+      },
+      "minimal_counterexample": "Rule: E -> ( E + E )\nPush order onto stack top: ')' then 'E' then '+' then 'E' then '('",
+      "exam_refs": [],
+      "linked_challenges": [
+        "ch.03-ll-parsing.pda-eps-basic"
+      ]
+    },
+    {
+      "id": "t.03-parsing-bottomup.slr-extra-reduce",
+      "topic_id": "03-parsing-bottomup",
+      "subtopic_id": "03-parsing-bottomup.lr0-slr-tables",
+      "title_he": "קונפליקט SLR שנפתר ב־LR(1)",
+      "title_en": "SLR(1) Spurious Reduce via Global FOLLOW",
+      "common_mistake": {
+        "he": "להניח ש־SLR(1) זהה בכוחו ל־LR(1) כי שניהם מסתכלים תו אחד קדימה.",
+        "en_terms": [
+          "SLR(1)",
+          "LR(1)"
+        ]
+      },
+      "correct_reasoning": {
+        "he": "SLR(1) משתמש ב־FOLLOW הגלובלי ולכן מצמצם גם בהקשרים לא חוקיים; LR(1) שומר Lookahead מדויק לכל פריט.",
+        "en_terms": [
+          "FOLLOW",
+          "Lookahead"
+        ]
+      },
+      "minimal_counterexample": "S'->S; S->L=R|R; L->*R|id; R->L\n'=' in FOLLOW(R) causes SLR(1) S/R conflict, resolved in LR(1)",
+      "exam_refs": [],
+      "linked_challenges": [
+        "ch.04-lr-parsing.slr-conflict-edge",
+        "ch.04-lr-parsing.sim-assign-state-count"
+      ]
+    },
+    {
+      "id": "t.03-parsing-bottomup.lalr-conflict-myth",
+      "topic_id": "03-parsing-bottomup",
+      "subtopic_id": "03-parsing-bottomup.lr1-and-lalr",
+      "title_he": "איזה קונפליקט עלול להיווצר במיזוג LALR(1)",
+      "title_en": "LALR(1) Merging Conflict Trap",
+      "common_mistake": {
+        "he": "לחשוב שמיזוג מצבי LR(1) ל־LALR(1) עלול ליצור Shift/Reduce Conflict חדש.",
+        "en_terms": [
+          "LR(1)",
+          "LALR(1)",
+          "Shift/Reduce Conflict"
+        ]
+      },
+      "correct_reasoning": {
+        "he": "מיזוג LALR(1) אינו יכול ליצור Shift/Reduce Conflict חדש — הוא עלול ליצור רק Reduce/Reduce Conflict.",
+        "en_terms": [
+          "LALR(1)",
+          "Shift/Reduce Conflict",
+          "Reduce/Reduce Conflict"
+        ]
+      },
+      "minimal_counterexample": "State1: [A->d•, c], [B->d•, e]\nState2: [A->d•, e], [B->d•, c]\nMerged: R/R on c and e!",
+      "exam_refs": [],
+      "linked_challenges": [
+        "ch.04-lr-parsing.lalr-merge-trap"
+      ]
+    },
+    {
+      "id": "t.03-parsing-bottomup.goto-after-reduce",
+      "topic_id": "03-parsing-bottomup",
+      "subtopic_id": "03-parsing-bottomup.lr0-slr-tables",
+      "title_he": "כמה איברים שולפים מהמחסנית ב־Reduce",
+      "title_en": "LR Reduce Stack Pop Count",
+      "common_mistake": {
+        "he": "לשלוף `|β|` איברים כאשר המחסנית מחזיקה זוגות (סמל+מצב), במקום `2*|β|`.",
+        "en_terms": [
+          "Reduce"
+        ]
+      },
+      "correct_reasoning": {
+        "he": "לכל סמל בצד ימין שולפים גם סמל וגם מצב, ומתייעצים ב־`GOTO[topState, A]`.",
+        "en_terms": [
+          "GOTO"
+        ]
+      },
+      "minimal_counterexample": "Reduce E -> E + T (|RHS|=3): pop 6 entries (or 3 pairs), lookup GOTO[prev_state, E]",
+      "exam_refs": [
+        {
+          "exam_id": "comp_en_fall26_moedB_0",
+          "question_num": "Q18",
+          "pdf_page": 8
+        }
+      ],
+      "linked_challenges": [
+        "ch.04-lr-parsing.reduce-pop-trap",
+        "ch.04-lr-parsing.lr-trace-exam"
+      ]
+    },
+    {
+      "id": "t.03-parsing-bottomup.epsilon-lr0-immediate",
+      "topic_id": "03-parsing-bottomup",
+      "subtopic_id": "03-parsing-bottomup.shift-reduce-and-lr0",
+      "title_he": "פריט ε הוא Reduce Item מיידי",
+      "title_en": "Epsilon Production Is Immediate Reduce Item",
+      "common_mistake": {
+        "he": "לכתוב את הפריט `A -> •ε` ולנסות לעשות Shift על `ε`.",
+        "en_terms": [
+          "Reduce Item",
+          "Shift"
+        ]
+      },
+      "correct_reasoning": {
+        "he": "הייצוג התקני של כלל ריק הוא `A -> ε•` (נקודה בסוף), כלומר Reduce Item מיידי.",
+        "en_terms": [
+          "Reduce Item"
+        ]
+      },
+      "minimal_counterexample": "Rule: A -> ε  =>  Item is [A -> •] (reduce item, never shift ε!)",
+      "exam_refs": [],
+      "linked_challenges": [
+        "ch.04-lr-parsing.epsilon-item-trap"
+      ]
+    },
+    {
+      "id": "t.04-semantic.right-sibling-l-attributed",
+      "topic_id": "04-semantic",
+      "subtopic_id": "04-semantic.attribute-grammars",
+      "title_he": "תלות באח ימני ב־L-Attributed",
+      "title_en": "Right-Sibling Inherited Dependency Breaks L-Attributed",
+      "common_mistake": {
+        "he": "לסווג דקדוק כ־L-attributed גם כאשר `X_i.inh` תלוי ב־`X_{i+1}.syn`.",
+        "en_terms": [
+          "L-attributed"
+        ]
+      },
+      "correct_reasoning": {
+        "he": "ב־L-attributed מותרת תלות אך ורק באב או באחים משמאל (`X_1 ... X_{i-1}`).",
+        "en_terms": [
+          "L-attributed"
+        ]
+      },
+      "minimal_counterexample": "A -> B C { B.in = C.syn; }  // NOT L-attributed!",
+      "exam_refs": [
+        {
+          "exam_id": "comp_en_fall26_moedB_0",
+          "question_num": "Q44",
+          "pdf_page": 16
+        }
+      ],
+      "linked_challenges": [
+        "ch.05-semantic-sdt.right-sibling-trap"
+      ]
+    },
+    {
+      "id": "t.04-semantic.marker-breaks-ll1",
+      "topic_id": "04-semantic",
+      "subtopic_id": "04-semantic.attribute-grammars",
+      "title_he": "Marker Variable הורס LL(1)",
+      "title_en": "Embedded Action Marker Breaks LL(1)/LR(1)",
+      "common_mistake": {
+        "he": "להכניס Marker Variable `M -> ε` באמצע כלל גזירה בלי לבדוק אם הוא מוסיף קונפליקט.",
+        "en_terms": [
+          "Marker Variable"
+        ]
+      },
+      "correct_reasoning": {
+        "he": "משתנה Marker חדש יוצר כלל ε שעלול להפר תנאי LL(1) או לגרום לקונפליקט Shift/Reduce ב־LR.",
+        "en_terms": [
+          "Marker",
+          "LL(1)",
+          "Shift/Reduce",
+          "LR"
+        ]
+      },
+      "minimal_counterexample": "S -> a M b | a c\nM -> ε  // shift/reduce or LL(1) lookahead confusion",
+      "exam_refs": [],
+      "linked_challenges": [
+        "ch.05-semantic-sdt.marker-conflict-exam",
+        "ch.05-semantic-sdt.sim-s-vs-l-parser"
+      ]
+    },
+    {
+      "id": "t.04-semantic.shadowing-cleanup",
+      "topic_id": "04-semantic",
+      "subtopic_id": "04-semantic.scopes-and-symbol-table",
+      "title_he": "מחיקת משתנה פנימי מול חיצוני ב־Symbol Table",
+      "title_en": "Popping Shadowed Local Without Destroying Outer",
+      "common_mistake": {
+        "he": "לחשוב שהצהרת `a` בתוך פונקציה פנימית דורסת לצמיתות את `a` החיצוני.",
+        "en_terms": []
+      },
+      "correct_reasoning": {
+        "he": "סגירת Scope פנימי מסירה רק את הרשומה העליונה וחושפת מחדש את `a` החיצוני.",
+        "en_terms": [
+          "Scope"
+        ]
+      },
+      "minimal_counterexample": "outer: int a; inner: float a; // exit inner -> outer int a is visible again",
+      "exam_refs": [
+        {
+          "exam_id": "comp_en_fall26_moedB_0",
+          "question_num": "Q26",
+          "pdf_page": 11
+        }
+      ],
+      "linked_challenges": [
+        "ch.05-semantic-sdt.shadowing-cleanup-trap",
+        "ch.05-semantic-sdt.scope-trace-exam"
+      ]
+    },
+    {
+      "id": "t.05-intermediate.short-circuit-fall-flip",
+      "topic_id": "05-intermediate",
+      "subtopic_id": "05-intermediate.short-circuit-backpatching",
+      "title_he": "היפוך תוויות ב־not B",
+      "title_en": "Swapping true/false on Logical NOT",
+      "common_mistake": {
+        "he": "ליצור תווית חדשה או קפיצה נוספת עבור `not B1` במקום להחליף את התוויות.",
+        "en_terms": [
+          "not B1"
+        ]
+      },
+      "correct_reasoning": {
+        "he": "ב־`B -> not B1` פשוט מצליבים: `B1.true = B.false` ו־`B1.false = B.true` ללא קוד נוסף.",
+        "en_terms": []
+      },
+      "minimal_counterexample": "B -> not B1: B1.true = B.false; B1.false = B.true; B.code = B1.code",
+      "exam_refs": [
+        {
+          "exam_id": "jct_5786_semA_moedA_he",
+          "question_num": "Q29",
+          "pdf_page": 12
+        }
+      ],
+      "linked_challenges": [
+        "ch.06-ir-codegen.not-flip-trap",
+        "ch.06-ir-codegen.sim-short-circuit-fall"
+      ]
+    },
+    {
+      "id": "t.05-intermediate.llvm-missing-terminator",
+      "topic_id": "05-intermediate",
+      "subtopic_id": "05-intermediate.llvm-ir-basics",
+      "title_he": "נפילה חופשית (Fall-Through) ב־LLVM IR",
+      "title_en": "No Implicit Fall-Through in LLVM IR",
+      "common_mistake": {
+        "he": "לסיים בלוק `entry:` ב־LLVM IR בלי `br label %next` ולצפות שהבקרה תיפול לבלוק הבא.",
+        "en_terms": [
+          "LLVM IR"
+        ]
+      },
+      "correct_reasoning": {
+        "he": "ב־LLVM IR אין fall-through אוטומטי; כל Basic Block חייב להסתיים ב־Terminator מפורש.",
+        "en_terms": [
+          "LLVM IR",
+          "Basic Block",
+          "Terminator"
+        ]
+      },
+      "minimal_counterexample": "entry:\n  %t = add i32 %a, %b\n  br label %next  ; REQUIRED\nnext:",
+      "exam_refs": [],
+      "linked_challenges": [
+        "ch.06-ir-codegen.llvm-terminator-trap",
+        "ch.06-ir-codegen.llvm-block-valid-exam"
+      ]
+    },
+    {
+      "id": "t.06-codegen.evict-live-vs-dead",
+      "topic_id": "06-codegen",
+      "subtopic_id": "06-codegen.basic-blocks-cfg",
+      "title_he": "פינוי משתנה חי במקום מת",
+      "title_en": "Spilling a Variable Needed Before Dead Temp",
+      "common_mistake": {
+        "he": "להעיף משתנה עם `Next-Use` קרוב במקום משתנה `dead` או משתנה עם `Next-Use` רחוק (Belady).",
+        "en_terms": [
+          "Next-Use"
+        ]
+      },
+      "correct_reasoning": {
+        "he": "מפנים משתנה שאינו חי יותר, ואם כולם חיים — את בעל ה־Next-Use הרחוק ביותר.",
+        "en_terms": [
+          "Next-Use"
+        ]
+      },
+      "minimal_counterexample": "R1 holds x (next use line 3), R2 holds t1 (dead) -> MUST reuse R2!",
+      "exam_refs": [
+        {
+          "exam_id": "comp_en_fall26_moedB_0",
+          "question_num": "Q32",
+          "pdf_page": 13
+        }
+      ],
+      "linked_challenges": [
+        "ch.08-basic-blocks.evict-live-trap",
+        "ch.08-basic-blocks.sim-nextuse-live"
+      ]
+    },
+    {
+      "id": "t.06-codegen.potential-vs-actual-spill",
+      "topic_id": "06-codegen",
+      "subtopic_id": "06-codegen.graph-coloring-regalloc",
+      "title_he": "Potential Spill אינו בהכרח Actual Spill",
+      "title_en": "Potential Spill Can Still Be Colored",
+      "common_mistake": {
+        "he": "להפסיק את האלגוריתם ולפלוט קוד זיכרון ברגע שאין צומת עם דרגה `< k`.",
+        "en_terms": []
+      },
+      "correct_reasoning": {
+        "he": "ב־Kempe's Heuristic דוחפים צומת מדרגה `>= k` כ־Potential Spill; בעת Select ייתכן ששכניו חולקים צבע ויישאר עבורו אוגר חופשי.",
+        "en_terms": [
+          "Kempe's Heuristic",
+          "Potential Spill",
+          "Select"
+        ]
+      },
+      "minimal_counterexample": "k=2, C4 cycle: push all (potential spill), pop & color alternates -> 0 actual spills!",
+      "exam_refs": [],
+      "linked_challenges": [
+        "ch.08-basic-blocks.potential-spill-edge",
+        "ch.08-basic-blocks.k-color-trace-exam",
+        "ch.08-basic-blocks.sim-k3-clique"
+      ]
+    },
+    {
+      "id": "t.07-analysis.avail-expr-init-top",
+      "topic_id": "07-analysis",
+      "subtopic_id": "07-analysis.available-expressions",
+      "title_he": "אתחול שגוי ל־∅ ב־Available Expressions",
+      "title_en": "Initializing Interior Nodes to ∅ in Must Analysis",
+      "common_mistake": {
+        "he": "לאתחל את `in/out` של כל הצמתים הפנימיים ל־`∅` כמו ב־Reaching Definitions.",
+        "en_terms": [
+          "Reaching Definitions"
+        ]
+      },
+      "correct_reasoning": {
+        "he": "באנליזת Must (חיתוך ∩), צומת הכניסה מאותחל ל־`∅` וכל שאר הצמתים חייבים להיות מאותחלים ל־`⊤` (כל הביטויים).",
+        "en_terms": [
+          "Must"
+        ]
+      },
+      "minimal_counterexample": "L = P(AExpr), meet = ∩ -> interior init = AExpr (top), NOT ∅!",
+      "exam_refs": [],
+      "linked_challenges": [
+        "ch.09-global-opt.avail-expr-init-trap",
+        "ch.09-global-opt.sim-avail-expr-cfg"
+      ]
+    },
+    {
+      "id": "t.07-analysis.liveness-order-def-use",
+      "topic_id": "07-analysis",
+      "subtopic_id": "07-analysis.liveness-analysis",
+      "title_he": "משתנה שקיים גם ב־def וגם ב־use: `x := x + 1`",
+      "title_en": "Self-Referencing Assignment in Liveness",
+      "common_mistake": {
+        "he": "להסיר את `x` מ־`in(ℓ)` משום שהוא מוגדר ב־`x := x + 1`.",
+        "en_terms": []
+      },
+      "correct_reasoning": {
+        "he": "הנוסחה היא `(out(ℓ) \\ {x}) ∪ FV(expr)`: קודם מסירים את `x` ואז מוסיפים את `FV(x+1)={x}`, לכן `x ∈ in(ℓ)`.",
+        "en_terms": []
+      },
+      "minimal_counterexample": "ℓ: x := x + 1, out(ℓ) = ∅ => in(ℓ) = (∅ \\ {x}) ∪ {x} = {x}",
+      "exam_refs": [
+        {
+          "exam_id": "jct_5786_semA_moedA_he",
+          "question_num": "Q45-Q46",
+          "pdf_page": 19
+        }
+      ],
+      "linked_challenges": [
+        "ch.09-global-opt.liveness-selfref-trap"
+      ]
+    },
+    {
+      "id": "t.08-optimizations.licm-unsafe-exit",
+      "topic_id": "08-optimizations",
+      "subtopic_id": "08-optimizations.dominators-and-loops",
+      "title_he": "הוצאת חישוב מלולאה שאולי לא תתבצע",
+      "title_en": "Unsafe LICM Hoisting on Zero-Trip Loop",
+      "common_mistake": {
+        "he": "להוציא `a := x * x` לפני לולאה גם אם הלולאה עלולה לרוץ 0 פעמים ו־`a` חי ביציאה.",
+        "en_terms": []
+      },
+      "correct_reasoning": {
+        "he": "חובה לבדוק שההגדרה `d` שולטת (dominates) על כל יציאות הלולאה שבהן `a` חי (או שהיא לא זורקת חריגה).",
+        "en_terms": []
+      },
+      "minimal_counterexample": "a=0; for(i=0; i<n; i++) { a = x*x; } // if n==0, hoisting overwrites a=0!",
+      "exam_refs": [],
+      "linked_challenges": [
+        "ch.09-global-opt.licm-zero-trip-trap",
+        "ch.09-global-opt.sim-licm-dominance"
+      ]
+    },
+    {
+      "id": "t.09-activation.access-vs-control-sibling",
+      "topic_id": "09-activation",
+      "subtopic_id": "09-activation.nested-procedures-links-display",
+      "title_he": "בלבול בין Access Link ל־Control Link בקריאה רקורסיבית",
+      "title_en": "Access Link Points to Enclosing Parent, Not Caller",
+      "common_mistake": {
+        "he": "לקבוע שבקריאה מ־`D` ל־`B` (אחים בתוך `A`) ה־`Access Link` של `B` יצביע ל־`D`.",
+        "en_terms": [
+          "Access Link"
+        ]
+      },
+      "correct_reasoning": {
+        "he": "ה־Control Link של `B` מצביע ל־`D` (הקורא), ואילו ה־Access Link של `B` מצביע ל־`A` (העוטף לקסיקלית).",
+        "en_terms": [
+          "Control Link",
+          "Access Link"
+        ]
+      },
+      "minimal_counterexample": "A contains B, C; C contains D. D calls B:\nB.control_link -> D\nB.access_link  -> A",
+      "exam_refs": [
+        {
+          "exam_id": "jct_5785_semA_moedA_en",
+          "question_num": "Q18",
+          "pdf_page": 9
+        },
+        {
+          "exam_id": "jct_5786_semA_moedA_he",
+          "question_num": "Q14",
+          "pdf_page": 7
+        }
+      ],
+      "linked_challenges": [
+        "ch.07-runtime-env.sibling-link-trap",
+        "ch.07-runtime-env.display-trace-exam",
+        "ch.07-runtime-env.sim-access-vs-control"
+      ]
+    },
+    {
+      "id": "t.10-memory-oop.rc-cyclic-leak",
+      "topic_id": "10-memory-oop",
+      "subtopic_id": "10-memory-oop.manual-and-gc",
+      "title_he": "דליפת זיכרון ב־Reference Counting במעגל",
+      "title_en": "Reference Counting Leaks Unreachable Cycles",
+      "common_mistake": {
+        "he": "להניח שכל אובייקט לא־נגיש (Unreachable) יפונה מיידית על ידי Reference Counting.",
+        "en_terms": [
+          "Reference Counting"
+        ]
+      },
+      "correct_reasoning": {
+        "he": "אובייקטים במעגל מנותק שומרים `rc >= 1` ולכן דולפים עד שמופעל Tracing GC (כגון Mark-and-Sweep).",
+        "en_terms": [
+          "Tracing GC",
+          "Mark-and-Sweep"
+        ]
+      },
+      "minimal_counterexample": "A.next = B; B.next = A; root = null;\nrc(A)=1, rc(B)=1 -> NEVER freed by pure RC!",
+      "exam_refs": [],
+      "linked_challenges": [
+        "ch.07-runtime-env.rc-cycle-trap",
+        "ch.07-runtime-env.gc-family-match-exam",
+        "ch.07-runtime-env.sim-gc-cycle-vs-ms",
+        "ch.10-memory-oop.manual-and-gc-rc",
+        "ch.10-memory-oop.sim-gc-graph"
+      ]
+    }
+  ],
+  "missing_slide_items": [
+    {
+      "id": "gap.09-activation.display-array",
+      "topic_id": "09-activation",
+      "subtopic_id": "09-activation.nested-procedures-links-display",
+      "item_en": "Display Array for O(1) Non-Local Variable Access",
+      "gap_type": "absent_from_slides",
+      "description": {
+        "he": "מצגת `09-activation.pdf` (עמ' 27–33) מלמדת Lexical Pointers / Access Links בלבד, אך מבחני JCT בודקים בהרחבה גם את מערך התצוגה Display Array ועץ המדרג הסטטי Static Hierarchy Tree.",
+        "en_terms": [
+          "Lexical Pointers",
+          "Access Links",
+          "Display Array",
+          "Static Hierarchy Tree"
+        ]
+      },
+      "evidence_exam_refs": [
+        {
+          "exam_id": "jct_5785_semA_moedA_en",
+          "question_num": "Q14-Q21",
+          "pdf_page": 6
+        },
+        {
+          "exam_id": "jct_5786_semA_moedA_he",
+          "question_num": "Q11-Q18",
+          "pdf_page": 6
+        }
+      ],
+      "remediation_strategy": {
+        "he": "להוסיף בלוק הוראה מלא (`tb.09-activation.display-array`) לפני התרגילים, המציג את אלגוריתם השמירה והשחזור של `Display[level]` ואת השוואתו ל־Access Links.",
+        "en_terms": [
+          "Display[level]",
+          "Access Links"
+        ]
+      },
+      "resolved_by_teaching_blocks": [
+        "tb.07-runtime-env.display-def",
+        "tb.07-runtime-env.display-worked"
+      ]
+    },
+    {
+      "id": "gap.06-codegen.next-use-table",
+      "topic_id": "06-codegen",
+      "subtopic_id": "06-codegen.basic-blocks-cfg",
+      "item_en": "Dragon Book Next-Use Backward Scan Table",
+      "gap_type": "notation_mismatch",
+      "description": {
+        "he": "מצגת `06-codegen.pdf` (עמ' 22–32) מסבירה Liveness ו־Register Descriptors באופן מושגי, אך המבחנים דורשים חישוב טבלאי מדויק של מידע Next-Use לפי שורות (`L3`, `live`/`dead`).",
+        "en_terms": [
+          "Liveness",
+          "Register Descriptors",
+          "Next-Use"
+        ]
+      },
+      "evidence_exam_refs": [
+        {
+          "exam_id": "comp_en_fall26_moedB_0",
+          "question_num": "Q32",
+          "pdf_page": 13
+        },
+        {
+          "exam_id": "comp_he_fall26_moedB_0",
+          "question_num": "Q32",
+          "pdf_page": 13
+        }
+      ],
+      "remediation_strategy": {
+        "he": "להוסיף Stepper אינטראקטיבי המדגים סריקה אחורה ב־Basic Block ועדכון Symbol Table בכל שורה.",
+        "en_terms": [
+          "Stepper",
+          "Basic Block",
+          "Symbol Table"
+        ]
+      },
+      "resolved_by_teaching_blocks": [
+        "tb.08-basic-blocks.nextuse-intuition",
+        "tb.08-basic-blocks.gc-worked"
+      ]
+    },
+    {
+      "id": "gap.02-parsing-topdown.iterative-left-recursion",
+      "topic_id": "02-parsing-topdown",
+      "subtopic_id": "02-parsing-topdown.left-factoring-and-recursion",
+      "item_en": "Converting Eliminated Left Recursion to Iterative Functions",
+      "gap_type": "exam_only_variant",
+      "description": {
+        "he": "מצגת `02-parsing-topdown.pdf` (עמ' 59–60) מציגה סילוק Left Recursion פורמלי (`N' -> αN' | ε`), אך המבחנים שואלים כמה פונקציות Iterative יהיו ב־Recursive Descent וכמה פעמים תיקרא כל פונקציה.",
+        "en_terms": [
+          "Left Recursion",
+          "Iterative",
+          "Recursive Descent"
+        ]
+      },
+      "evidence_exam_refs": [
+        {
+          "exam_id": "comp_en_fall26_moedB_0",
+          "question_num": "Q5",
+          "pdf_page": 4
+        },
+        {
+          "exam_id": "comp_en_fall26_moedB_0",
+          "question_num": "Q9",
+          "pdf_page": 5
+        },
+        {
+          "exam_id": "jct_5786_semA_moedA_he",
+          "question_num": "Q31-Q36",
+          "pdf_page": 13
+        }
+      ],
+      "remediation_strategy": {
+        "he": "להוסיף דוגמה מפורשת שממירה `E -> T E' ; E' -> + T E' | ε` ללולאת `while` ומסבירה מעקב קריאות.",
+        "en_terms": [
+          "while"
+        ]
+      },
+      "resolved_by_teaching_blocks": [
+        "tb.02-recursive-descent.rd-iter-def"
+      ]
+    },
+    {
+      "id": "gap.05-intermediate.fall-through-label",
+      "topic_id": "05-intermediate",
+      "subtopic_id": "05-intermediate.short-circuit-backpatching",
+      "item_en": "Short-Circuit `fall` Fall-Through Label Optimization",
+      "gap_type": "notation_mismatch",
+      "description": {
+        "he": "מצגת `05-intermediate.pdf` (עמ' 26–36) משתמשת ב־`trueLabel`/`falseLabel` בלבד, ואילו מבחני JCT משתמשים בתווית `fall` המיוחדת (fall-through) כדי לחסוך קפיצות מיותרות.",
+        "en_terms": [
+          "fall"
+        ]
+      },
+      "evidence_exam_refs": [
+        {
+          "exam_id": "jct_5785_semA_moedA_en",
+          "question_num": "Q29",
+          "pdf_page": 13
+        },
+        {
+          "exam_id": "jct_5786_semA_moedA_he",
+          "question_num": "Q29",
+          "pdf_page": 12
+        }
+      ],
+      "remediation_strategy": {
+        "he": "להוסיף בלוק השוואה ישיר בין תרגום רגיל לתרגום עם `fall` וטבלת בדיקת תוצאות.",
+        "en_terms": [
+          "fall"
+        ]
+      },
+      "resolved_by_teaching_blocks": [
+        "tb.06-ir-codegen.sc-intuition"
+      ]
+    },
+    {
+      "id": "gap.08-optimizations.basic-block-dag",
+      "topic_id": "08-optimizations",
+      "subtopic_id": "08-optimizations.local-and-ssa",
+      "item_en": "Classic Basic Block DAG Construction for Local CSE",
+      "gap_type": "absent_from_slides",
+      "description": {
+        "he": "מצגת `08-optimizations.pdf` (עמ' 15–17) מדגימה CSE דרך SSA/Value Numbering, אך אינה מציגה במפורש את בניית ה־DAG של Basic Block כפי שנשאל במבחן תשפ\"ה מועד א'.",
+        "en_terms": [
+          "CSE",
+          "SSA",
+          "DAG",
+          "Basic Block"
+        ]
+      },
+      "evidence_exam_refs": [
+        {
+          "exam_id": "jct_5785_semA_moedA_en",
+          "question_num": "Q44",
+          "pdf_page": 20
+        }
+      ],
+      "remediation_strategy": {
+        "he": "להוסיף דוגמת בניית DAG צעד-אחר-צעד עבור Basic Block עם צמתים משותפים ותוויות משתנים.",
+        "en_terms": [
+          "DAG",
+          "Basic Block"
+        ]
+      },
+      "resolved_by_teaching_blocks": [
+        "tb.08-basic-blocks.dag-def",
+        "tb.08-basic-blocks.dag-worked"
+      ]
+    },
+    {
+      "id": "gap.03-parsing-bottomup.header-mismatch",
+      "topic_id": "03-parsing-bottomup",
+      "subtopic_id": "03-parsing-bottomup.shift-reduce-and-lr0",
+      "item_en": "Source Deck Banner Mislabeling ('lecture 05' on Lecture 03)",
+      "gap_type": "notation_mismatch",
+      "description": {
+        "he": "עמוד השער של `03-parsing-bottomup.pdf` מדפיס בטעות `lecture 05` במקום `lecture 03`. הקובץ אכן מכסה Bottom-Up Parsing.",
+        "en_terms": [
+          "Bottom-Up Parsing"
+        ]
+      },
+      "evidence_exam_refs": [],
+      "remediation_strategy": {
+        "he": "לציין את חריגת הכותרת ב־`manifest.json`, ב־`syllabus.json` וב־`qa_report_03-parsing-bottomup.md` כדי למנוע בלבול בהפניות.",
+        "en_terms": []
+      },
+      "resolved_by_teaching_blocks": [
+        "tb.04-lr-parsing.lr0-intro"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,1818 @@
+{
+  "schema_version": "1.0.0",
+  "topic_id": "08-basic-blocks",
+  "title_he": "ייצור קוד: Basic Blocks, CFG, DAG, Next-Use, Register Allocation ו־Peephole (שבוע 11 בסילבוס 151131)",
+  "title_en": "Code Generation: Basic Blocks, DAG, Next-Use, Graph Coloring & Peephole",
+  "ui_direction": "rtl",
+  "technical_terms_language": "en",
+  "intro_scene_3d": {
+    "zone_id": "zone_codegen_silicon",
+    "ambient_theme": "dark_copper_register_grid",
+    "narrative_he": {
+      "he": "בשבוע 11 של קורס 151131 אנו הופכים IR לקוד מכונה: מחלקים 3AC ל־Basic Blocks לפי Leaders ובונים Control Flow Graph (CFG), בונים Basic Block DAG לביטול ביטויים חוזרים מקומית, מחשבים טבלת Next-Use בסריקה לאחור, מקצים רגיסטרים בעזרת Graph Coloring (כולל Potential vs Actual Spill), ומשפרים קוד IA-32 בעזרת Peephole Matching. הערת השלמה לפערים מהשקפים (missing_from_slides): (1) טבלת Next-Use המלאה (gap.06-codegen.next-use-table, מבחן Fall 26 Q32) ו־(2) הבנייה הקלאסית של Basic Block DAG (gap.08-optimizations.basic-block-dag, מבחן 5785 Q44) אינן מפורטות במלואן בשקפים ולכן נלמדות כאן בצורה שלמה ודטרמיניסטית.",
+      "en_terms": [
+        "IR",
+        "3AC",
+        "Basic Blocks",
+        "Leaders",
+        "Control Flow Graph",
+        "CFG",
+        "DAG",
+        "Next-Use",
+        "Graph Coloring",
+        "Potential",
+        "Actual Spill",
+        "IA-32",
+        "Peephole Matching"
+      ]
+    }
+  },
+  "subtopic_modules": [
+    {
+      "subtopic_id": "08-basic-blocks.leaders-cfg-dag",
+      "unlock_requires": [],
+      "teaching_module": [
+        {
+          "id": "tb.08-basic-blocks.leaders-intuition",
+          "order": 1,
+          "kind": "intuition",
+          "title_he": "מהו Basic Block ומהם שלושת כללי ה־Leader?",
+          "title_en": "Intuition: Basic Blocks & the 3 Leader Rules",
+          "content": {
+            "he": "Basic Block הוא רצף הוראות בעל כניסה אחת (להוראה הראשונה בלבד) ויציאה אחת (מההוראה האחרונה בלבד). מחלקים 3AC לבלוקים על ידי זיהוי Leaders — כל Leader פותח Basic Block חדש שנמשך עד ההוראה שלפני ה־Leader הבא.",
+            "en_terms": [
+              "Basic Block",
+              "3AC",
+              "Leaders",
+              "Leader"
+            ]
+          },
+          "linked_concepts": [
+            "c.06-codegen.basic-block-leaders"
+          ],
+          "slide_refs": [
+            {
+              "file": "06-codegen.pdf",
+              "pdf_pages": [
+                17,
+                18,
+                19,
+                20,
+                21
+              ],
+              "section_title": "Basic Blocks & CFG"
+            }
+          ]
+        },
+        {
+          "id": "tb.08-basic-blocks.dag-def",
+          "order": 2,
+          "kind": "formal_definition",
+          "title_he": "חוקי Leaders ו־Basic Block DAG (gap.08-optimizations.basic-block-dag)",
+          "title_en": "Formal Definitions: Leader Rules & Local DAG Construction",
+          "content": {
+            "he": "השלמה לפער מהשקפים (gap.08-optimizations.basic-block-dag): DAG של בלוק בסיסי מזהה אוטומטית ביטויים משותפים מקומיים (local CSE). לפני שיוצרים צומת אופרטור חדש עבור x := y op z, בודקים אם כבר קיים צומת אופרטור op עם אותם ילדים נוכחיים (y ו־z) — אם כן, פשוט מצמידים את x לרשימת התוויות של אותו צומת! מלכודת Aliasing/Pointers: כאשר מתבצעת כתיבה למצביע (*p := x) או למערך (a[i] := y) ללא מידע alias מדויק, יש להניח שמרנית שכל כתובת חופפת אפשרית (כגון *q או a[j]) השתנתה ואסור למחזר את צומת ה־DAG הקודם שלה.",
+            "en_terms": [
+              "DAG",
+              "local CSE",
+              "Aliasing",
+              "Pointers",
+              "alias"
+            ]
+          },
+          "en_definition_box": "Leader Rules: (1) The first instruction in 3AC is a leader. (2) Any target of a conditional or unconditional jump is a leader. (3) Any instruction immediately FOLLOWING a conditional or unconditional jump is a leader. Basic Block DAG: reuse an existing operator node (op, node(y), node(z)) if one already exists; attach variable x to its label list and remove x from any previous node label.",
+          "linked_concepts": [
+            "c.06-codegen.basic-block-leaders"
+          ],
+          "slide_refs": [
+            {
+              "file": "06-codegen.pdf",
+              "pdf_pages": [
+                17,
+                18,
+                20,
+                21
+              ],
+              "section_title": "Leaders (+ gap.08-optimizations.basic-block-dag)"
+            }
+          ]
+        },
+        {
+          "id": "tb.08-basic-blocks.dag-worked",
+          "order": 3,
+          "kind": "worked_example",
+          "title_he": "דוגמה פתורה: ביטול ביטוי חוזר ב־DAG של Basic Block",
+          "title_en": "Worked Example: DAG Node Reuse vs Variable Reassignment",
+          "content": {
+            "he": "נבנה את ה־DAG עבור שלוש הוראות עוקבות ונראה כיצד שינוי ערך של b מונע מיזוג שגוי.",
+            "en_terms": [
+              "DAG"
+            ]
+          },
+          "worked_steps": [
+            {
+              "step_num": 1,
+              "state_ltr": "1) a := b + c  -> create n1 = (+, b0, c0), labels=[a]",
+              "explanation": {
+                "he": "העלים b0 ו־c0 מייצגים את הערכים ההתחלתיים בכניסה לבלוק.",
+                "en_terms": []
+              }
+            },
+            {
+              "step_num": 2,
+              "state_ltr": "2) d := b + c  -> REUSE n1 = (+, b0, c0), labels=[a, d]",
+              "explanation": {
+                "he": "לא b ולא c השתנו — לכן d מצורף לאותו צומת n1 (חיסכון בחישוב!).",
+                "en_terms": []
+              }
+            },
+            {
+              "step_num": 3,
+              "state_ltr": "3) b := b + 1 ; e := b + c  -> create n2=(+, b0, 1) [b]; n3=(+, n2, c0) [e]",
+              "explanation": {
+                "he": "כעת b מצביע ל־n2 החדש, ולכן e := b + c אינו יכול למחזר את n1.",
+                "en_terms": []
+              }
+            }
+          ],
+          "linked_concepts": [
+            "c.06-codegen.basic-block-leaders"
+          ],
+          "slide_refs": [
+            {
+              "file": "06-codegen.pdf",
+              "pdf_pages": [
+                17,
+                20,
+                21
+              ],
+              "section_title": "Basic Block Analysis"
+            }
+          ]
+        }
+      ],
+      "challenges": [
+        {
+          "id": "ch.08-basic-blocks.leaders-basic",
+          "subtopic_id": "08-basic-blocks.leaders-cfg-dag",
+          "order": 1,
+          "tier": "basic",
+          "interaction_type": "set_builder",
+          "prompt": {
+            "he": "מצא את קבוצת ה־Leaders (מספרי שורות) בקטע ה־3AC הבא.",
+            "en_terms": [
+              "Leaders",
+              "3AC"
+            ],
+            "ltr_block": "1: i := 1\n2: t1 := 10 * i\n3: if i < 5 goto 2\n4: x := t1\nformat: key='leaders'"
+          },
+          "hints": [
+            {
+              "he": "שורה 1 היא תמיד Leader (כלל 1).",
+              "en_terms": [
+                "Leader"
+              ]
+            },
+            {
+              "he": "שורה 2 היא יעד קפיצה (כלל 2), ושורה 4 מיד אחרי הקפיצה (כלל 3).",
+              "en_terms": []
+            }
+          ],
+          "solution_walkthrough": [
+            {
+              "he": "Leaders = {1, 2, 4} — ולכן נוצרים 3 Basic Blocks: {1}, {2,3}, {4}.",
+              "en_terms": [
+                "Leaders",
+                "Basic Blocks"
+              ]
+            }
+          ],
+          "grading": {
+            "engine": "set_map_exact",
+            "canonical_sets": {
+              "leaders": [
+                "1",
+                "2",
+                "4"
+              ]
+            },
+            "order_sensitive": false,
+            "epsilon_symbol": "ε",
+            "eof_symbol": "$"
+          },
+          "linked_concepts": [
+            "c.06-codegen.basic-block-leaders"
+          ],
+          "linked_traps": [],
+          "exam_refs": [],
+          "xp_reward": 30,
+          "estimated_minutes": 4,
+          "given_artifact_ltr": "answer keys: leaders"
+        },
+        {
+          "id": "ch.08-basic-blocks.dag-reuse-edge",
+          "subtopic_id": "08-basic-blocks.leaders-cfg-dag",
+          "order": 2,
+          "tier": "edge_case",
+          "interaction_type": "set_builder",
+          "prompt": {
+            "he": "בבלוק הבסיסי הבא (gap.08-optimizations.basic-block-dag), כמה צמתי אופרטור (פנימיים, ללא עלים) קיימים ב־DAG ואילו משתנים יושבים על הצומת של b0 + c0?",
+            "en_terms": [
+              "DAG"
+            ],
+            "ltr_block": "1: a := b + c\n2: d := b + c\n3: e := a * d\nformat: keys='op_node_count', 'labels_on_plus'"
+          },
+          "hints": [
+            {
+              "he": "בדקו אילו הוראות מחשבות את אותה פעולה על אותם ערכים.",
+              "en_terms": []
+            },
+            {
+              "he": "עלים אינם נספרים כצמתי אופרטור.",
+              "en_terms": []
+            }
+          ],
+          "solution_walkthrough": [
+            {
+              "he": "op_node_count = 2; labels_on_plus = {a, d}.",
+              "en_terms": []
+            }
+          ],
+          "grading": {
+            "engine": "set_map_exact",
+            "canonical_sets": {
+              "op_node_count": [
+                "2"
+              ],
+              "labels_on_plus": [
+                "a",
+                "d"
+              ]
+            },
+            "order_sensitive": false,
+            "epsilon_symbol": "ε",
+            "eof_symbol": "$"
+          },
+          "linked_concepts": [
+            "c.06-codegen.basic-block-leaders"
+          ],
+          "linked_traps": [],
+          "exam_refs": [
+            {
+              "exam_id": "jct_5785_semA_moedA_en",
+              "question_num": "Q44",
+              "pdf_page": 19
+            }
+          ],
+          "xp_reward": 40,
+          "estimated_minutes": 5,
+          "given_artifact_ltr": "answer keys: op_node_count, labels_on_plus"
+        },
+        {
+          "id": "ch.08-basic-blocks.after-jump-trap",
+          "subtopic_id": "08-basic-blocks.leaders-cfg-dag",
+          "order": 3,
+          "tier": "trap",
+          "interaction_type": "single_choice",
+          "prompt": {
+            "he": "מלכודת Leaders: בקטע 3AC שבו שורה 5 היא 'goto 2', מדוע שורה 6 היא תמיד Leader (אפילו אם אף קפיצה לא מצביעה אליה)?",
+            "en_terms": [
+              "Leaders",
+              "3AC",
+              "Leader"
+            ]
+          },
+          "options": [
+            {
+              "id": "a",
+              "label": {
+                "he": "כי הוראה שאחרי קפיצה היא תמיד Leader.",
+                "en_terms": [
+                  "Leader"
+                ]
+              }
+            },
+            {
+              "id": "b",
+              "label": {
+                "he": "כי בלוק בסיסי מוגבל ל־5 הוראות לכל היותר.",
+                "en_terms": []
+              }
+            },
+            {
+              "id": "c",
+              "label": {
+                "he": "כי כל יעד של goto יוצר Leader גם בשורה שאחריו.",
+                "en_terms": [
+                  "goto",
+                  "Leader"
+                ]
+              }
+            },
+            {
+              "id": "d",
+              "label": {
+                "he": "היא אינה Leader: הכלל חל רק על קפיצה מותנית.",
+                "en_terms": [
+                  "Leader"
+                ]
+              }
+            }
+          ],
+          "hints": [
+            {
+              "he": "אי אפשר לשייך את שורה 6 לאותו בלוק כמו שורה 5 כי הבלוק של 5 מסתיים ב־goto.",
+              "en_terms": [
+                "goto"
+              ]
+            },
+            {
+              "he": "בלוק בסיסי יכול להסתיים רק ביציאה אחת בסופו.",
+              "en_terms": []
+            }
+          ],
+          "solution_walkthrough": [
+            {
+              "he": "כל הוראה אחרי קפיצה (goto או if) מתחילה בלוק חדש (Leader).",
+              "en_terms": [
+                "goto",
+                "Leader"
+              ]
+            },
+            {
+              "he": "לפי כלל 3: כל הוראה מיד אחרי קפיצה (מותנית או בלתי מותנית) פותחת Basic Block חדש.",
+              "en_terms": [
+                "Basic Block"
+              ]
+            }
+          ],
+          "grading": {
+            "engine": "choice_exact",
+            "correct_option_ids": [
+              "a"
+            ],
+            "distractor_explanations": {
+              "b": {
+                "he": "אין מגבלת אורך על בלוק בסיסי.",
+                "en_terms": []
+              },
+              "c": {
+                "he": "הכלל ליעד קפיצה חל על שורת היעד עצמה, לא על זו שאחריה.",
+                "en_terms": []
+              },
+              "d": {
+                "he": "הכלל חל על שני סוגי הקפיצות — מותנית ובלתי מותנית.",
+                "en_terms": []
+              }
+            }
+          },
+          "linked_concepts": [
+            "c.06-codegen.basic-block-leaders"
+          ],
+          "linked_traps": [],
+          "exam_refs": [],
+          "xp_reward": 30,
+          "estimated_minutes": 3
+        },
+        {
+          "id": "ch.08-basic-blocks.dag-overwrite-exam",
+          "subtopic_id": "08-basic-blocks.leaders-cfg-dag",
+          "order": 4,
+          "tier": "exam_level",
+          "interaction_type": "single_choice",
+          "prompt": {
+            "he": "בקטע: (1) a := b + c ; (2) b := 7 ; (3) d := b + c — מדוע ה־DAG אינו מאחד את צומת d עם צומת a?",
+            "en_terms": [
+              "DAG"
+            ]
+          },
+          "options": [
+            {
+              "id": "a",
+              "label": {
+                "he": "כי b הוגדר מחדש, ו־d משתמש בערך אחר שלו.",
+                "en_terms": [
+                  "b",
+                  "d"
+                ]
+              }
+            },
+            {
+              "id": "b",
+              "label": {
+                "he": "כי d הוא שם חדש, ושם חדש פותח תמיד צומת.",
+                "en_terms": [
+                  "d"
+                ]
+              }
+            },
+            {
+              "id": "c",
+              "label": {
+                "he": "כי ב־DAG מותר צומת אחד בלבד לכל אופרטור '+'.",
+                "en_terms": [
+                  "DAG"
+                ]
+              }
+            },
+            {
+              "id": "d",
+              "label": {
+                "he": "כי השורה b := 7 מוחקת מה־DAG את הצומת של a.",
+                "en_terms": [
+                  "b",
+                  "DAG",
+                  "a"
+                ]
+              }
+            }
+          ],
+          "hints": [
+            {
+              "he": "השווה את צמד הצמתים שאליהם b ו־c מצביעים בשורה 1 מול שורה 3.",
+              "en_terms": []
+            },
+            {
+              "he": "שורה 2 מנתקת את b מ־b0.",
+              "en_terms": []
+            }
+          ],
+          "solution_walkthrough": [
+            {
+              "he": "עדכון b לערך 7 יוצר ביטוי שונה לגמרי בשורה 3.",
+              "en_terms": []
+            },
+            {
+              "he": "משום שבשורה 2 המשתנה b הוגדר מחדש, כך שהילדים של d הם (7, c0) ולא (b0, c0).",
+              "en_terms": []
+            }
+          ],
+          "grading": {
+            "engine": "choice_exact",
+            "correct_option_ids": [
+              "a"
+            ],
+            "distractor_explanations": {
+              "b": {
+                "he": "משתנה חדש מצורף לרשימת התוויות כשהביטוי זהה.",
+                "en_terms": []
+              },
+              "c": {
+                "he": "מותר ורצוי לאחד ביטויים זהים.",
+                "en_terms": []
+              },
+              "d": {
+                "he": "זה היה משנה את סמנטיקת התוכנית!",
+                "en_terms": []
+              }
+            }
+          },
+          "linked_concepts": [
+            "c.06-codegen.basic-block-leaders"
+          ],
+          "linked_traps": [],
+          "exam_refs": [],
+          "xp_reward": 40,
+          "estimated_minutes": 4
+        }
+      ],
+      "boss_gate": {
+        "min_score_percent": 75,
+        "required_tiers": [
+          "basic",
+          "edge_case",
+          "trap",
+          "exam_level"
+        ]
+      }
+    },
+    {
+      "subtopic_id": "08-basic-blocks.next-use-graph-coloring",
+      "unlock_requires": [
+        "08-basic-blocks.leaders-cfg-dag"
+      ],
+      "teaching_module": [
+        {
+          "id": "tb.08-basic-blocks.nextuse-intuition",
+          "order": 1,
+          "kind": "intuition",
+          "title_he": "למה צריך Next-Use ולמה אסור לפנות משתנה חי (Live)?",
+          "title_en": "Intuition: Register Eviction & Next-Use Table",
+          "content": {
+            "he": "מספר הרגיסטרים מוגבל. כאשר צריך לפנות רגיסטר לטובת ערך חדש, עדיף לפנות משתנה שאינו חי (dead) או שהשימוש הבא שלו (Next-Use) הוא הרחוק ביותר. השלמה לפער מהשקפים (gap.06-codegen.next-use-table): טבלת Next-Use מחושבת בסריקה לאחור (backward scan) מהשורה האחרונה בבלוק אל הראשונה!",
+            "en_terms": [
+              "Next-Use",
+              "backward scan"
+            ]
+          },
+          "linked_concepts": [
+            "c.06-codegen.next-use"
+          ],
+          "slide_refs": [
+            {
+              "file": "06-codegen.pdf",
+              "pdf_pages": [
+                23,
+                27,
+                28,
+                29,
+                30,
+                31,
+                32
+              ],
+              "section_title": "Liveness (+ gap.06-codegen.next-use-table)"
+            }
+          ]
+        },
+        {
+          "id": "tb.08-basic-blocks.gc-def",
+          "order": 2,
+          "kind": "formal_definition",
+          "title_he": "אלגוריתם Graph Coloring (Chaitin-Briggs): Simplify, Potential Spill & Select",
+          "title_en": "Formal Algorithm: Interference Graph & Heuristic K-Coloring",
+          "content": {
+            "he": "בונים Interference Graph: קשת בין u ל־v אם הם חיים (live) בו־זמנית. בשלב Simplify מסירים צומת שדרגתו < k ודוחפים למחסנית. אם אין צומת כזה — מסמנים צומת כ־Potential Spill ודוחפים למחסנית בכל זאת! בשלב Select שולפים וצובעים: אם יש צבע פנוי משכנים שכבר נצבעו, ה־Potential Spill אינו הופך ל־Actual Spill.",
+            "en_terms": [
+              "Graph Coloring",
+              "Interference Graph",
+              "Simplify",
+              "Potential Spill",
+              "Select",
+              "Actual Spill"
+            ]
+          },
+          "en_definition_box": "Next-Use backward scan on instruction i: x := y op z: (1) attach current (live, next_use) of x, y, z to instruction i. (2) set x -> (dead, none). (3) set y, z -> (live, i). Graph Coloring (k registers): while deg(v) < k, push v; else pick spill victim (Potential Spill) and push; pop & assign lowest available color; Actual Spill occurs ONLY if all k colors are used by neighbors at pop time.",
+          "linked_concepts": [
+            "c.06-codegen.next-use",
+            "c.06-codegen.graph-coloring"
+          ],
+          "slide_refs": [
+            {
+              "file": "06-codegen.pdf",
+              "pdf_pages": [
+                35,
+                36,
+                38,
+                39,
+                40,
+                41,
+                42,
+                47,
+                54
+              ],
+              "section_title": "Register Allocation by Graph Coloring"
+            }
+          ]
+        },
+        {
+          "id": "tb.08-basic-blocks.gc-worked",
+          "order": 3,
+          "kind": "worked_example",
+          "title_he": "דוגמה פתורה: סריקת Next-Use לאחור על בלוק קצר",
+          "title_en": "Worked Example: Backward Scan Next-Use Update",
+          "content": {
+            "he": "נניח שבסוף הבלוק x ו־y חיים (live on exit) ו־t זמני ו־dead.",
+            "en_terms": [
+              "live on exit",
+              "dead"
+            ]
+          },
+          "worked_steps": [
+            {
+              "step_num": 1,
+              "state_ltr": "Exit: x=(live, -), y=(live, -), t=(dead, -)",
+              "explanation": {
+                "he": "מצב התחלתי לפני שורה 2 (משתנים לא־זמניים מונחים כ־live ביציאה).",
+                "en_terms": [
+                  "live"
+                ]
+              }
+            },
+            {
+              "step_num": 2,
+              "state_ltr": "Line 2: x := t + y  -> attach old info; then x=(dead,-), t=(live,2), y=(live,2)",
+              "explanation": {
+                "he": "הצד השמאלי (x) מתעדכן קודם ל־dead, ואז האופרנדים t, y מקבלים (live, 2).",
+                "en_terms": [
+                  "dead",
+                  "live"
+                ]
+              }
+            },
+            {
+              "step_num": 3,
+              "state_ltr": "Line 1: t := y + 1  -> t now has next-use=2 (NOT dead!)",
+              "explanation": {
+                "he": "לכן בזמן קבלת ההחלטה על שורה 1, אסור לפנות את t כאילו הוא dead.",
+                "en_terms": [
+                  "dead"
+                ]
+              }
+            }
+          ],
+          "linked_concepts": [
+            "c.06-codegen.next-use"
+          ],
+          "slide_refs": [
+            {
+              "file": "06-codegen.pdf",
+              "pdf_pages": [
+                30,
+                31,
+                32
+              ],
+              "section_title": "Computing Liveness Backward"
+            }
+          ]
+        }
+      ],
+      "challenges": [
+        {
+          "id": "ch.08-basic-blocks.nextuse-basic",
+          "subtopic_id": "08-basic-blocks.next-use-graph-coloring",
+          "order": 1,
+          "tier": "basic",
+          "interaction_type": "set_builder",
+          "prompt": {
+            "he": "בסריקת Next-Use לאחור (gap.06-codegen.next-use-table), מיד לאחר עיבוד השורה 'L3: x := y + z', מהם הערכים המעודכנים של x, y ו־z? (ציין dead או L3.)",
+            "en_terms": [
+              "Next-Use"
+            ],
+            "ltr_block": "L3: x := y + z  (x, y, z distinct)\nformat: keys='x', 'y', 'z'"
+          },
+          "hints": [
+            {
+              "he": "בסריקה לאחור מטפלים קודם במשתנה המוגדר ואחר כך באופרנדים.",
+              "en_terms": []
+            },
+            {
+              "he": "הגדרה \"הורגת\" משתנה; שימוש מחיה אותו.",
+              "en_terms": []
+            }
+          ],
+          "solution_walkthrough": [
+            {
+              "he": "x=dead, y=L3, z=L3.",
+              "en_terms": [
+                "dead"
+              ]
+            }
+          ],
+          "grading": {
+            "engine": "set_map_exact",
+            "canonical_sets": {
+              "x": [
+                "dead"
+              ],
+              "y": [
+                "L3"
+              ],
+              "z": [
+                "L3"
+              ]
+            },
+            "order_sensitive": false,
+            "epsilon_symbol": "ε",
+            "eof_symbol": "$"
+          },
+          "linked_concepts": [
+            "c.06-codegen.next-use"
+          ],
+          "linked_traps": [],
+          "exam_refs": [
+            {
+              "exam_id": "comp_en_fall26_moedB_0",
+              "question_num": "Q32",
+              "pdf_page": 13
+            }
+          ],
+          "xp_reward": 35,
+          "estimated_minutes": 4
+        },
+        {
+          "id": "ch.08-basic-blocks.evict-live-trap",
+          "subtopic_id": "08-basic-blocks.next-use-graph-coloring",
+          "order": 2,
+          "tier": "trap",
+          "interaction_type": "single_choice",
+          "prompt": {
+            "he": "מלכודת Register Allocation: שני משתנים יושבים ברגיסטרים: t (זמני, ייקרא שוב בשורה הבאה L2) ו־u (ייקרא שוב רק בשורה L9). את מי עדיף לפנות?",
+            "en_terms": [
+              "Register Allocation"
+            ]
+          },
+          "options": [
+            {
+              "id": "a",
+              "label": {
+                "he": "את t, כי משתנה זמני מותר לפנות בכל שלב.",
+                "en_terms": [
+                  "t"
+                ]
+              }
+            },
+            {
+              "id": "b",
+              "label": {
+                "he": "אף אחד, כי משתנה חי אסור להעביר לזיכרון.",
+                "en_terms": []
+              }
+            },
+            {
+              "id": "c",
+              "label": {
+                "he": "את u, כי השימוש הבא שלו רחוק יותר.",
+                "en_terms": [
+                  "u"
+                ]
+              }
+            },
+            {
+              "id": "d",
+              "label": {
+                "he": "את שניהם, כדי לפנות מקום למשתנים הבאים.",
+                "en_terms": []
+              }
+            }
+          ],
+          "hints": [
+            {
+              "he": "הכלל הקלאסי של Belady / Next-Use: פנה את המשתנה שהשימוש הבא שלו הוא הרחוק ביותר.",
+              "en_terms": [
+                "Next-Use"
+              ]
+            },
+            {
+              "he": "עצם זה ש־t הוא temporary לא הופך אותו ל־dead כשעדיין יש לו שימוש ב־L2.",
+              "en_terms": [
+                "temporary",
+                "dead"
+              ]
+            }
+          ],
+          "solution_walkthrough": [
+            {
+              "he": "פינוי u עדיף כי L9 רחוק יותר מ־L2.",
+              "en_terms": []
+            },
+            {
+              "he": "את u — כי ה־Next-Use שלו רחוק יותר (L9 לעומת L2), כך שנצטרך לטעון אותו מחדש מאוחר יותר.",
+              "en_terms": [
+                "Next-Use"
+              ]
+            }
+          ],
+          "grading": {
+            "engine": "choice_exact",
+            "correct_option_ids": [
+              "c"
+            ],
+            "distractor_explanations": {
+              "a": {
+                "he": "יגרום ל־spill ו־reload מיידי בשורה L2!",
+                "en_terms": [
+                  "spill",
+                  "reload"
+                ]
+              },
+              "b": {
+                "he": "כשהרגיסטרים מלאים חייבים לפנות לזיכרון (spill).",
+                "en_terms": [
+                  "spill"
+                ]
+              },
+              "d": {
+                "he": "בזבוז מיותר של גישות לזיכרון.",
+                "en_terms": []
+              }
+            }
+          },
+          "linked_concepts": [
+            "c.06-codegen.next-use"
+          ],
+          "linked_traps": [
+            "t.06-codegen.evict-live-vs-dead"
+          ],
+          "exam_refs": [],
+          "xp_reward": 35,
+          "estimated_minutes": 4
+        },
+        {
+          "id": "ch.08-basic-blocks.potential-spill-edge",
+          "subtopic_id": "08-basic-blocks.next-use-graph-coloring",
+          "order": 3,
+          "tier": "edge_case",
+          "interaction_type": "single_choice",
+          "prompt": {
+            "he": "מלכודת Graph Coloring: נניח שצומת v סומן כ־Potential Spill בשלב Simplify (כי דרגתו ≥ k). האם v בהכרח יהפוך ל־Actual Spill?",
+            "en_terms": [
+              "Graph Coloring",
+              "Potential Spill",
+              "Simplify",
+              "Actual Spill"
+            ]
+          },
+          "options": [
+            {
+              "id": "a",
+              "label": {
+                "he": "לא: Potential Spill לעולם אינו נעשה Actual Spill.",
+                "en_terms": [
+                  "Potential Spill",
+                  "Actual Spill"
+                ]
+              }
+            },
+            {
+              "id": "b",
+              "label": {
+                "he": "כן: דרגה ≥ k מבטיחה שלא יישאר לו צבע.",
+                "en_terms": [
+                  "k"
+                ]
+              }
+            },
+            {
+              "id": "c",
+              "label": {
+                "he": "לא: ייתכן שב־Select יישאר לו צבע פנוי.",
+                "en_terms": [
+                  "Select"
+                ]
+              }
+            },
+            {
+              "id": "d",
+              "label": {
+                "he": "כן: הוא נשלח לזיכרון כבר בשלב Simplify.",
+                "en_terms": [
+                  "Simplify"
+                ]
+              }
+            }
+          ],
+          "hints": [
+            {
+              "he": "שניים משכניו של v יכולים לקבל את אותו צבע!",
+              "en_terms": []
+            },
+            {
+              "he": "ההכרעה הסופית נעשית רק בזמן ה־pop בשלב Select.",
+              "en_terms": [
+                "Select"
+              ]
+            }
+          ],
+          "solution_walkthrough": [
+            {
+              "he": "Potential Spill הופך ל־Actual Spill רק אם כל k הצבעים תפוסים על ידי שכניו של v בעת השליפה.",
+              "en_terms": [
+                "Potential Spill",
+                "Actual Spill"
+              ]
+            },
+            {
+              "he": "לא! בשלב Select, אם שכניו של v השתמשו בפחות מ־k צבעים שונים, עדיין ניתן לצבוע את v ללא Spill.",
+              "en_terms": [
+                "Select",
+                "Spill"
+              ]
+            }
+          ],
+          "grading": {
+            "engine": "choice_exact",
+            "correct_option_ids": [
+              "c"
+            ],
+            "distractor_explanations": {
+              "a": {
+                "he": "אם ב־Select כל k הצבעים תפוסים אצל השכנים, הוא כן נעשה Actual Spill.",
+                "en_terms": [
+                  "Select",
+                  "k",
+                  "Actual Spill"
+                ]
+              },
+              "b": {
+                "he": "שכנים יכולים לחלוק צבע, ולכן דרגה גבוהה אינה מבטיחה Spill.",
+                "en_terms": [
+                  "Spill"
+                ]
+              },
+              "d": {
+                "he": "Simplify רק מסמן אותו; ההחלטה מתקבלת ב־Select.",
+                "en_terms": [
+                  "Simplify",
+                  "Select"
+                ]
+              }
+            }
+          },
+          "linked_concepts": [
+            "c.06-codegen.graph-coloring"
+          ],
+          "linked_traps": [
+            "t.06-codegen.potential-vs-actual-spill"
+          ],
+          "exam_refs": [],
+          "xp_reward": 40,
+          "estimated_minutes": 4
+        },
+        {
+          "id": "ch.08-basic-blocks.k-color-trace-exam",
+          "subtopic_id": "08-basic-blocks.next-use-graph-coloring",
+          "order": 4,
+          "tier": "exam_level",
+          "interaction_type": "set_builder",
+          "prompt": {
+            "he": "נתון Interference Graph בצורת מעגל C4 (צמתים a-b-c-d-a) עם k = 2 רגיסטרים (R1, R2). האם ניתן לצבוע ללא Spill, ואיזו חלוקת צבעים תקינה? (הקצה את a ל־R1 למניעת סימטריה.)",
+            "en_terms": [
+              "Interference Graph",
+              "Spill"
+            ],
+            "ltr_block": "edges: (a,b), (b,c), (c,d), (d,a) ; k = 2 (colors R1, R2)\nformat: keys='R1', 'R2' (assign a to R1)"
+          },
+          "hints": [
+            {
+              "he": "צמתים שמחוברים בקשת חייבים צבעים שונים.",
+              "en_terms": []
+            },
+            {
+              "he": "התחילו מ־a והתקדמו לאורך המעגל.",
+              "en_terms": [
+                "a"
+              ]
+            }
+          ],
+          "solution_walkthrough": [
+            {
+              "he": "R1={a, c}, R2={b, d} — למרות שכל הצמתים מדרגה 2 (Potential Spill ב־Simplify!), C4 צביע ב־2 צבעים ללא Actual Spill!",
+              "en_terms": [
+                "Potential Spill",
+                "Simplify",
+                "Actual Spill"
+              ]
+            }
+          ],
+          "grading": {
+            "engine": "set_map_exact",
+            "canonical_sets": {
+              "R1": [
+                "a",
+                "c"
+              ],
+              "R2": [
+                "b",
+                "d"
+              ]
+            },
+            "order_sensitive": false,
+            "epsilon_symbol": "ε",
+            "eof_symbol": "$"
+          },
+          "linked_concepts": [
+            "c.06-codegen.graph-coloring"
+          ],
+          "linked_traps": [
+            "t.06-codegen.potential-vs-actual-spill"
+          ],
+          "exam_refs": [],
+          "xp_reward": 55,
+          "estimated_minutes": 6
+        }
+      ],
+      "boss_gate": {
+        "min_score_percent": 75,
+        "required_tiers": [
+          "basic",
+          "edge_case",
+          "trap",
+          "exam_level"
+        ]
+      }
+    },
+    {
+      "subtopic_id": "08-basic-blocks.ia32-peephole",
+      "unlock_requires": [
+        "08-basic-blocks.next-use-graph-coloring"
+      ],
+      "teaching_module": [
+        {
+          "id": "tb.08-basic-blocks.ia32-intuition",
+          "order": 1,
+          "kind": "intuition",
+          "title_he": "IA-32 Assembly: תחביר AT&T מול Intel ופניית Base-Displacement",
+          "title_en": "Intuition: AT&T vs Intel Syntax & Array Addressing",
+          "content": {
+            "he": "בתחביר AT&T (GAS) סדר האופרנדים הוא Source, Destination (והרגיסטרים מסומנים ב־%). בתחביר Intel הסדר הפוך: Destination, Source. לגישה לאיבר מערך משתמשים ב־Base Displacement Addressing: mov (%ecx,%ebx,4), %eax.",
+            "en_terms": [
+              "AT&T",
+              "GAS",
+              "Intel",
+              "Base Displacement Addressing"
+            ]
+          },
+          "linked_concepts": [
+            "c.06-codegen.ia32-peephole"
+          ],
+          "slide_refs": [
+            {
+              "file": "06-codegen.pdf",
+              "pdf_pages": [
+                56,
+                57,
+                58,
+                60,
+                62,
+                63,
+                64
+              ],
+              "section_title": "Intel IA-32 Syntax & Addressing"
+            }
+          ]
+        },
+        {
+          "id": "tb.08-basic-blocks.peephole-def",
+          "order": 2,
+          "kind": "formal_definition",
+          "title_he": "שלושת שלבי Peephole Matching (Instruction Selection)",
+          "title_en": "Formal Pipeline: Expander, Simplifier & Matcher",
+          "content": {
+            "he": "Peephole Matching בוחן חלון קטן של הוראות סמוכות ומחליף דפוסים לא־יעילים בקוד מכונה קצר ומהיר יותר (למשל ביטול mov כפול או איחוד חישוב כתובת למצב פנייה יחיד).",
+            "en_terms": [
+              "Peephole Matching"
+            ]
+          },
+          "en_definition_box": "Peephole Pipeline: (1) Expander — lowers IR to low-level IR (LLIR/RTL). (2) Simplifier — scans LLIR through a small sliding window and applies algebraic/redundancy rewrite rules. (3) Matcher — matches simplified LLIR patterns against target machine instruction templates.",
+          "linked_concepts": [
+            "c.06-codegen.ia32-peephole"
+          ],
+          "slide_refs": [
+            {
+              "file": "06-codegen.pdf",
+              "pdf_pages": [
+                65,
+                66,
+                67,
+                84,
+                85,
+                86
+              ],
+              "section_title": "Peephole Matching Pipeline"
+            }
+          ]
+        },
+        {
+          "id": "tb.08-basic-blocks.peephole-worked",
+          "order": 3,
+          "kind": "worked_example",
+          "title_he": "דוגמה פתורה: פישוט חלון Peephole על הכפלה ב־2 ובגישה למערך",
+          "title_en": "Worked Example: Base-Displacement Address Calculation",
+          "content": {
+            "he": "ב־mov (%ecx,%ebx,4), %eax (תחביר AT&T), נחשב את הכתובת והכיוון.",
+            "en_terms": [
+              "AT&T"
+            ]
+          },
+          "worked_steps": [
+            {
+              "step_num": 1,
+              "state_ltr": "effective address = %ecx + %ebx * 4",
+              "explanation": {
+                "he": "בסיס המערך (%ecx) ועוד אינדקס (%ebx) כפול גודל איבר (4 בתים).",
+                "en_terms": []
+              }
+            },
+            {
+              "step_num": 2,
+              "state_ltr": "direction (AT&T): memory -> %eax",
+              "explanation": {
+                "he": "בתחביר AT&T היעד (%eax) מופיע בסוף ההוראה.",
+                "en_terms": [
+                  "AT&T"
+                ]
+              }
+            },
+            {
+              "step_num": 3,
+              "state_ltr": "lea computes the address WITHOUT dereferencing memory",
+              "explanation": {
+                "he": "lea (load effective address) שימושי לחישוב כתובות ואריתמטיקה מהירה.",
+                "en_terms": [
+                  "lea"
+                ]
+              }
+            }
+          ],
+          "linked_concepts": [
+            "c.06-codegen.ia32-peephole"
+          ],
+          "slide_refs": [
+            {
+              "file": "06-codegen.pdf",
+              "pdf_pages": [
+                63,
+                64,
+                70
+              ],
+              "section_title": "Base Displacement & lea"
+            }
+          ]
+        }
+      ],
+      "challenges": [
+        {
+          "id": "ch.08-basic-blocks.att-order-basic",
+          "subtopic_id": "08-basic-blocks.ia32-peephole",
+          "order": 1,
+          "tier": "basic",
+          "interaction_type": "single_choice",
+          "prompt": {
+            "he": "בתחביר AT&T (GAS), מה עושה ההוראה movl %esi, %edi?",
+            "en_terms": [
+              "AT&T",
+              "GAS"
+            ],
+            "ltr_block": "movl %esi, %edi"
+          },
+          "options": [
+            {
+              "id": "a",
+              "label": {
+                "he": "מחליפה בין %esi לבין %edi.",
+                "en_terms": [
+                  "esi",
+                  "edi"
+                ]
+              }
+            },
+            {
+              "id": "b",
+              "label": {
+                "he": "מעתיקה את %edi אל %esi.",
+                "en_terms": [
+                  "edi",
+                  "esi"
+                ]
+              }
+            },
+            {
+              "id": "c",
+              "label": {
+                "he": "מעתיקה את %esi אל %edi.",
+                "en_terms": [
+                  "esi",
+                  "edi"
+                ]
+              }
+            },
+            {
+              "id": "d",
+              "label": {
+                "he": "טוענת לזיכרון שבכתובת %edi.",
+                "en_terms": [
+                  "edi"
+                ]
+              }
+            }
+          ],
+          "hints": [
+            {
+              "he": "ב־AT&T ה־Source ראשון וה־Destination שני.",
+              "en_terms": [
+                "AT&T",
+                "Source",
+                "Destination"
+              ]
+            },
+            {
+              "he": "זה הפוך מתחביר Intel.",
+              "en_terms": [
+                "Intel"
+              ]
+            }
+          ],
+          "solution_walkthrough": [
+            {
+              "he": "AT&T: Source (%esi) -> Destination (%edi).",
+              "en_terms": [
+                "AT&T"
+              ]
+            },
+            {
+              "he": "מעתיקה מ־%esi אל %edi (Source, Destination).",
+              "en_terms": [
+                "Source",
+                "Destination"
+              ]
+            }
+          ],
+          "grading": {
+            "engine": "choice_exact",
+            "correct_option_ids": [
+              "c"
+            ],
+            "distractor_explanations": {
+              "a": {
+                "he": "החלפה דורשת xchg.",
+                "en_terms": [
+                  "xchg"
+                ]
+              },
+              "b": {
+                "he": "זהו סדר תחביר Intel, לא AT&T.",
+                "en_terms": [
+                  "Intel",
+                  "AT&T"
+                ]
+              },
+              "d": {
+                "he": "האופרנדים הם רגיסטרים בלבד, ואין כאן גישה לזיכרון.",
+                "en_terms": []
+              }
+            }
+          },
+          "linked_concepts": [
+            "c.06-codegen.ia32-peephole"
+          ],
+          "linked_traps": [],
+          "exam_refs": [],
+          "xp_reward": 25,
+          "estimated_minutes": 3
+        },
+        {
+          "id": "ch.08-basic-blocks.peephole-stages-edge",
+          "subtopic_id": "08-basic-blocks.ia32-peephole",
+          "order": 2,
+          "tier": "edge_case",
+          "interaction_type": "trace_stepper",
+          "prompt": {
+            "he": "סדר את שלושת שלבי צינור ה־Peephole Matching (06-codegen.pdf עמ' 84–86) לפי הסדר הנכון.",
+            "en_terms": [
+              "Peephole Matching"
+            ],
+            "ltr_block": "format: stack='<stage_num>' input='-' action='Expander|Simplifier|Matcher'"
+          },
+          "hints": [
+            {
+              "he": "חשבו באיזה ייצוג עובד כל שלב.",
+              "en_terms": []
+            },
+            {
+              "he": "התאמה לתבניות מכונה אפשרית רק אחרי הכנת הקוד.",
+              "en_terms": []
+            }
+          ],
+          "solution_walkthrough": [
+            {
+              "he": "1: Expander -> 2: Simplifier -> 3: Matcher.",
+              "en_terms": [
+                "Expander",
+                "Simplifier",
+                "Matcher"
+              ]
+            }
+          ],
+          "grading": {
+            "engine": "trace_exact",
+            "expected_steps": [
+              {
+                "stack": "1",
+                "input": "-",
+                "action": "Expander"
+              },
+              {
+                "stack": "2",
+                "input": "-",
+                "action": "Simplifier"
+              },
+              {
+                "stack": "3",
+                "input": "-",
+                "action": "Matcher"
+              }
+            ],
+            "ignore_whitespace": true
+          },
+          "linked_concepts": [
+            "c.06-codegen.ia32-peephole"
+          ],
+          "linked_traps": [],
+          "exam_refs": [],
+          "xp_reward": 35,
+          "estimated_minutes": 4,
+          "given_artifact_ltr": "\nallowed actions: Expander | Simplifier | Matcher"
+        },
+        {
+          "id": "ch.08-basic-blocks.lea-vs-mov-trap",
+          "subtopic_id": "08-basic-blocks.ia32-peephole",
+          "order": 3,
+          "tier": "trap",
+          "interaction_type": "single_choice",
+          "prompt": {
+            "he": "מה ההבדל בין lea (%ecx,%ebx,4), %eax לבין mov (%ecx,%ebx,4), %eax?",
+            "en_terms": [],
+            "ltr_block": "lea (%ecx,%ebx,4), %eax\nmov (%ecx,%ebx,4), %eax"
+          },
+          "options": [
+            {
+              "id": "a",
+              "label": {
+                "he": "lea קוראת מהזיכרון; mov מחשבת כתובת.",
+                "en_terms": [
+                  "lea",
+                  "mov"
+                ]
+              }
+            },
+            {
+              "id": "b",
+              "label": {
+                "he": "lea מחשבת כתובת; mov קוראת את תוכנה.",
+                "en_terms": [
+                  "lea",
+                  "mov"
+                ]
+              }
+            },
+            {
+              "id": "c",
+              "label": {
+                "he": "שתיהן זהות, אך lea מקודדת בפחות בתים.",
+                "en_terms": [
+                  "lea"
+                ]
+              }
+            },
+            {
+              "id": "d",
+              "label": {
+                "he": "lea כותבת לזיכרון; mov קוראת ממנו.",
+                "en_terms": [
+                  "lea",
+                  "mov"
+                ]
+              }
+            }
+          ],
+          "hints": [
+            {
+              "he": "lea = Load Effective Address.",
+              "en_terms": []
+            },
+            {
+              "he": "אין בה dereference של מצביע.",
+              "en_terms": [
+                "dereference"
+              ]
+            }
+          ],
+          "solution_walkthrough": [
+            {
+              "he": "lea מחשבת כתובת בלבד ללא קריאה מהזיכרון.",
+              "en_terms": [
+                "lea"
+              ]
+            },
+            {
+              "he": "lea מחשבת את הכתובת %ecx + 4*%ebx ושומרת אותה ישירות ב־%eax ללא גישה לזיכרון; mov קוראת את התוכן שבאותה כתובת.",
+              "en_terms": [
+                "lea",
+                "mov"
+              ]
+            }
+          ],
+          "grading": {
+            "engine": "choice_exact",
+            "correct_option_ids": [
+              "b"
+            ],
+            "distractor_explanations": {
+              "a": {
+                "he": "הפוך את ההוראות.",
+                "en_terms": []
+              },
+              "c": {
+                "he": "mov מבצעת dereference בזיכרון ו־lea לא.",
+                "en_terms": [
+                  "mov",
+                  "lea",
+                  "dereference"
+                ]
+              },
+              "d": {
+                "he": "lea אינה כותבת לזיכרון.",
+                "en_terms": [
+                  "lea"
+                ]
+              }
+            }
+          },
+          "linked_concepts": [
+            "c.06-codegen.ia32-peephole"
+          ],
+          "linked_traps": [],
+          "exam_refs": [],
+          "xp_reward": 35,
+          "estimated_minutes": 4
+        },
+        {
+          "id": "ch.08-basic-blocks.peephole-window-exam",
+          "subtopic_id": "08-basic-blocks.ia32-peephole",
+          "order": 4,
+          "tier": "exam_level",
+          "interaction_type": "single_choice",
+          "prompt": {
+            "he": "איזה זוג הוראות IA-32 מהווה דוגמה קלאסית להסרה ב־Peephole Optimization?",
+            "en_terms": [
+              "IA-32",
+              "Peephole Optimization"
+            ],
+            "ltr_block": "movl %eax, %ebx\nmovl %ebx, %eax"
+          },
+          "options": [
+            {
+              "id": "a",
+              "label": {
+                "he": "את השנייה: %eax כבר מחזיק את אותו ערך.",
+                "en_terms": [
+                  "eax"
+                ]
+              }
+            },
+            {
+              "id": "b",
+              "label": {
+                "he": "את שתיהן, גם כש־%ebx נקרא בהמשך התוכנית.",
+                "en_terms": [
+                  "ebx"
+                ]
+              }
+            },
+            {
+              "id": "c",
+              "label": {
+                "he": "אף אחת: כל movl משנה את ה־flags של המעבד.",
+                "en_terms": [
+                  "movl",
+                  "flags"
+                ]
+              }
+            },
+            {
+              "id": "d",
+              "label": {
+                "he": "את הראשונה: השנייה כבר מעתיקה ל־%ebx.",
+                "en_terms": [
+                  "ebx"
+                ]
+              }
+            }
+          ],
+          "hints": [
+            {
+              "he": "מיד אחרי movl %eax, %ebx שני הרגיסטרים שווים.",
+              "en_terms": []
+            },
+            {
+              "he": "לכן החזרה מ־%ebx אל %eax מיותרת לחלוטין.",
+              "en_terms": []
+            }
+          ],
+          "solution_walkthrough": [
+            {
+              "he": "Peephole מבטל את ההעתקה החוזרת movl %ebx, %eax.",
+              "en_terms": [
+                "Peephole"
+              ]
+            },
+            {
+              "he": "הסרת ההוראה השנייה movl %ebx, %eax משום ש־%eax כבר מחזיק את הערך הזהה.",
+              "en_terms": []
+            }
+          ],
+          "grading": {
+            "engine": "choice_exact",
+            "correct_option_ids": [
+              "a"
+            ],
+            "distractor_explanations": {
+              "b": {
+                "he": "אם %ebx חי בהמשך, הסרת ההוראה הראשונה תשבור את הסמנטיקה.",
+                "en_terms": []
+              },
+              "c": {
+                "he": "movl אינה משנה את ה־flags.",
+                "en_terms": [
+                  "movl",
+                  "flags"
+                ]
+              },
+              "d": {
+                "he": "בלי ההוראה הראשונה %ebx לא קיבל את ערכו של %eax.",
+                "en_terms": [
+                  "ebx",
+                  "eax"
+                ]
+              }
+            }
+          },
+          "linked_concepts": [
+            "c.06-codegen.ia32-peephole"
+          ],
+          "linked_traps": [],
+          "exam_refs": [],
+          "xp_reward": 40,
+          "estimated_minutes": 4
+        }
+      ],
+      "boss_gate": {
+        "min_score_percent": 75,
+        "required_tiers": [
+          "basic",
+          "edge_case",
+          "trap",
+          "exam_level"
+        ]
+      }
+    }
+  ],
+  "topic_exam_simulation": [
+    {
+      "id": "ch.08-basic-blocks.sim-leaders-count",
+      "subtopic_id": "08-basic-blocks.leaders-cfg-dag",
+      "order": 1,
+      "tier": "exam_level",
+      "interaction_type": "set_builder",
+      "prompt": {
+        "he": "בחינת סינתזה: מצא את קבוצת ה־Leaders בקטע 3AC הבא.",
+        "en_terms": [
+          "Leaders",
+          "3AC"
+        ],
+        "ltr_block": "1: x := 0\n2: if x >= n goto 5\n3: x := x + 1\n4: goto 2\n5: return x\nformat: key='leaders'"
+      },
+      "hints": [
+        {
+          "he": "הפעילו את שלושת כללי ה־Leader בזה אחר זה.",
+          "en_terms": [
+            "Leader"
+          ]
+        },
+        {
+          "he": "שורה יכולה לעמוד ביותר מכלל אחד, ונספרת פעם אחת.",
+          "en_terms": []
+        }
+      ],
+      "solution_walkthrough": [
+        {
+          "he": "Leaders = {1, 2, 3, 5}.",
+          "en_terms": [
+            "Leaders"
+          ]
+        }
+      ],
+      "grading": {
+        "engine": "set_map_exact",
+        "canonical_sets": {
+          "leaders": [
+            "1",
+            "2",
+            "3",
+            "5"
+          ]
+        },
+        "order_sensitive": false,
+        "epsilon_symbol": "ε",
+        "eof_symbol": "$"
+      },
+      "linked_concepts": [
+        "c.06-codegen.basic-block-leaders"
+      ],
+      "linked_traps": [],
+      "exam_refs": [],
+      "xp_reward": 50,
+      "estimated_minutes": 5,
+      "given_artifact_ltr": "answer keys: leaders"
+    },
+    {
+      "id": "ch.08-basic-blocks.sim-nextuse-live",
+      "subtopic_id": "08-basic-blocks.next-use-graph-coloring",
+      "order": 2,
+      "tier": "exam_level",
+      "interaction_type": "single_choice",
+      "prompt": {
+        "he": "בסריקת Next-Use לאחור: y מוגדר בשורה 1, משמש כאופרנד בשורות 3 ו־5, ואינו מוגדר שוב. מה רשום עבור y מיד אחרי עיבוד שורה 3?",
+        "en_terms": [
+          "Next-Use",
+          "y"
+        ],
+        "ltr_block": "1: y := 1\n3: a := y + 1\n5: b := y * 2"
+      },
+      "options": [
+        {
+          "id": "a",
+          "label": {
+            "he": "live, ו־next-use = שורה 5",
+            "en_terms": [
+              "live",
+              "next-use"
+            ]
+          }
+        },
+        {
+          "id": "b",
+          "label": {
+            "he": "live, ו־next-use = שורות 3 וגם 5",
+            "en_terms": [
+              "live",
+              "next-use"
+            ]
+          }
+        },
+        {
+          "id": "c",
+          "label": {
+            "he": "live, ו־next-use = שורה 3",
+            "en_terms": [
+              "live",
+              "next-use"
+            ]
+          }
+        },
+        {
+          "id": "d",
+          "label": {
+            "he": "dead, כי כבר נרשם שימוש בשורה 5",
+            "en_terms": [
+              "dead"
+            ]
+          }
+        }
+      ],
+      "hints": [
+        {
+          "he": "הסריקה מתקדמת מהשורה האחרונה אל הראשונה.",
+          "en_terms": []
+        },
+        {
+          "he": "כל שימוש שנמצא בדרך מעדכן את הרשומה של המשתנה.",
+          "en_terms": []
+        }
+      ],
+      "solution_walkthrough": [
+        {
+          "he": "עיבוד שורה 5 רושם y כ־live עם next-use = 5. עיבוד שורה 3, שמגיעה לפניה בתוכנית, דורס את הרשומה ל־next-use = 3.",
+          "en_terms": [
+            "y",
+            "live",
+            "next-use"
+          ]
+        }
+      ],
+      "grading": {
+        "engine": "choice_exact",
+        "correct_option_ids": [
+          "c"
+        ],
+        "distractor_explanations": {
+          "a": {
+            "he": "זו הרשומה אחרי עיבוד שורה 5, לפני העדכון של שורה 3.",
+            "en_terms": []
+          },
+          "b": {
+            "he": "הטבלה שומרת רק את השימוש הבא הקרוב ביותר.",
+            "en_terms": []
+          },
+          "d": {
+            "he": "שימוש הופך משתנה ל־live; רק הגדרה הופכת אותו ל־dead.",
+            "en_terms": [
+              "live",
+              "dead"
+            ]
+          }
+        }
+      },
+      "linked_concepts": [
+        "c.06-codegen.next-use"
+      ],
+      "linked_traps": [
+        "t.06-codegen.evict-live-vs-dead"
+      ],
+      "exam_refs": [
+        {
+          "exam_id": "comp_en_fall26_moedB_0",
+          "question_num": "Q32",
+          "pdf_page": 13
+        }
+      ],
+      "xp_reward": 50,
+      "estimated_minutes": 5
+    },
+    {
+      "id": "ch.08-basic-blocks.sim-k3-clique",
+      "subtopic_id": "08-basic-blocks.next-use-graph-coloring",
+      "order": 3,
+      "tier": "exam_level",
+      "interaction_type": "single_choice",
+      "prompt": {
+        "he": "ב־Interference Graph בצורת K4 (ארבעה משתנים שכולם חיים בו־זמנית) עם k = 3 רגיסטרים, מה יקרה באלגוריתם Graph Coloring?",
+        "en_terms": [
+          "Interference Graph",
+          "Graph Coloring"
+        ]
+      },
+      "options": [
+        {
+          "id": "a",
+          "label": {
+            "he": "כל הארבעה ייצבעו, כי לכל צומת דרגה 3.",
+            "en_terms": []
+          }
+        },
+        {
+          "id": "b",
+          "label": {
+            "he": "יתווסף צבע רביעי לצומת שנצבע אחרון.",
+            "en_terms": []
+          }
+        },
+        {
+          "id": "c",
+          "label": {
+            "he": "Coalescing ימזג שני צמתים מחוברים ויפתור זאת.",
+            "en_terms": [
+              "Coalescing"
+            ]
+          }
+        },
+        {
+          "id": "d",
+          "label": {
+            "he": "לא ניתן לצבוע ב־3 צבעים, ויהיה Spill.",
+            "en_terms": [
+              "Spill"
+            ]
+          }
+        }
+      ],
+      "hints": [
+        {
+          "he": "המספר הכרומטי של K4 הוא 4.",
+          "en_terms": []
+        },
+        {
+          "he": "כיוון ש־k=3 < 4, חייב להתרחש לפחות Actual Spill אחד.",
+          "en_terms": [
+            "Actual Spill"
+          ]
+        }
+      ],
+      "solution_walkthrough": [
+        {
+          "he": "כדי לצבוע K4 נדרשים 4 צבעים; עם 3 רגיסטרים בלבד אחד המשתנים נשפך לזיכרון (Actual Spill).",
+          "en_terms": [
+            "Actual Spill"
+          ]
+        },
+        {
+          "he": "לא ניתן לצבוע K4 ב־3 צבעים, ולכן אחד הצמתים יהפוך בהכרח ל־Actual Spill.",
+          "en_terms": [
+            "Actual Spill"
+          ]
+        }
+      ],
+      "grading": {
+        "engine": "choice_exact",
+        "correct_option_ids": [
+          "d"
+        ],
+        "distractor_explanations": {
+          "a": {
+            "he": "עקרון שובך היונים: 4 שכנים הדדיים דורשים 4 צבעים.",
+            "en_terms": []
+          },
+          "b": {
+            "he": "K4 צביע בדיוק ב־4 צבעים.",
+            "en_terms": []
+          },
+          "c": {
+            "he": "Coalescing ממזג רק צמתים שאינם מחוברים בקשת.",
+            "en_terms": [
+              "Coalescing"
+            ]
+          }
+        }
+      },
+      "linked_concepts": [
+        "c.06-codegen.graph-coloring"
+      ],
+      "linked_traps": [
+        "t.06-codegen.potential-vs-actual-spill"
+      ],
+      "exam_refs": [],
+      "xp_reward": 45,
+      "estimated_minutes": 4
+    }
+  ]
+}

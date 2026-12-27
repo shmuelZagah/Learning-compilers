@@ -1,0 +1,1728 @@
+{
+  "schema_version": "1.0.0",
+  "topic_id": "10-memory-oop",
+  "title_he": "זיכרון דינמי ו־Object Oriented",
+  "title_en": "Memory Management and OOP",
+  "ui_direction": "rtl",
+  "technical_terms_language": "en",
+  "intro_scene_3d": {
+    "zone_id": "zone_heap_vault",
+    "ambient_theme": "deep_vault_teal",
+    "narrative_he": {
+      "he": "בקומת הכספת אובייקטים נולדים, מתים ונשכחים. נקו את ה־Heap, בנו Dispatch Vectors ודאגו ש־Exception ימצא את ה־Handler שלו.",
+      "en_terms": [
+        "Heap",
+        "Dispatch Vectors",
+        "Exception",
+        "Handler"
+      ]
+    }
+  },
+  "subtopic_modules": [
+    {
+      "subtopic_id": "10-memory-oop.manual-and-gc",
+      "unlock_requires": [],
+      "teaching_module": [
+        {
+          "id": "tb.10-memory-oop.manual-and-gc-intro",
+          "order": 1,
+          "kind": "intuition",
+          "title_he": "מי משחרר את ה־Heap",
+          "title_en": "Who Frees the Heap",
+          "content": {
+            "he": "בניהול ידני המתכנת קורא ל־free(). שחרור מאוחר מדי הוא Memory Leak, שחרור מוקדם מדי יוצר Dangling Pointer. Garbage Collection משחרר אוטומטית את מה שלא ניתן להגיע אליו.",
+            "en_terms": [
+              "free()",
+              "Memory Leak",
+              "Dangling Pointer",
+              "Garbage Collection"
+            ]
+          },
+          "linked_concepts": [
+            "c.10-memory-oop.gc-algorithms"
+          ],
+          "slide_refs": [
+            {
+              "file": "10-memory+oop.pdf",
+              "pdf_pages": [
+                9,
+                12,
+                13,
+                21,
+                23,
+                26,
+                27,
+                43
+              ],
+              "section_title": "Memory Management"
+            }
+          ]
+        },
+        {
+          "id": "tb.10-memory-oop.manual-and-gc-def",
+          "order": 2,
+          "kind": "formal_definition",
+          "title_he": "שלוש משפחות GC",
+          "title_en": "Three GC Families",
+          "content": {
+            "he": "Reference Counting מונה הפניות, Mark-and-Sweep מסמן את הנגיש מה־Roots וסורק את השאר, Copying GC מעתיק את הנגיש לחצי השני.",
+            "en_terms": [
+              "Reference Counting",
+              "Mark-and-Sweep",
+              "Roots",
+              "Copying GC"
+            ]
+          },
+          "linked_concepts": [
+            "c.10-memory-oop.gc-algorithms"
+          ],
+          "slide_refs": [
+            {
+              "file": "10-memory+oop.pdf",
+              "pdf_pages": [
+                9,
+                12,
+                13,
+                21,
+                23,
+                26,
+                27,
+                43
+              ],
+              "section_title": "Memory Management"
+            }
+          ],
+          "en_definition_box": "Reachability approximates liveness. Reference counting cannot reclaim cycles. Mark-and-sweep does not move objects. Copying gets compaction for free but keeps half the heap unused."
+        },
+        {
+          "id": "tb.10-memory-oop.manual-and-gc-worked",
+          "order": 3,
+          "kind": "worked_example",
+          "title_he": "מעגל שאיש לא רואה",
+          "title_en": "An Unreachable Cycle",
+          "content": {
+            "he": "A ו־B מצביעים זה על זה.",
+            "en_terms": [
+              "A",
+              "B"
+            ]
+          },
+          "linked_concepts": [
+            "c.10-memory-oop.gc-algorithms"
+          ],
+          "slide_refs": [
+            {
+              "file": "10-memory+oop.pdf",
+              "pdf_pages": [
+                9,
+                12,
+                13,
+                21,
+                23,
+                26,
+                27,
+                43
+              ],
+              "section_title": "Memory Management"
+            }
+          ],
+          "worked_steps": [
+            {
+              "step_num": 1,
+              "state_ltr": "root -> A <-> B   rc(A)=2 rc(B)=1",
+              "explanation": {
+                "he": "יש הפניה מה־Root אל A.",
+                "en_terms": [
+                  "Root",
+                  "A"
+                ]
+              }
+            },
+            {
+              "step_num": 2,
+              "state_ltr": "root = null       rc(A)=1 rc(B)=1",
+              "explanation": {
+                "he": "המונים לא מתאפסים, ולכן Reference Counting לא משחרר.",
+                "en_terms": [
+                  "Reference Counting"
+                ]
+              }
+            },
+            {
+              "step_num": 3,
+              "state_ltr": "mark from roots: {}  ->  sweep A, B",
+              "explanation": {
+                "he": "Mark-and-Sweep לא מגיע אליהם ומשחרר.",
+                "en_terms": [
+                  "Mark-and-Sweep"
+                ]
+              }
+            }
+          ]
+        }
+      ],
+      "challenges": [
+        {
+          "id": "ch.10-memory-oop.manual-and-gc-bugs",
+          "subtopic_id": "10-memory-oop.manual-and-gc",
+          "order": 1,
+          "tier": "basic",
+          "prompt": {
+            "he": "התאימו כל תקלה לתיאור שלה.",
+            "en_terms": []
+          },
+          "hints": [
+            {
+              "he": "מה קורה כשלא משחררים?",
+              "en_terms": []
+            },
+            {
+              "he": "מה קורה כשמשחררים ועדיין משתמשים?",
+              "en_terms": []
+            }
+          ],
+          "solution_walkthrough": [
+            {
+              "he": "Leak הוא זיכרון שלא שוחרר; Dangling הוא מצביע לזיכרון ששוחרר; Double Free הוא שחרור חוזר.",
+              "en_terms": [
+                "Leak",
+                "Dangling",
+                "Double Free"
+              ]
+            }
+          ],
+          "linked_concepts": [
+            "c.10-memory-oop.gc-algorithms"
+          ],
+          "linked_traps": [],
+          "exam_refs": [],
+          "xp_reward": 20,
+          "estimated_minutes": 4,
+          "interaction_type": "set_builder",
+          "given_artifact_ltr": "answer keys: MemoryLeak, DanglingPointer, DoubleFree\nitems: freed twice | never freed | used after free",
+          "grading": {
+            "engine": "set_map_exact",
+            "canonical_sets": {
+              "MemoryLeak": [
+                "never freed"
+              ],
+              "DanglingPointer": [
+                "used after free"
+              ],
+              "DoubleFree": [
+                "freed twice"
+              ]
+            },
+            "order_sensitive": false,
+            "epsilon_symbol": "ε",
+            "eof_symbol": "$"
+          }
+        },
+        {
+          "id": "ch.10-memory-oop.manual-and-gc-reach",
+          "subtopic_id": "10-memory-oop.manual-and-gc",
+          "order": 2,
+          "tier": "edge_case",
+          "prompt": {
+            "he": "ה־Root מצביע רק ל־A. מיינו את האובייקטים לפי נגישות.",
+            "en_terms": [
+              "Root",
+              "A"
+            ],
+            "ltr_block": "root->A  A->B  B->C  D->C  E->E"
+          },
+          "hints": [
+            {
+              "he": "עקבו אחרי החיצים החל מה־Root.",
+              "en_terms": [
+                "Root"
+              ]
+            },
+            {
+              "he": "מי שמצביע אל אובייקט נגיש אינו בהכרח נגיש.",
+              "en_terms": []
+            }
+          ],
+          "solution_walkthrough": [
+            {
+              "he": "מ־A מגיעים ל־B ומ־B ל־C. D מצביע על C אך אף אחד לא מגיע אל D.",
+              "en_terms": [
+                "A",
+                "B",
+                "C",
+                "D"
+              ]
+            }
+          ],
+          "linked_concepts": [
+            "c.10-memory-oop.gc-algorithms"
+          ],
+          "linked_traps": [],
+          "exam_refs": [],
+          "xp_reward": 30,
+          "estimated_minutes": 4,
+          "interaction_type": "set_builder",
+          "given_artifact_ltr": "answer keys: Reachable, Garbage\nitems: A | B | C | D | E",
+          "grading": {
+            "engine": "set_map_exact",
+            "canonical_sets": {
+              "Reachable": [
+                "A",
+                "B",
+                "C"
+              ],
+              "Garbage": [
+                "D",
+                "E"
+              ]
+            },
+            "order_sensitive": false,
+            "epsilon_symbol": "ε",
+            "eof_symbol": "$"
+          }
+        },
+        {
+          "id": "ch.10-memory-oop.manual-and-gc-rc",
+          "subtopic_id": "10-memory-oop.manual-and-gc",
+          "order": 3,
+          "tier": "trap",
+          "prompt": {
+            "he": "אחרי root = null, אילו אובייקטים Reference Counting לא ישחרר?",
+            "en_terms": [
+              "root",
+              "null",
+              "Reference Counting"
+            ],
+            "ltr_block": "root->A  A->B  B->A  B->C"
+          },
+          "hints": [
+            {
+              "he": "חשבו את המונה של כל אובייקט אחרי הניתוק.",
+              "en_terms": []
+            },
+            {
+              "he": "אובייקט שהמונה שלו 0 משתחרר ומקטין את בניו.",
+              "en_terms": []
+            }
+          ],
+          "solution_walkthrough": [
+            {
+              "he": "A ו־B מחזיקים זה את זה. C מוחזק על ידי B ולכן גם הוא נשאר.",
+              "en_terms": [
+                "A",
+                "B",
+                "C"
+              ]
+            }
+          ],
+          "linked_concepts": [
+            "c.10-memory-oop.gc-algorithms"
+          ],
+          "linked_traps": [
+            "t.10-memory-oop.rc-cyclic-leak"
+          ],
+          "exam_refs": [],
+          "xp_reward": 35,
+          "estimated_minutes": 4,
+          "interaction_type": "set_builder",
+          "given_artifact_ltr": "answer keys: Leaked, Freed\nitems: A | B | C",
+          "grading": {
+            "engine": "set_map_exact",
+            "canonical_sets": {
+              "Leaked": [
+                "A",
+                "B",
+                "C"
+              ],
+              "Freed": []
+            },
+            "order_sensitive": false,
+            "epsilon_symbol": "ε",
+            "eof_symbol": "$"
+          }
+        },
+        {
+          "id": "ch.10-memory-oop.manual-and-gc-families",
+          "subtopic_id": "10-memory-oop.manual-and-gc",
+          "order": 4,
+          "tier": "exam_level",
+          "prompt": {
+            "he": "שייכו כל תכונה לאלגוריתם. כל תכונה שייכת לאלגוריתם אחד.",
+            "en_terms": []
+          },
+          "hints": [
+            {
+              "he": "מי זז בזיכרון?",
+              "en_terms": []
+            },
+            {
+              "he": "מי נכשל על מעגלים?",
+              "en_terms": []
+            }
+          ],
+          "solution_walkthrough": [
+            {
+              "he": "מעגלים הם חולשת Reference Counting; Mark-and-Sweep משאיר חורים; Copying מקבל Compaction במחיר חצי Heap.",
+              "en_terms": [
+                "Reference Counting",
+                "Mark-and-Sweep",
+                "Copying",
+                "Compaction",
+                "Heap"
+              ]
+            }
+          ],
+          "linked_concepts": [
+            "c.10-memory-oop.gc-algorithms"
+          ],
+          "linked_traps": [],
+          "exam_refs": [],
+          "xp_reward": 50,
+          "estimated_minutes": 4,
+          "interaction_type": "set_builder",
+          "given_artifact_ltr": "answer keys: ReferenceCounting, MarkSweep, Copying\nitems: cannot reclaim cycles | fragmentation without moving | half of the heap unused",
+          "grading": {
+            "engine": "set_map_exact",
+            "canonical_sets": {
+              "ReferenceCounting": [
+                "cannot reclaim cycles"
+              ],
+              "MarkSweep": [
+                "fragmentation without moving"
+              ],
+              "Copying": [
+                "half of the heap unused"
+              ]
+            },
+            "order_sensitive": false,
+            "epsilon_symbol": "ε",
+            "eof_symbol": "$"
+          }
+        },
+        {
+          "id": "ch.10-memory-oop.manual-and-gc-q1",
+          "subtopic_id": "10-memory-oop.manual-and-gc",
+          "order": 5,
+          "tier": "trap",
+          "prompt": {
+            "he": "מה Mark-and-Sweep עושה עם שני אובייקטים שמצביעים זה על זה ואין אליהם דרך מה־Roots?",
+            "en_terms": [
+              "Mark-and-Sweep",
+              "Roots"
+            ]
+          },
+          "hints": [
+            {
+              "he": "חשבו מה נשאר נגיש מה־Roots.",
+              "en_terms": [
+                "Roots"
+              ]
+            },
+            {
+              "he": "פסלו קודם את האפשרויות שמתארות אלגוריתם אחר.",
+              "en_terms": []
+            }
+          ],
+          "solution_walkthrough": [
+            {
+              "he": "הנגישות נקבעת מה־Roots, והפניות בתוך מעגל לא נחשבות.",
+              "en_terms": [
+                "Roots"
+              ]
+            }
+          ],
+          "linked_concepts": [
+            "c.10-memory-oop.gc-algorithms"
+          ],
+          "linked_traps": [],
+          "exam_refs": [],
+          "xp_reward": 35,
+          "estimated_minutes": 3,
+          "interaction_type": "single_choice",
+          "options": [
+            {
+              "id": "a",
+              "label": {
+                "he": "משאיר אותם, כי לכל אחד יש הפניה",
+                "en_terms": []
+              }
+            },
+            {
+              "id": "b",
+              "label": {
+                "he": "משחרר רק את הראשון שנסרק",
+                "en_terms": []
+              }
+            },
+            {
+              "id": "c",
+              "label": {
+                "he": "משחרר את שניהם, כי הם אינם נגישים",
+                "en_terms": []
+              }
+            },
+            {
+              "id": "d",
+              "label": {
+                "he": "מעתיק אותם לחצי השני של ה־Heap",
+                "en_terms": [
+                  "Heap"
+                ]
+              }
+            }
+          ],
+          "grading": {
+            "engine": "choice_exact",
+            "correct_option_ids": [
+              "c"
+            ],
+            "distractor_explanations": {
+              "a": {
+                "he": "זו חולשה של Reference Counting ולא של Mark-and-Sweep.",
+                "en_terms": [
+                  "Reference Counting",
+                  "Mark-and-Sweep"
+                ]
+              },
+              "b": {
+                "he": "שניהם לא נגישים ולכן שניהם זבל.",
+                "en_terms": []
+              },
+              "d": {
+                "he": "העתקה היא של Copying GC.",
+                "en_terms": [
+                  "Copying GC"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "id": "ch.10-memory-oop.manual-and-gc-q2",
+          "subtopic_id": "10-memory-oop.manual-and-gc",
+          "order": 6,
+          "tier": "exam_level",
+          "prompt": {
+            "he": "איזו תקלה נוצרת כשקוראים ל־free() על בלוק ועדיין משתמשים במצביע אליו?",
+            "en_terms": [
+              "free()"
+            ]
+          },
+          "hints": [
+            {
+              "he": "חשבו מה נשאר נגיש מה־Roots.",
+              "en_terms": [
+                "Roots"
+              ]
+            },
+            {
+              "he": "פסלו קודם את האפשרויות שמתארות אלגוריתם אחר.",
+              "en_terms": []
+            }
+          ],
+          "solution_walkthrough": [
+            {
+              "he": "המצביע ממשיך להצביע לזיכרון ששוחרר.",
+              "en_terms": []
+            }
+          ],
+          "linked_concepts": [
+            "c.10-memory-oop.gc-algorithms"
+          ],
+          "linked_traps": [],
+          "exam_refs": [],
+          "xp_reward": 50,
+          "estimated_minutes": 3,
+          "interaction_type": "single_choice",
+          "options": [
+            {
+              "id": "a",
+              "label": {
+                "he": "Memory Leak",
+                "en_terms": [
+                  "Memory Leak"
+                ]
+              }
+            },
+            {
+              "id": "b",
+              "label": {
+                "he": "Dangling Pointer",
+                "en_terms": [
+                  "Dangling Pointer"
+                ]
+              }
+            },
+            {
+              "id": "c",
+              "label": {
+                "he": "Double Free",
+                "en_terms": [
+                  "Double Free"
+                ]
+              }
+            },
+            {
+              "id": "d",
+              "label": {
+                "he": "Stack Overflow",
+                "en_terms": [
+                  "Stack Overflow"
+                ]
+              }
+            }
+          ],
+          "grading": {
+            "engine": "choice_exact",
+            "correct_option_ids": [
+              "b"
+            ],
+            "distractor_explanations": {
+              "a": {
+                "he": "Leak הוא זיכרון שלא שוחרר.",
+                "en_terms": [
+                  "Leak"
+                ]
+              },
+              "c": {
+                "he": "Double Free הוא שחרור פעמיים.",
+                "en_terms": [
+                  "Double Free"
+                ]
+              },
+              "d": {
+                "he": "Stack Overflow קשור למחסנית.",
+                "en_terms": [
+                  "Stack Overflow"
+                ]
+              }
+            }
+          }
+        }
+      ],
+      "boss_gate": {
+        "min_score_percent": 75,
+        "required_tiers": [
+          "basic",
+          "edge_case",
+          "trap",
+          "exam_level"
+        ]
+      }
+    },
+    {
+      "subtopic_id": "10-memory-oop.objects-and-dispatch",
+      "unlock_requires": [
+        "10-memory-oop.manual-and-gc"
+      ],
+      "teaching_module": [
+        {
+          "id": "tb.10-memory-oop.objects-and-dispatch-intro",
+          "order": 1,
+          "kind": "intuition",
+          "title_he": "אובייקט הוא בלוק עם מפה",
+          "title_en": "An Object Is a Block with a Map",
+          "content": {
+            "he": "השדות יושבים ב־Offset קבוע מתחילת האובייקט. בתחילתו יושב מצביע ל־Dispatch Vector של המחלקה בפועל.",
+            "en_terms": [
+              "Offset",
+              "Dispatch Vector"
+            ]
+          },
+          "linked_concepts": [
+            "c.10-memory-oop.vtable-dispatch"
+          ],
+          "slide_refs": [
+            {
+              "file": "10-memory+oop.pdf",
+              "pdf_pages": [
+                56,
+                57,
+                60,
+                62,
+                63,
+                64,
+                65
+              ],
+              "section_title": "Object Types / Dispatch Vectors"
+            }
+          ]
+        },
+        {
+          "id": "tb.10-memory-oop.objects-and-dispatch-def",
+          "order": 2,
+          "kind": "formal_definition",
+          "title_he": "Dynamic Dispatch",
+          "title_en": "Dynamic Dispatch",
+          "content": {
+            "he": "לכל מתודה יש אינדקס קבוע. מחלקה יורשת שומרת את האינדקסים של ההורה, מחליפה כתובות שדרסה ומוסיפה חדשות בסוף.",
+            "en_terms": []
+          },
+          "linked_concepts": [
+            "c.10-memory-oop.vtable-dispatch"
+          ],
+          "slide_refs": [
+            {
+              "file": "10-memory+oop.pdf",
+              "pdf_pages": [
+                56,
+                57,
+                60,
+                62,
+                63,
+                64,
+                65
+              ],
+              "section_title": "Object Types / Dispatch Vectors"
+            }
+          ],
+          "en_definition_box": "Every class has its own dispatch vector built at compile time; the constructor stores a pointer to it in each object. Overriding is resolved at run time; overloading is resolved during type checking."
+        },
+        {
+          "id": "tb.10-memory-oop.objects-and-dispatch-worked",
+          "order": 3,
+          "kind": "worked_example",
+          "title_he": "קריאה וירטואלית",
+          "title_en": "A Virtual Call",
+          "content": {
+            "he": "עבור Foo f = new Bar(); f.rise();",
+            "en_terms": [
+              "Foo f",
+              "new Bar()",
+              "f",
+              "rise()"
+            ]
+          },
+          "linked_concepts": [
+            "c.10-memory-oop.vtable-dispatch"
+          ],
+          "slide_refs": [
+            {
+              "file": "10-memory+oop.pdf",
+              "pdf_pages": [
+                56,
+                57,
+                60,
+                62,
+                63,
+                64,
+                65
+              ],
+              "section_title": "Object Types / Dispatch Vectors"
+            }
+          ],
+          "worked_steps": [
+            {
+              "step_num": 1,
+              "state_ltr": "DV_Foo = [Foo.rise, Foo.shine]",
+              "explanation": {
+                "he": "הטבלה של ההורה.",
+                "en_terms": []
+              }
+            },
+            {
+              "step_num": 2,
+              "state_ltr": "DV_Bar = [Bar.rise, Foo.shine, Bar.twinkle]",
+              "explanation": {
+                "he": "rise נדרסה באותו אינדקס; twinkle נוספה.",
+                "en_terms": [
+                  "rise",
+                  "twinkle"
+                ]
+              }
+            },
+            {
+              "step_num": 3,
+              "state_ltr": "t1=f ; t2=*t1 ; t3=t2+0 ; t4=*t3 ; param t1 ; call t4",
+              "explanation": {
+                "he": "טוענים את ה־vtable מהאובייקט ואז את הכתובת באינדקס 0.",
+                "en_terms": [
+                  "vtable"
+                ]
+              }
+            }
+          ]
+        }
+      ],
+      "challenges": [
+        {
+          "id": "ch.10-memory-oop.objects-and-dispatch-table",
+          "subtopic_id": "10-memory-oop.objects-and-dispatch",
+          "order": 1,
+          "tier": "basic",
+          "prompt": {
+            "he": "Bar יורשת מ־Foo. בנו את ה־Dispatch Vector של Bar: איזו מתודה בכל אינדקס?",
+            "en_terms": [
+              "Bar",
+              "Foo",
+              "Dispatch Vector"
+            ],
+            "ltr_block": "class Foo { rise(); shine(); }\nclass Bar extends Foo { rise(); twinkle(); }"
+          },
+          "hints": [
+            {
+              "he": "מתודה שנדרסה שומרת על האינדקס.",
+              "en_terms": []
+            },
+            {
+              "he": "מתודה חדשה מתווספת בסוף.",
+              "en_terms": []
+            }
+          ],
+          "solution_walkthrough": [
+            {
+              "he": "rise נדרסה באינדקס 0, shine עברה בירושה, twinkle חדשה באינדקס 2.",
+              "en_terms": [
+                "rise",
+                "shine",
+                "twinkle"
+              ]
+            }
+          ],
+          "linked_concepts": [
+            "c.10-memory-oop.vtable-dispatch"
+          ],
+          "linked_traps": [],
+          "exam_refs": [],
+          "xp_reward": 20,
+          "estimated_minutes": 4,
+          "interaction_type": "set_builder",
+          "given_artifact_ltr": "answer keys: 0, 1, 2\nitems: Bar.rise | Bar.twinkle | Foo.shine",
+          "grading": {
+            "engine": "set_map_exact",
+            "canonical_sets": {
+              "0": [
+                "Bar.rise"
+              ],
+              "1": [
+                "Foo.shine"
+              ],
+              "2": [
+                "Bar.twinkle"
+              ]
+            },
+            "order_sensitive": false,
+            "epsilon_symbol": "ε",
+            "eof_symbol": "$"
+          }
+        },
+        {
+          "id": "ch.10-memory-oop.objects-and-dispatch-fields",
+          "subtopic_id": "10-memory-oop.objects-and-dispatch",
+          "order": 2,
+          "tier": "edge_case",
+          "prompt": {
+            "he": "לפי הפריסה הנלמדת (DVPtr ואחריו שדות, 4 בתים לכל אחד), מהם ה־Offsets ב־Bar?",
+            "en_terms": [
+              "DVPtr",
+              "Offsets",
+              "Bar"
+            ],
+            "ltr_block": "class Foo { int x; int y; }\nclass Bar extends Foo { int z; }"
+          },
+          "hints": [
+            {
+              "he": "המצביע תופס את Offset 0.",
+              "en_terms": [
+                "Offset"
+              ]
+            },
+            {
+              "he": "שדות ההורה קודמים לשדות הבן.",
+              "en_terms": []
+            }
+          ],
+          "solution_walkthrough": [
+            {
+              "he": "DVPtr ב־0, ‏x ב־4, ‏y ב־8 ו־z ב־12.",
+              "en_terms": [
+                "DVPtr",
+                "x",
+                "y",
+                "z"
+              ]
+            }
+          ],
+          "linked_concepts": [
+            "c.10-memory-oop.vtable-dispatch"
+          ],
+          "linked_traps": [],
+          "exam_refs": [],
+          "xp_reward": 30,
+          "estimated_minutes": 4,
+          "interaction_type": "set_builder",
+          "given_artifact_ltr": "answer keys: 0, 4, 8, 12\nitems: DVPtr | x | y | z",
+          "grading": {
+            "engine": "set_map_exact",
+            "canonical_sets": {
+              "0": [
+                "DVPtr"
+              ],
+              "4": [
+                "x"
+              ],
+              "8": [
+                "y"
+              ],
+              "12": [
+                "z"
+              ]
+            },
+            "order_sensitive": false,
+            "epsilon_symbol": "ε",
+            "eof_symbol": "$"
+          }
+        },
+        {
+          "id": "ch.10-memory-oop.objects-and-dispatch-static",
+          "subtopic_id": "10-memory-oop.objects-and-dispatch",
+          "order": 3,
+          "tier": "trap",
+          "prompt": {
+            "he": "ל־E יש foo(C c) ו־foo(D d), ו־D יורשת מ־C. איזו גרסה נקראת?",
+            "en_terms": [
+              "E",
+              "foo(C c)",
+              "foo(D d)",
+              "D",
+              "C"
+            ],
+            "ltr_block": "C c = new D();\ne.foo(c);"
+          },
+          "hints": [
+            {
+              "he": "Overloading נבחר לפי הטיפוס הסטטי.",
+              "en_terms": [
+                "Overloading"
+              ]
+            },
+            {
+              "he": "מה הטיפוס המוצהר של c?",
+              "en_terms": [
+                "c"
+              ]
+            }
+          ],
+          "solution_walkthrough": [
+            {
+              "he": "בחירת ה־Overload נעשית ב־Type Checking לפי הטיפוס המוצהר C.",
+              "en_terms": [
+                "Overload",
+                "Type Checking",
+                "C"
+              ]
+            }
+          ],
+          "linked_concepts": [
+            "c.10-memory-oop.vtable-dispatch"
+          ],
+          "linked_traps": [],
+          "exam_refs": [],
+          "xp_reward": 35,
+          "estimated_minutes": 4,
+          "interaction_type": "single_choice",
+          "options": [
+            {
+              "id": "a",
+              "label": {
+                "he": "foo(C), לפי הטיפוס המוצהר של c",
+                "en_terms": [
+                  "foo(C)",
+                  "c"
+                ]
+              }
+            },
+            {
+              "id": "b",
+              "label": {
+                "he": "foo(D), לפי האובייקט שנוצר בפועל",
+                "en_terms": [
+                  "foo(D)"
+                ]
+              }
+            },
+            {
+              "id": "c",
+              "label": {
+                "he": "שתיהן, בזו אחר זו לפי הסדר",
+                "en_terms": []
+              }
+            },
+            {
+              "id": "d",
+              "label": {
+                "he": "אף אחת, זו שגיאת הידור",
+                "en_terms": []
+              }
+            }
+          ],
+          "grading": {
+            "engine": "choice_exact",
+            "correct_option_ids": [
+              "a"
+            ],
+            "distractor_explanations": {
+              "b": {
+                "he": "Dynamic Dispatch חל על Overriding ולא על בחירת Overload.",
+                "en_terms": [
+                  "Dynamic Dispatch",
+                  "Overriding",
+                  "Overload"
+                ]
+              },
+              "c": {
+                "he": "נבחרת תת־שגרה אחת.",
+                "en_terms": []
+              },
+              "d": {
+                "he": "D היא תת־טיפוס של C, ולכן ההשמה חוקית.",
+                "en_terms": [
+                  "D",
+                  "C"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "id": "ch.10-memory-oop.objects-and-dispatch-call",
+          "subtopic_id": "10-memory-oop.objects-and-dispatch",
+          "order": 4,
+          "tier": "exam_level",
+          "prompt": {
+            "he": "מהו הסדר הנכון לקריאה וירטואלית f.shine() כשהאינדקס של shine הוא 1?",
+            "en_terms": [
+              "f",
+              "shine()",
+              "shine"
+            ],
+            "ltr_block": "DVPtr at offset 0, 4-byte entries"
+          },
+          "hints": [
+            {
+              "he": "הטבלה נמצאת דרך האובייקט.",
+              "en_terms": []
+            },
+            {
+              "he": "המתודה מקבלת את this כפרמטר.",
+              "en_terms": [
+                "this"
+              ]
+            }
+          ],
+          "solution_walkthrough": [
+            {
+              "he": "טוענים את DVPtr מהאובייקט, ניגשים לאינדקס 1, טוענים כתובת וקוראים עם this.",
+              "en_terms": [
+                "DVPtr",
+                "this"
+              ]
+            }
+          ],
+          "linked_concepts": [
+            "c.10-memory-oop.vtable-dispatch"
+          ],
+          "linked_traps": [],
+          "exam_refs": [],
+          "xp_reward": 50,
+          "estimated_minutes": 4,
+          "interaction_type": "single_choice",
+          "options": [
+            {
+              "id": "a",
+              "label": {
+                "he": "m=*(f+4) ; param f ; call m",
+                "en_terms": [
+                  "m",
+                  "f",
+                  "param f",
+                  "call m"
+                ]
+              }
+            },
+            {
+              "id": "b",
+              "label": {
+                "he": "call Foo.shine ; param f",
+                "en_terms": [
+                  "call Foo",
+                  "shine",
+                  "param f"
+                ]
+              }
+            },
+            {
+              "id": "c",
+              "label": {
+                "he": "t=*f ; m=*(t+0) ; param t ; call m",
+                "en_terms": [
+                  "t",
+                  "f",
+                  "m",
+                  "param t",
+                  "call m"
+                ]
+              }
+            },
+            {
+              "id": "d",
+              "label": {
+                "he": "t=*f ; m=*(t+4) ; param f ; call m",
+                "en_terms": [
+                  "t",
+                  "f",
+                  "m",
+                  "param f",
+                  "call m"
+                ]
+              }
+            }
+          ],
+          "grading": {
+            "engine": "choice_exact",
+            "correct_option_ids": [
+              "d"
+            ],
+            "distractor_explanations": {
+              "a": {
+                "he": "ניגש לשדה של האובייקט ולא לטבלה.",
+                "en_terms": []
+              },
+              "b": {
+                "he": "קישור סטטי מתעלם מהמחלקה בפועל.",
+                "en_terms": []
+              },
+              "c": {
+                "he": "אינדקס 0 הוא מתודה אחרת, ו־this הוא f.",
+                "en_terms": [
+                  "this",
+                  "f"
+                ]
+              }
+            }
+          }
+        }
+      ],
+      "boss_gate": {
+        "min_score_percent": 75,
+        "required_tiers": [
+          "basic",
+          "edge_case",
+          "trap",
+          "exam_level"
+        ]
+      }
+    },
+    {
+      "subtopic_id": "10-memory-oop.oop-generics-exceptions",
+      "unlock_requires": [
+        "10-memory-oop.objects-and-dispatch"
+      ],
+      "teaching_module": [
+        {
+          "id": "tb.10-memory-oop.oop-generics-exceptions-intro",
+          "order": 1,
+          "kind": "intuition",
+          "title_he": "קוד אחד להרבה טיפוסים",
+          "title_en": "One Code, Many Types",
+          "content": {
+            "he": "C++ Templates מייצרים עותק מתמחה לכל טיפוס. Java מהדרת גרסה כללית אחת ומוסיפה Coercion היכן שצריך.",
+            "en_terms": [
+              "C",
+              "Templates",
+              "Java",
+              "Coercion"
+            ]
+          },
+          "linked_concepts": [
+            "c.10-memory-oop.generics-exceptions"
+          ],
+          "slide_refs": [
+            {
+              "file": "10-memory+oop.pdf",
+              "pdf_pages": [
+                70,
+                71,
+                72,
+                74,
+                79,
+                81,
+                84,
+                86
+              ],
+              "section_title": "Generics / Runtime Checks / Exceptions"
+            }
+          ]
+        },
+        {
+          "id": "tb.10-memory-oop.oop-generics-exceptions-def",
+          "order": 2,
+          "kind": "formal_definition",
+          "title_he": "בדיקות ריצה ו־Exceptions",
+          "title_en": "Runtime Checks and Exceptions",
+          "content": {
+            "he": "המהדר מוסיף בדיקות לפני פעולות מסוכנות. Exception Table ממפה טווחי pc ל־Handler, כך שכניסה ל־try לא עולה כלום.",
+            "en_terms": [
+              "Exception Table",
+              "pc",
+              "Handler",
+              "try"
+            ]
+          },
+          "linked_concepts": [
+            "c.10-memory-oop.generics-exceptions"
+          ],
+          "slide_refs": [
+            {
+              "file": "10-memory+oop.pdf",
+              "pdf_pages": [
+                70,
+                71,
+                72,
+                74,
+                79,
+                81,
+                84,
+                86
+              ],
+              "section_title": "Generics / Runtime Checks / Exceptions"
+            }
+          ],
+          "en_definition_box": "Generated checks: null pointer, array allocation size, array bounds. A table mapping pc to handler avoids the constant cost of registering a handler on every try."
+        },
+        {
+          "id": "tb.10-memory-oop.oop-generics-exceptions-worked",
+          "order": 3,
+          "kind": "worked_example",
+          "title_he": "בדיקת גבולות",
+          "title_en": "A Bounds Check",
+          "content": {
+            "he": "לפני arr[index] המהדר מוסיף קוד.",
+            "en_terms": [
+              "arr",
+              "index"
+            ]
+          },
+          "linked_concepts": [
+            "c.10-memory-oop.generics-exceptions"
+          ],
+          "slide_refs": [
+            {
+              "file": "10-memory+oop.pdf",
+              "pdf_pages": [
+                70,
+                71,
+                72,
+                74,
+                79,
+                81,
+                84,
+                86
+              ],
+              "section_title": "Generics / Runtime Checks / Exceptions"
+            }
+          ],
+          "worked_steps": [
+            {
+              "step_num": 1,
+              "state_ltr": "t1 := @arr ; t2 := *t1",
+              "explanation": {
+                "he": "טוענים את אורך המערך.",
+                "en_terms": []
+              }
+            },
+            {
+              "step_num": 2,
+              "state_ltr": "if (index < 0) goto labelABE",
+              "explanation": {
+                "he": "אינדקס שלילי נכשל.",
+                "en_terms": []
+              }
+            },
+            {
+              "step_num": 3,
+              "state_ltr": "if (index >= t2) goto labelABE",
+              "explanation": {
+                "he": "אינדקס גדול או שווה לאורך נכשל.",
+                "en_terms": []
+              }
+            }
+          ]
+        }
+      ],
+      "challenges": [
+        {
+          "id": "ch.10-memory-oop.oop-generics-exceptions-impl",
+          "subtopic_id": "10-memory-oop.oop-generics-exceptions",
+          "order": 1,
+          "tier": "basic",
+          "prompt": {
+            "he": "שייכו כל תכונה לגישת ה־Generics.",
+            "en_terms": [
+              "Generics"
+            ]
+          },
+          "hints": [
+            {
+              "he": "מי משכפל קוד?",
+              "en_terms": []
+            },
+            {
+              "he": "מי מוסיף המרות?",
+              "en_terms": []
+            }
+          ],
+          "solution_walkthrough": [
+            {
+              "he": "Templates משכפלים קוד לכל טיפוס; Java שומרת גרסה אחת ומוסיפה המרות.",
+              "en_terms": [
+                "Templates",
+                "Java"
+              ]
+            }
+          ],
+          "linked_concepts": [
+            "c.10-memory-oop.generics-exceptions"
+          ],
+          "linked_traps": [],
+          "exam_refs": [],
+          "xp_reward": 20,
+          "estimated_minutes": 4,
+          "interaction_type": "set_builder",
+          "given_artifact_ltr": "answer keys: CppTemplates, JavaGenerics\nitems: code copy per type | coercion injection | single general version | specialization",
+          "grading": {
+            "engine": "set_map_exact",
+            "canonical_sets": {
+              "CppTemplates": [
+                "code copy per type",
+                "specialization"
+              ],
+              "JavaGenerics": [
+                "single general version",
+                "coercion injection"
+              ]
+            },
+            "order_sensitive": false,
+            "epsilon_symbol": "ε",
+            "eof_symbol": "$"
+          }
+        },
+        {
+          "id": "ch.10-memory-oop.oop-generics-exceptions-bounds",
+          "subtopic_id": "10-memory-oop.oop-generics-exceptions",
+          "order": 2,
+          "tier": "edge_case",
+          "prompt": {
+            "he": "אורך המערך הוא 8. אילו אינדקסים יקפצו ל־labelABE?",
+            "en_terms": [
+              "labelABE"
+            ]
+          },
+          "hints": [
+            {
+              "he": "האינדקס הראשון הוא 0.",
+              "en_terms": []
+            },
+            {
+              "he": "גם שווה לאורך הוא מחוץ לתחום.",
+              "en_terms": []
+            }
+          ],
+          "solution_walkthrough": [
+            {
+              "he": "שלילי או גדול/שווה ל־8 נכשל.",
+              "en_terms": []
+            }
+          ],
+          "linked_concepts": [
+            "c.10-memory-oop.generics-exceptions"
+          ],
+          "linked_traps": [],
+          "exam_refs": [],
+          "xp_reward": 30,
+          "estimated_minutes": 4,
+          "interaction_type": "set_builder",
+          "given_artifact_ltr": "answer keys: Error, OK\nitems: -1 | 0 | 42 | 7 | 8",
+          "grading": {
+            "engine": "set_map_exact",
+            "canonical_sets": {
+              "Error": [
+                "-1",
+                "8",
+                "42"
+              ],
+              "OK": [
+                "0",
+                "7"
+              ]
+            },
+            "order_sensitive": false,
+            "epsilon_symbol": "ε",
+            "eof_symbol": "$"
+          }
+        },
+        {
+          "id": "ch.10-memory-oop.oop-generics-exceptions-try-cost",
+          "subtopic_id": "10-memory-oop.oop-generics-exceptions",
+          "order": 3,
+          "tier": "trap",
+          "prompt": {
+            "he": "בגישת טבלת pc ל־Handler, מה העלות של כניסה ל־try כשלא נזרק Exception?",
+            "en_terms": [
+              "pc",
+              "Handler",
+              "try",
+              "Exception"
+            ]
+          },
+          "hints": [
+            {
+              "he": "האם צריך לעדכן משהו ב־Frame בזמן ריצה?",
+              "en_terms": [
+                "Frame"
+              ]
+            },
+            {
+              "he": "המיפוי ידוע כבר בהידור.",
+              "en_terms": []
+            }
+          ],
+          "solution_walkthrough": [
+            {
+              "he": "הטבלה נבנית בהידור, ולכן אין עבודה בזמן ריצה כשלא נזרק Exception.",
+              "en_terms": [
+                "Exception"
+              ]
+            }
+          ],
+          "linked_concepts": [
+            "c.10-memory-oop.generics-exceptions"
+          ],
+          "linked_traps": [],
+          "exam_refs": [],
+          "xp_reward": 35,
+          "estimated_minutes": 4,
+          "interaction_type": "single_choice",
+          "options": [
+            {
+              "id": "a",
+              "label": {
+                "he": "כתיבת כתובת Handler ל־Frame בכל כניסה",
+                "en_terms": [
+                  "Handler",
+                  "Frame"
+                ]
+              }
+            },
+            {
+              "id": "b",
+              "label": {
+                "he": "אין עלות ריצה נוספת לכניסה ל־try",
+                "en_terms": [
+                  "try"
+                ]
+              }
+            },
+            {
+              "id": "c",
+              "label": {
+                "he": "העתקת כל ה־Frame אל ה־Heap",
+                "en_terms": [
+                  "Frame",
+                  "Heap"
+                ]
+              }
+            },
+            {
+              "id": "d",
+              "label": {
+                "he": "חיפוש בטבלה אחרי כל הוראה",
+                "en_terms": []
+              }
+            }
+          ],
+          "grading": {
+            "engine": "choice_exact",
+            "correct_option_ids": [
+              "b"
+            ],
+            "distractor_explanations": {
+              "a": {
+                "he": "זו הגישה שהטבלה באה להחליף.",
+                "en_terms": []
+              },
+              "c": {
+                "he": "אין צורך בהעתקה.",
+                "en_terms": []
+              },
+              "d": {
+                "he": "מחפשים רק כשנזרק Exception.",
+                "en_terms": [
+                  "Exception"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "id": "ch.10-memory-oop.oop-generics-exceptions-unwind",
+          "subtopic_id": "10-memory-oop.oop-generics-exceptions",
+          "order": 4,
+          "tier": "exam_level",
+          "prompt": {
+            "he": "main קוראת ל־foo, ו־foo ל־bar. רק ב־main יש catch מתאים, ו־bar זורקת. אילו Frames נפרקים?",
+            "en_terms": [
+              "main",
+              "foo",
+              "bar",
+              "catch",
+              "Frames"
+            ],
+            "ltr_block": "main { try { foo() } catch } -> foo -> bar { throw }"
+          },
+          "hints": [
+            {
+              "he": "החיפוש מתחיל בפונקציה הזורקת.",
+              "en_terms": []
+            },
+            {
+              "he": "עוצרים בפונקציה שיש בה Handler.",
+              "en_terms": [
+                "Handler"
+              ]
+            }
+          ],
+          "solution_walkthrough": [
+            {
+              "he": "ה־Frames של bar ושל foo נפרקים, והביצוע ממשיך ב־Handler בתוך main.",
+              "en_terms": [
+                "Frames",
+                "bar",
+                "foo",
+                "Handler",
+                "main"
+              ]
+            }
+          ],
+          "linked_concepts": [
+            "c.10-memory-oop.generics-exceptions"
+          ],
+          "linked_traps": [],
+          "exam_refs": [],
+          "xp_reward": 50,
+          "estimated_minutes": 4,
+          "interaction_type": "set_builder",
+          "given_artifact_ltr": "answer keys: Unwound, Remains\nitems: bar | foo | main",
+          "grading": {
+            "engine": "set_map_exact",
+            "canonical_sets": {
+              "Unwound": [
+                "bar",
+                "foo"
+              ],
+              "Remains": [
+                "main"
+              ]
+            },
+            "order_sensitive": false,
+            "epsilon_symbol": "ε",
+            "eof_symbol": "$"
+          }
+        }
+      ],
+      "boss_gate": {
+        "min_score_percent": 75,
+        "required_tiers": [
+          "basic",
+          "edge_case",
+          "trap",
+          "exam_level"
+        ]
+      }
+    }
+  ],
+  "topic_exam_simulation": [
+    {
+      "id": "ch.10-memory-oop.sim-gc-graph",
+      "subtopic_id": "10-memory-oop.manual-and-gc",
+      "order": 1,
+      "tier": "exam_level",
+      "prompt": {
+        "he": "ה־Roots הם r1,r2. אחרי r1 = null, מיינו את האובייקטים בסיום Mark-and-Sweep.",
+        "en_terms": [
+          "Roots",
+          "r1",
+          "r2",
+          "null",
+          "Mark-and-Sweep"
+        ],
+        "ltr_block": "r1->A  A->B  B->A  r2->C  C->D  B->D"
+      },
+      "hints": [
+        {
+          "he": "סמנו רק ממה שנשאר ב־Roots.",
+          "en_terms": [
+            "Roots"
+          ]
+        },
+        {
+          "he": "מעגל לא נגיש הוא זבל.",
+          "en_terms": []
+        }
+      ],
+      "solution_walkthrough": [
+        {
+          "he": "מ־r2 מגיעים ל־C ול־D. A ו־B יוצרים מעגל לא נגיש.",
+          "en_terms": [
+            "r2",
+            "C",
+            "D",
+            "A",
+            "B"
+          ]
+        }
+      ],
+      "linked_concepts": [
+        "c.10-memory-oop.gc-algorithms"
+      ],
+      "linked_traps": [
+        "t.10-memory-oop.rc-cyclic-leak"
+      ],
+      "exam_refs": [],
+      "xp_reward": 50,
+      "estimated_minutes": 4,
+      "interaction_type": "set_builder",
+      "given_artifact_ltr": "answer keys: Survive, Swept\nitems: A | B | C | D",
+      "grading": {
+        "engine": "set_map_exact",
+        "canonical_sets": {
+          "Survive": [
+            "C",
+            "D"
+          ],
+          "Swept": [
+            "A",
+            "B"
+          ]
+        },
+        "order_sensitive": false,
+        "epsilon_symbol": "ε",
+        "eof_symbol": "$"
+      }
+    },
+    {
+      "id": "ch.10-memory-oop.sim-override",
+      "subtopic_id": "10-memory-oop.objects-and-dispatch",
+      "order": 2,
+      "tier": "exam_level",
+      "prompt": {
+        "he": "איזה קוד ירוץ בכל קריאה?",
+        "en_terms": [],
+        "ltr_block": "class Foo{rise();shine();}  class Bar extends Foo{rise();}\nFoo f = new Bar(); f.rise(); f.shine();"
+      },
+      "hints": [
+        {
+          "he": "Overriding נקבע לפי המחלקה בפועל.",
+          "en_terms": [
+            "Overriding"
+          ]
+        },
+        {
+          "he": "מתודה שלא נדרסה עוברת בירושה.",
+          "en_terms": []
+        }
+      ],
+      "solution_walkthrough": [
+        {
+          "he": "האובייקט הוא Bar, ולכן rise היא של Bar, ו־shine עוברת בירושה מ־Foo.",
+          "en_terms": [
+            "Bar",
+            "rise",
+            "shine",
+            "Foo"
+          ]
+        }
+      ],
+      "linked_concepts": [
+        "c.10-memory-oop.vtable-dispatch"
+      ],
+      "linked_traps": [],
+      "exam_refs": [],
+      "xp_reward": 50,
+      "estimated_minutes": 4,
+      "interaction_type": "set_builder",
+      "given_artifact_ltr": "answer keys: f.rise, f.shine\nitems: Bar.rise | Foo.shine",
+      "grading": {
+        "engine": "set_map_exact",
+        "canonical_sets": {
+          "f.rise": [
+            "Bar.rise"
+          ],
+          "f.shine": [
+            "Foo.shine"
+          ]
+        },
+        "order_sensitive": false,
+        "epsilon_symbol": "ε",
+        "eof_symbol": "$"
+      }
+    },
+    {
+      "id": "ch.10-memory-oop.sim-checks",
+      "subtopic_id": "10-memory-oop.oop-generics-exceptions",
+      "order": 3,
+      "tier": "exam_level",
+      "prompt": {
+        "he": "איזו בדיקת ריצה המהדר מוסיף לפני כל פעולה?",
+        "en_terms": []
+      },
+      "hints": [
+        {
+          "he": "ל־ptr->field צריך מצביע תקין.",
+          "en_terms": [
+            "ptr-",
+            "field"
+          ]
+        },
+        {
+          "he": "להקצאת מערך צריך גודל תקין.",
+          "en_terms": []
+        }
+      ],
+      "solution_walkthrough": [
+        {
+          "he": "גישה לשדה דורשת בדיקת null, הקצאה בדיקת גודל, וגישה לתא בדיקת גבולות.",
+          "en_terms": [
+            "null"
+          ]
+        }
+      ],
+      "linked_concepts": [
+        "c.10-memory-oop.generics-exceptions"
+      ],
+      "linked_traps": [],
+      "exam_refs": [],
+      "xp_reward": 50,
+      "estimated_minutes": 4,
+      "interaction_type": "set_builder",
+      "given_artifact_ltr": "answer keys: ptr->field, new T[size], arr[i]\nitems: array bounds check | array size check | null check",
+      "grading": {
+        "engine": "set_map_exact",
+        "canonical_sets": {
+          "ptr->field": [
+            "null check"
+          ],
+          "new T[size]": [
+            "array size check"
+          ],
+          "arr[i]": [
+            "array bounds check"
+          ]
+        },
+        "order_sensitive": false,
+        "epsilon_symbol": "ε",
+        "eof_symbol": "$"
+      }
+    }
+  ]
+}

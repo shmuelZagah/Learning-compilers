@@ -1,0 +1,1503 @@
+{
+ "schema": "game-building/1",
+ "floors": [
+  {
+   "floor": 0,
+   "topic_id": "00-intro",
+   "title_he": "קומת הכניסה: מה זה מהדר (Introduction)",
+   "title_en": "Introduction to Compilation",
+   "place_he": "לובי",
+   "zone_id": "zone_lobby",
+   "ambient_theme": "blueprint_dawn",
+   "narrative_he": {
+    "he": "הקוד הגיע ללובי של מגדל המהדר. לפני שעולים, צריך להבין את המסלול: מה נכנס לכל שלב, מה יוצא ממנו, ואיזו שגיאה נתפסת היכן.",
+    "en_terms": []
+   },
+   "rooms": [
+    {
+     "room_id": "00-intro.pipeline-and-errors",
+     "title_he": "pipeline and errors",
+     "enter_requires": [],
+     "stations": {
+      "learn": [
+       "tb.00-intro.pipeline-and-errors-intro",
+       "tb.00-intro.pipeline-and-errors-def",
+       "tb.00-intro.pipeline-and-errors-worked"
+      ],
+      "tasks": [
+       "00-intro.pipeline-and-errors.L1",
+       "00-intro.pipeline-and-errors.L2"
+      ],
+      "door_riddle": [
+       "ch.00-intro.pipeline-and-errors-unterminated"
+      ],
+      "workshop": [
+       "ch.00-intro.pipeline-and-errors-order",
+       "ch.00-intro.pipeline-and-errors-errors",
+       "ch.00-intro.pipeline-and-errors-unterminated",
+       "ch.00-intro.pipeline-and-errors-pipeline-exam"
+      ]
+     },
+     "door_rule": {
+      "all_tasks_cleared": true,
+      "riddle_min_correct": 1
+     }
+    },
+    {
+     "room_id": "00-intro.compiler-vs-interpreter",
+     "title_he": "compiler vs interpreter",
+     "enter_requires": [
+      "00-intro.pipeline-and-errors"
+     ],
+     "stations": {
+      "learn": [
+       "tb.00-intro.compiler-vs-interpreter-intro",
+       "tb.00-intro.compiler-vs-interpreter-def",
+       "tb.00-intro.compiler-vs-interpreter-worked"
+      ],
+      "tasks": [
+       "00-intro.compiler-vs-interpreter.L1",
+       "00-intro.compiler-vs-interpreter.L2"
+      ],
+      "door_riddle": [
+       "ch.00-intro.compiler-vs-interpreter-shared",
+       "ch.00-intro.compiler-vs-interpreter-zero",
+       "ch.00-intro.compiler-vs-interpreter-why-ir"
+      ],
+      "workshop": [
+       "ch.00-intro.compiler-vs-interpreter-sort",
+       "ch.00-intro.compiler-vs-interpreter-shared",
+       "ch.00-intro.compiler-vs-interpreter-zero",
+       "ch.00-intro.compiler-vs-interpreter-why-ir"
+      ]
+     },
+     "door_rule": {
+      "all_tasks_cleared": true,
+      "riddle_min_correct": 2
+     }
+    }
+   ],
+   "guardian": {
+    "challenge_ids": [
+     "ch.00-intro.sim-chain",
+     "ch.00-intro.sim-errors",
+     "ch.00-intro.sim-interp"
+    ],
+    "pass_rule": "all"
+   },
+   "elevator_unlocks_after": "guardian"
+  },
+  {
+   "floor": 1,
+   "topic_id": "01-lexical",
+   "title_he": "ניתוח מילולי (Lexical Analysis)",
+   "title_en": "Lexical Analysis",
+   "place_he": "מחלקת המיון",
+   "zone_id": "zone_token_stream",
+   "ambient_theme": "conveyor_neon_amber",
+   "narrative_he": {
+    "he": "בשלב הראשון של המהדר נכנס זרם תווים גולמי ונארז ליחידות Token מובנות. כדי לפתוח את שער Syntax Analysis עליך לשלוט ב־Regular Expressions, לבנות NFA ו־DFA, ולהכריע קונפליקטים לפי Maximal Munch ו־Rule Priority.",
+    "en_terms": [
+     "Token",
+     "Syntax Analysis",
+     "Regular Expressions",
+     "NFA",
+     "DFA",
+     "Maximal Munch",
+     "Rule Priority"
+    ]
+   },
+   "rooms": [
+    {
+     "room_id": "01-lexical.tokens-and-regex",
+     "title_he": "tokens and regex",
+     "enter_requires": [],
+     "stations": {
+      "learn": [
+       "tb.01-lexical.token-vs-lexeme-intro",
+       "tb.01-lexical.token-lexeme-def",
+       "tb.01-lexical.regex-example"
+      ],
+      "tasks": [
+       "01-lexical.tokens-and-regex.L1",
+       "01-lexical.tokens-and-regex.L2"
+      ],
+      "door_riddle": [
+       "ch.01-lexical.regex-escape-edge",
+       "ch.01-lexical.regex-comment-trap",
+       "ch.01-lexical.regex-limit-trap"
+      ],
+      "workshop": [
+       "ch.01-lexical.token-vs-lexeme-basic",
+       "ch.01-lexical.regex-escape-edge",
+       "ch.01-lexical.regex-comment-trap",
+       "ch.01-lexical.token-vs-lexeme-exam",
+       "ch.01-lexical.regex-limit-trap"
+      ]
+     },
+     "door_rule": {
+      "all_tasks_cleared": true,
+      "riddle_min_correct": 2
+     }
+    },
+    {
+     "room_id": "01-lexical.regex-to-nfa-dfa",
+     "title_he": "regex to nfa dfa",
+     "enter_requires": [
+      "01-lexical.tokens-and-regex"
+     ],
+     "stations": {
+      "learn": [
+       "tb.01-lexical.thompson-nfa-intro",
+       "tb.01-lexical.subset-dfa-intro",
+       "tb.01-lexical.thompson-steps",
+       "tb.01-lexical.dfa-3d-cue"
+      ],
+      "tasks": [
+       "01-lexical.regex-to-nfa-dfa.L1",
+       "01-lexical.regex-to-nfa-dfa.L2"
+      ],
+      "door_riddle": [
+       "ch.01-lexical.subset-dfa-trap"
+      ],
+      "workshop": [
+       "ch.01-lexical.thompson-nfa-basic",
+       "ch.01-lexical.subset-dfa-edge",
+       "ch.01-lexical.subset-dfa-trap",
+       "ch.01-lexical.thompson-nfa-exam"
+      ]
+     },
+     "door_rule": {
+      "all_tasks_cleared": true,
+      "riddle_min_correct": 1
+     }
+    },
+    {
+     "room_id": "01-lexical.maximal-munch-flex",
+     "title_he": "maximal munch flex",
+     "enter_requires": [
+      "01-lexical.regex-to-nfa-dfa"
+     ],
+     "stations": {
+      "learn": [
+       "tb.01-lexical.maximal-munch-intro",
+       "tb.01-lexical.maximal-munch-def",
+       "tb.01-lexical.maximal-munch-steps",
+       "tb.01-lexical.trap-alert-flex"
+      ],
+      "tasks": [
+       "01-lexical.maximal-munch-flex.L1",
+       "01-lexical.maximal-munch-flex.L2"
+      ],
+      "door_riddle": [
+       "ch.01-lexical.flex-order-edge",
+       "ch.01-lexical.backtrack-to-last-accept-trap"
+      ],
+      "workshop": [
+       "ch.01-lexical.maximal-munch-basic",
+       "ch.01-lexical.flex-order-edge",
+       "ch.01-lexical.backtrack-to-last-accept-trap",
+       "ch.01-lexical.longest-match-vs-keyword-exam"
+      ]
+     },
+     "door_rule": {
+      "all_tasks_cleared": true,
+      "riddle_min_correct": 1
+     }
+    }
+   ],
+   "guardian": {
+    "challenge_ids": [
+     "ch.01-lexical.sim-q43-operators",
+     "ch.01-lexical.sim-abba-vs-abaa",
+     "ch.01-lexical.sim-error-recovery"
+    ],
+    "pass_rule": "all"
+   },
+   "elevator_unlocks_after": "guardian"
+  },
+  {
+   "floor": 2,
+   "topic_id": "02-recursive-descent",
+   "title_he": "ניתוח תחבירי ו־Recursive-Descent Parsing (שבוע 3 בסילבוס 151131)",
+   "title_en": "Syntactic Analysis & Recursive-Descent Parsing",
+   "place_he": "הספרייה הרקורסיבית",
+   "zone_id": "zone_recursive_descent_tower",
+   "ambient_theme": "cobalt_callstack_spire",
+   "narrative_he": {
+    "he": "בשבוע 3 של קורס 151131 עוברים מ־Token Stream לבניית Parse Tree ו־AST באמצעות פונקציות רקורסיביות. כדי למנוע לולאות אינסופיות ו־Backtracking יקר, נבצע Left Recursion Removal ו־Left Factoring לפני כתיבת הקוד.",
+    "en_terms": [
+     "Token Stream",
+     "Parse Tree",
+     "AST",
+     "Backtracking",
+     "Left Recursion Removal",
+     "Left Factoring"
+    ]
+   },
+   "rooms": [
+    {
+     "room_id": "02-recursive-descent.cfg-parse-tree-ast",
+     "title_he": "cfg parse tree ast",
+     "enter_requires": [],
+     "stations": {
+      "learn": [
+       "tb.02-recursive-descent.cfg-ast-intro",
+       "tb.02-recursive-descent.cfg-ast-def",
+       "tb.02-recursive-descent.ast-worked"
+      ],
+      "tasks": [
+       "02-recursive-descent.cfg-parse-tree-ast.L1",
+       "02-recursive-descent.cfg-parse-tree-ast.L2"
+      ],
+      "door_riddle": [
+       "ch.02-recursive-descent.assoc-trap",
+       "ch.02-recursive-descent.height-exam"
+      ],
+      "workshop": [
+       "ch.02-recursive-descent.parse-tree-vs-ast-basic",
+       "ch.02-recursive-descent.left-assoc-ast-edge",
+       "ch.02-recursive-descent.assoc-trap",
+       "ch.02-recursive-descent.height-exam"
+      ]
+     },
+     "door_rule": {
+      "all_tasks_cleared": true,
+      "riddle_min_correct": 1
+     }
+    },
+    {
+     "room_id": "02-recursive-descent.left-recursion-and-factoring",
+     "title_he": "left recursion and factoring",
+     "enter_requires": [
+      "02-recursive-descent.cfg-parse-tree-ast"
+     ],
+     "stations": {
+      "learn": [
+       "tb.02-recursive-descent.lr-lf-intro",
+       "tb.02-recursive-descent.lr-lf-def",
+       "tb.02-recursive-descent.indirect-lr-worked",
+       "tb.02-recursive-descent.epsilon-beta-trap"
+      ],
+      "tasks": [
+       "02-recursive-descent.left-recursion-and-factoring.L1",
+       "02-recursive-descent.left-recursion-and-factoring.L2"
+      ],
+      "door_riddle": [
+       "ch.02-recursive-descent.nested-factoring-edge",
+       "ch.02-recursive-descent.indirect-lr-trap"
+      ],
+      "workshop": [
+       "ch.02-recursive-descent.direct-lr-basic",
+       "ch.02-recursive-descent.nested-factoring-edge",
+       "ch.02-recursive-descent.indirect-lr-trap",
+       "ch.02-recursive-descent.lr-lf-exam"
+      ]
+     },
+     "door_rule": {
+      "all_tasks_cleared": true,
+      "riddle_min_correct": 1
+     }
+    },
+    {
+     "room_id": "02-recursive-descent.backtracking-and-recursive-descent",
+     "title_he": "backtracking and recursive descent",
+     "enter_requires": [
+      "02-recursive-descent.left-recursion-and-factoring"
+     ],
+     "stations": {
+      "learn": [
+       "tb.02-recursive-descent.rd-impl-intro",
+       "tb.02-recursive-descent.rd-iter-def",
+       "tb.02-recursive-descent.rd-trace-worked"
+      ],
+      "tasks": [
+       "02-recursive-descent.backtracking-and-recursive-descent.L1",
+       "02-recursive-descent.backtracking-and-recursive-descent.L2"
+      ],
+      "door_riddle": [
+       "ch.02-recursive-descent.eof-check-edge",
+       "ch.02-recursive-descent.backtracking-trap"
+      ],
+      "workshop": [
+       "ch.02-recursive-descent.match-basic",
+       "ch.02-recursive-descent.eof-check-edge",
+       "ch.02-recursive-descent.backtracking-trap",
+       "ch.02-recursive-descent.call-count-exam"
+      ]
+     },
+     "door_rule": {
+      "all_tasks_cleared": true,
+      "riddle_min_correct": 1
+     }
+    }
+   ],
+   "guardian": {
+    "challenge_ids": [
+     "ch.02-recursive-descent.sim-iterative-count",
+     "ch.02-recursive-descent.sim-ast-precedence",
+     "ch.02-recursive-descent.sim-lf-purpose"
+    ],
+    "pass_rule": "all"
+   },
+   "elevator_unlocks_after": "guardian"
+  },
+  {
+   "floor": 3,
+   "topic_id": "03-ll-parsing",
+   "title_he": "ניתוח תחבירי מונחה-טבלאות: LL(1) (שבוע 4 בסילבוס 151131)",
+   "title_en": "Table-Driven Parsing: LL(1)",
+   "place_he": "חדר הבקרה",
+   "zone_id": "zone_ll_matrix_hall",
+   "ambient_theme": "emerald_table_grid",
+   "narrative_he": {
+    "he": "בשבוע 4 של קורס 151131 אנו עוברים מפונקציות רקורסיביות למכונת Parse Table דטרמיניסטית: נחשב Nullable, קבוצות FIRST ו־FOLLOW באיטרציות Fixpoint, נבנה טבלת LL(1) נקייה מ־Conflict, ונריץ מעקב PDA מלא כולל התאוששות משגיאות.",
+    "en_terms": [
+     "Parse Table",
+     "Nullable",
+     "FIRST",
+     "FOLLOW",
+     "Fixpoint",
+     "LL(1)",
+     "Conflict",
+     "PDA"
+    ]
+   },
+   "rooms": [
+    {
+     "room_id": "03-ll-parsing.nullable-first-follow",
+     "title_he": "nullable first follow",
+     "enter_requires": [],
+     "stations": {
+      "learn": [
+       "tb.03-ll-parsing.nff-intro",
+       "tb.03-ll-parsing.nff-def",
+       "tb.03-ll-parsing.nff-worked"
+      ],
+      "tasks": [
+       "03-ll-parsing.nullable-first-follow.L1",
+       "03-ll-parsing.nullable-first-follow.L2"
+      ],
+      "door_riddle": [
+       "ch.03-ll-parsing.follow-no-eps-trap",
+       "ch.03-ll-parsing.follow-exam"
+      ],
+      "workshop": [
+       "ch.03-ll-parsing.nullable-basic",
+       "ch.03-ll-parsing.follow-cascade-edge",
+       "ch.03-ll-parsing.follow-no-eps-trap",
+       "ch.03-ll-parsing.follow-exam"
+      ]
+     },
+     "door_rule": {
+      "all_tasks_cleared": true,
+      "riddle_min_correct": 1
+     }
+    },
+    {
+     "room_id": "03-ll-parsing.parse-table-and-conflicts",
+     "title_he": "parse table and conflicts",
+     "enter_requires": [
+      "03-ll-parsing.nullable-first-follow"
+     ],
+     "stations": {
+      "learn": [
+       "tb.03-ll-parsing.table-intro",
+       "tb.03-ll-parsing.table-def",
+       "tb.03-ll-parsing.table-worked"
+      ],
+      "tasks": [
+       "03-ll-parsing.parse-table-and-conflicts.L1",
+       "03-ll-parsing.parse-table-and-conflicts.L2"
+      ],
+      "door_riddle": [
+       "ch.03-ll-parsing.conflict-trap",
+       "ch.03-ll-parsing.empty-cells-exam"
+      ],
+      "workshop": [
+       "ch.03-ll-parsing.table-fill-basic",
+       "ch.03-ll-parsing.conflict-cell-edge",
+       "ch.03-ll-parsing.conflict-trap",
+       "ch.03-ll-parsing.empty-cells-exam"
+      ]
+     },
+     "door_rule": {
+      "all_tasks_cleared": true,
+      "riddle_min_correct": 1
+     }
+    },
+    {
+     "room_id": "03-ll-parsing.pda-and-error-recovery",
+     "title_he": "pda and error recovery",
+     "enter_requires": [
+      "03-ll-parsing.parse-table-and-conflicts"
+     ],
+     "stations": {
+      "learn": [
+       "tb.03-ll-parsing.pda-err-intro",
+       "tb.03-ll-parsing.pda-err-def",
+       "tb.03-ll-parsing.pda-err-worked"
+      ],
+      "tasks": [
+       "03-ll-parsing.pda-and-error-recovery.L1",
+       "03-ll-parsing.pda-and-error-recovery.L2"
+      ],
+      "door_riddle": [
+       "ch.03-ll-parsing.pda-error-detect-edge",
+       "ch.03-ll-parsing.acceptable-set-trap",
+       "ch.03-ll-parsing.pda-exam"
+      ],
+      "workshop": [
+       "ch.03-ll-parsing.pda-eps-basic",
+       "ch.03-ll-parsing.pda-error-detect-edge",
+       "ch.03-ll-parsing.acceptable-set-trap",
+       "ch.03-ll-parsing.pda-exam"
+      ]
+     },
+     "door_rule": {
+      "all_tasks_cleared": true,
+      "riddle_min_correct": 2
+     }
+    }
+   ],
+   "guardian": {
+    "challenge_ids": [
+     "ch.03-ll-parsing.sim-table-cyc",
+     "ch.03-ll-parsing.sim-ll1-vs-lr1",
+     "ch.03-ll-parsing.sim-err-time-complexity"
+    ],
+    "pass_rule": "all"
+   },
+   "elevator_unlocks_after": "guardian"
+  },
+  {
+   "floor": 4,
+   "topic_id": "04-lr-parsing",
+   "title_he": "ניתוח תחבירי מונחה-טבלאות: LR (שבועות 5–6 בסילבוס 151131)",
+   "title_en": "Table-Driven Parsing: LR(0), SLR(1), CLR(1) & LALR(1)",
+   "place_he": "בית היציקה",
+   "zone_id": "zone_lr_forge",
+   "ambient_theme": "obsidian_molten_copper",
+   "narrative_he": {
+    "he": "בשבועות 5–6 של קורס 151131 אנו עוברים למחלקה החזקה ביותר בניתוח דטרמיניסטי — משפחת LR. נבנה מצבי Closure ו־Goto, נמלא טבלאות ACTION/GOTO עבור LR(0) ו־SLR(1), נזהה קונפליקטי Shift/Reduce ו־Reduce/Reduce, ונבין במדויק כיצד CLR(1) (LR(1)) ו־LALR(1) פותרים או יוצרים התנגשויות.",
+    "en_terms": [
+     "LR",
+     "Closure",
+     "Goto",
+     "ACTION/GOTO",
+     "LR(0)",
+     "SLR(1)",
+     "Shift/Reduce",
+     "Reduce/Reduce",
+     "CLR(1)",
+     "LR(1)",
+     "LALR(1)"
+    ]
+   },
+   "rooms": [
+    {
+     "room_id": "04-lr-parsing.lr0-closure-goto",
+     "title_he": "lr0 closure goto",
+     "enter_requires": [],
+     "stations": {
+      "learn": [
+       "tb.04-lr-parsing.lr0-intro",
+       "tb.04-lr-parsing.lr0-def",
+       "tb.04-lr-parsing.lr0-worked"
+      ],
+      "tasks": [
+       "04-lr-parsing.lr0-closure-goto.L1",
+       "04-lr-parsing.lr0-closure-goto.L2"
+      ],
+      "door_riddle": [
+       "ch.04-lr-parsing.epsilon-item-trap",
+       "ch.04-lr-parsing.left-rec-lr-exam"
+      ],
+      "workshop": [
+       "ch.04-lr-parsing.closure-basic",
+       "ch.04-lr-parsing.automaton-edge",
+       "ch.04-lr-parsing.epsilon-item-trap",
+       "ch.04-lr-parsing.left-rec-lr-exam"
+      ]
+     },
+     "door_rule": {
+      "all_tasks_cleared": true,
+      "riddle_min_correct": 1
+     }
+    },
+    {
+     "room_id": "04-lr-parsing.slr-tables-and-trace",
+     "title_he": "slr tables and trace",
+     "enter_requires": [
+      "04-lr-parsing.lr0-closure-goto"
+     ],
+     "stations": {
+      "learn": [
+       "tb.04-lr-parsing.slr-intro",
+       "tb.04-lr-parsing.slr-def",
+       "tb.04-lr-parsing.slr-worked"
+      ],
+      "tasks": [
+       "04-lr-parsing.slr-tables-and-trace.L1",
+       "04-lr-parsing.slr-tables-and-trace.L2"
+      ],
+      "door_riddle": [
+       "ch.04-lr-parsing.slr-conflict-edge",
+       "ch.04-lr-parsing.reduce-pop-trap"
+      ],
+      "workshop": [
+       "ch.04-lr-parsing.lr0-table-basic",
+       "ch.04-lr-parsing.slr-conflict-edge",
+       "ch.04-lr-parsing.reduce-pop-trap",
+       "ch.04-lr-parsing.lr-trace-exam"
+      ]
+     },
+     "door_rule": {
+      "all_tasks_cleared": true,
+      "riddle_min_correct": 1
+     }
+    },
+    {
+     "room_id": "04-lr-parsing.lr1-lalr-hierarchy",
+     "title_he": "lr1 lalr hierarchy",
+     "enter_requires": [
+      "04-lr-parsing.slr-tables-and-trace"
+     ],
+     "stations": {
+      "learn": [
+       "tb.04-lr-parsing.lr1-intro",
+       "tb.04-lr-parsing.lr1-def",
+       "tb.04-lr-parsing.lalr-worked"
+      ],
+      "tasks": [
+       "04-lr-parsing.lr1-lalr-hierarchy.L1",
+       "04-lr-parsing.lr1-lalr-hierarchy.L2"
+      ],
+      "door_riddle": [
+       "ch.04-lr-parsing.lalr-merge-trap",
+       "ch.04-lr-parsing.hierarchy-edge",
+       "ch.04-lr-parsing.lalr-state-count-exam"
+      ],
+      "workshop": [
+       "ch.04-lr-parsing.lr1-closure-basic",
+       "ch.04-lr-parsing.lalr-merge-trap",
+       "ch.04-lr-parsing.hierarchy-edge",
+       "ch.04-lr-parsing.lalr-state-count-exam"
+      ]
+     },
+     "door_rule": {
+      "all_tasks_cleared": true,
+      "riddle_min_correct": 2
+     }
+    }
+   ],
+   "guardian": {
+    "challenge_ids": [
+     "ch.04-lr-parsing.sim-assign-state-count",
+     "ch.04-lr-parsing.sim-ast-on-reduce",
+     "ch.04-lr-parsing.sim-bison-ambig"
+    ],
+    "pass_rule": "all"
+   },
+   "elevator_unlocks_after": "guardian"
+  },
+  {
+   "floor": 5,
+   "topic_id": "05-semantic-sdt",
+   "title_he": "ניתוח סמנטי: תרגום מונחה-תחביר (SDT) וטבלת סמלים (שבוע 7 בסילבוס 151131)",
+   "title_en": "Semantic Analysis: Syntax-Directed Translation & Symbol Table",
+   "place_he": "לשכת הרישום",
+   "zone_id": "zone_semantic_sanctum",
+   "ambient_theme": "emerald_glass_observatory",
+   "narrative_he": {
+    "he": "בשבוע 7 של קורס 151131 אנו משלימים את ה־Front-End בעזרת Semantic Analysis (ניתוח הקשרי): ננהל Scope-structured Symbol Table עם מחסנית היקפים ו־Shadowing, נגדיר תכונות Synthesized ו־Inherited במסגרת SDT, נבחין במדויק בין S-attributed ל־L-attributed (ומתי Marker שובר LL(1)/LR(1)), ונאכוף חוקי Type Checking, Nominal vs. Structural Equivalence, l-value/r-value ו־Subtyping. הערת מקור (missing_from_slides): כל הנושאים המרכזיים מכוסים במצגת 04-semantic.pdf (79 עמודים, אפס פערים מסומנים ב־coverage_matrix.json); עם זאת, אין במצגת אלגוריתם מפורש לבדיקת מחזוריות כללית ב־Dependency Graph של Attribute Grammars.",
+    "en_terms": [
+     "Front-End",
+     "Semantic Analysis",
+     "Scope-structured Symbol Table",
+     "Shadowing",
+     "Synthesized",
+     "Inherited",
+     "SDT",
+     "S-attributed",
+     "L-attributed",
+     "Marker",
+     "LL(1)",
+     "LR(1)",
+     "Type Checking",
+     "Nominal",
+     "Structural Equivalence",
+     "l-value",
+     "r-value",
+     "Subtyping",
+     "Dependency Graph",
+     "Attribute Grammars"
+    ]
+   },
+   "rooms": [
+    {
+     "room_id": "05-semantic-sdt.symbol-table-scopes",
+     "title_he": "symbol table scopes",
+     "enter_requires": [],
+     "stations": {
+      "learn": [
+       "tb.05-semantic-sdt.scope-intuition",
+       "tb.05-semantic-sdt.scope-def",
+       "tb.05-semantic-sdt.scope-worked"
+      ],
+      "tasks": [
+       "05-semantic-sdt.symbol-table-scopes.L1",
+       "05-semantic-sdt.symbol-table-scopes.L2"
+      ],
+      "door_riddle": [
+       "ch.05-semantic-sdt.duplicate-vs-shadow-edge",
+       "ch.05-semantic-sdt.shadowing-cleanup-trap"
+      ],
+      "workshop": [
+       "ch.05-semantic-sdt.scope-lookup-basic",
+       "ch.05-semantic-sdt.duplicate-vs-shadow-edge",
+       "ch.05-semantic-sdt.shadowing-cleanup-trap",
+       "ch.05-semantic-sdt.scope-trace-exam"
+      ]
+     },
+     "door_rule": {
+      "all_tasks_cleared": true,
+      "riddle_min_correct": 1
+     }
+    },
+    {
+     "room_id": "05-semantic-sdt.attributes-sdt",
+     "title_he": "attributes sdt",
+     "enter_requires": [
+      "05-semantic-sdt.symbol-table-scopes"
+     ],
+     "stations": {
+      "learn": [
+       "tb.05-semantic-sdt.attr-intuition",
+       "tb.05-semantic-sdt.sl-def",
+       "tb.05-semantic-sdt.sdt-worked"
+      ],
+      "tasks": [
+       "05-semantic-sdt.attributes-sdt.L1",
+       "05-semantic-sdt.attributes-sdt.L2"
+      ],
+      "door_riddle": [
+       "ch.05-semantic-sdt.l-attributed-edge",
+       "ch.05-semantic-sdt.right-sibling-trap",
+       "ch.05-semantic-sdt.marker-conflict-exam"
+      ],
+      "workshop": [
+       "ch.05-semantic-sdt.synth-vs-inh-basic",
+       "ch.05-semantic-sdt.l-attributed-edge",
+       "ch.05-semantic-sdt.right-sibling-trap",
+       "ch.05-semantic-sdt.marker-conflict-exam"
+      ]
+     },
+     "door_rule": {
+      "all_tasks_cleared": true,
+      "riddle_min_correct": 2
+     }
+    },
+    {
+     "room_id": "05-semantic-sdt.type-checking-subtyping",
+     "title_he": "type checking subtyping",
+     "enter_requires": [
+      "05-semantic-sdt.attributes-sdt"
+     ],
+     "stations": {
+      "learn": [
+       "tb.05-semantic-sdt.type-intuition",
+       "tb.05-semantic-sdt.equiv-def",
+       "tb.05-semantic-sdt.subtyping-worked"
+      ],
+      "tasks": [
+       "05-semantic-sdt.type-checking-subtyping.L1",
+       "05-semantic-sdt.type-checking-subtyping.L2"
+      ],
+      "door_riddle": [
+       "ch.05-semantic-sdt.nominal-vs-structural-edge",
+       "ch.05-semantic-sdt.lvalue-rvalue-trap",
+       "ch.05-semantic-sdt.subtyping-upcast-exam"
+      ],
+      "workshop": [
+       "ch.05-semantic-sdt.typing-rule-basic",
+       "ch.05-semantic-sdt.nominal-vs-structural-edge",
+       "ch.05-semantic-sdt.lvalue-rvalue-trap",
+       "ch.05-semantic-sdt.subtyping-upcast-exam"
+      ]
+     },
+     "door_rule": {
+      "all_tasks_cleared": true,
+      "riddle_min_correct": 2
+     }
+    }
+   ],
+   "guardian": {
+    "challenge_ids": [
+     "ch.05-semantic-sdt.sim-sdt-eval-order",
+     "ch.05-semantic-sdt.sim-s-vs-l-parser",
+     "ch.05-semantic-sdt.sim-type-call-check"
+    ],
+    "pass_rule": "all"
+   },
+   "elevator_unlocks_after": "guardian"
+  },
+  {
+   "floor": 6,
+   "topic_id": "06-ir-codegen",
+   "title_he": "ייצור קוד ביניים: 3AC, Short-Circuit, Backpatching ו־LLVM IR (שבועות 8–9 בסילבוס 151131)",
+   "title_en": "Intermediate-Code Generation: 3AC, Short-Circuit, Backpatching & LLVM IR",
+   "place_he": "מפעל ההוראות",
+   "zone_id": "zone_ir_conduit",
+   "ambient_theme": "cobalt_wireframe_foundry",
+   "narrative_he": {
+    "he": "בשבועות 8–9 של קורס 151131 אנו מתרגמים עצי AST ל־IR (Intermediate Representation): Three-Address Code (3AC) עם Quadruples ו־Triples, משפטי בקרת זרימה (if, if-else, while), Short-Circuit Evaluation עם תוויות trueLabel/falseLabel ו־Backpatching, ו־LLVM IR עם דרישת Terminator מפורש בכל Basic Block. הערת מקור (missing_from_slides — gap.05-intermediate.fall-through-label): המושג של תווית fall (fall-through) לחיסכון בקפיצות ב־Short-Circuit אינו מופיע בשם מפורש ב־05-intermediate.pdf אך נבדק ישירות במבחנים 5785/5786 (שאלה Q29) ולכן משולב כאן במודול ההוראה.",
+    "en_terms": [
+     "AST",
+     "IR",
+     "Intermediate Representation",
+     "Three-Address Code",
+     "3AC",
+     "Quadruples",
+     "Triples",
+     "Short-Circuit Evaluation",
+     "trueLabel/falseLabel",
+     "Backpatching",
+     "LLVM IR",
+     "Terminator",
+     "Basic Block",
+     "fall",
+     "fall-through"
+    ]
+   },
+   "rooms": [
+    {
+     "room_id": "06-ir-codegen.three-address-control",
+     "title_he": "three address control",
+     "enter_requires": [],
+     "stations": {
+      "learn": [
+       "tb.06-ir-codegen.tac-intuition",
+       "tb.06-ir-codegen.quad-def",
+       "tb.06-ir-codegen.while-worked"
+      ],
+      "tasks": [
+       "06-ir-codegen.three-address-control.L1",
+       "06-ir-codegen.three-address-control.L2"
+      ],
+      "door_riddle": [
+       "ch.06-ir-codegen.if-else-labels-edge",
+       "ch.06-ir-codegen.quad-vs-triple-trap"
+      ],
+      "workshop": [
+       "ch.06-ir-codegen.tac-temp-basic",
+       "ch.06-ir-codegen.if-else-labels-edge",
+       "ch.06-ir-codegen.quad-vs-triple-trap",
+       "ch.06-ir-codegen.while-control-trace-exam"
+      ]
+     },
+     "door_rule": {
+      "all_tasks_cleared": true,
+      "riddle_min_correct": 1
+     }
+    },
+    {
+     "room_id": "06-ir-codegen.short-circuit-backpatching",
+     "title_he": "short circuit backpatching",
+     "enter_requires": [
+      "06-ir-codegen.three-address-control"
+     ],
+     "stations": {
+      "learn": [
+       "tb.06-ir-codegen.sc-intuition",
+       "tb.06-ir-codegen.sc-def",
+       "tb.06-ir-codegen.sc-worked"
+      ],
+      "tasks": [
+       "06-ir-codegen.short-circuit-backpatching.L1",
+       "06-ir-codegen.short-circuit-backpatching.L2"
+      ],
+      "door_riddle": [
+       "ch.06-ir-codegen.not-flip-trap"
+      ],
+      "workshop": [
+       "ch.06-ir-codegen.or-labels-basic",
+       "ch.06-ir-codegen.and-fall-edge",
+       "ch.06-ir-codegen.not-flip-trap",
+       "ch.06-ir-codegen.backpatch-lists-exam"
+      ]
+     },
+     "door_rule": {
+      "all_tasks_cleared": true,
+      "riddle_min_correct": 1
+     }
+    },
+    {
+     "room_id": "06-ir-codegen.llvm-ir-terminators",
+     "title_he": "llvm ir terminators",
+     "enter_requires": [
+      "06-ir-codegen.short-circuit-backpatching"
+     ],
+     "stations": {
+      "learn": [
+       "tb.06-ir-codegen.llvm-intuition",
+       "tb.06-ir-codegen.llvm-def",
+       "tb.06-ir-codegen.llvm-worked"
+      ],
+      "tasks": [
+       "06-ir-codegen.llvm-ir-terminators.L1",
+       "06-ir-codegen.llvm-ir-terminators.L2"
+      ],
+      "door_riddle": [
+       "ch.06-ir-codegen.llvm-terminator-trap",
+       "ch.06-ir-codegen.llvm-block-valid-exam"
+      ],
+      "workshop": [
+       "ch.06-ir-codegen.llvm-mem-basic",
+       "ch.06-ir-codegen.llvm-icmp-br-edge",
+       "ch.06-ir-codegen.llvm-terminator-trap",
+       "ch.06-ir-codegen.llvm-block-valid-exam"
+      ]
+     },
+     "door_rule": {
+      "all_tasks_cleared": true,
+      "riddle_min_correct": 1
+     }
+    }
+   ],
+   "guardian": {
+    "challenge_ids": [
+     "ch.06-ir-codegen.sim-short-circuit-fall",
+     "ch.06-ir-codegen.sim-bool-tree-labels",
+     "ch.06-ir-codegen.sim-tac-equiv"
+    ],
+    "pass_rule": "all"
+   },
+   "elevator_unlocks_after": "guardian"
+  },
+  {
+   "floor": 7,
+   "topic_id": "07-runtime-env",
+   "title_he": "סביבת ריצה: Activation Records, Access/Control Links, Display Array ו־Garbage Collection (שבוע 10 בסילבוס 151131)",
+   "title_en": "Run-Time Environment: Stack Frames, Links, Display Array & GC",
+   "place_he": "חדר המכונות",
+   "zone_id": "zone_runtime_tower",
+   "ambient_theme": "graphite_amber_stack",
+   "narrative_he": {
+    "he": "בשבוע 10 של קורס 151131 נלמד כיצד שפות תכנות מנהלות זיכרון בזמן ריצה: מבנה Activation Record (Stack Frame) והיסטים מ־FP (%ebp), הבדל קריטי בין Control Link (דינמי) ל־Access Link (סטטי) בקריאות מקוננות, שימוש ב־Display Array לגישה ב־O(1) למשתנים לא־מקומיים, וניהול זיכרון דינמי ב־Heap כולל משפחות Garbage Collection. הערת השלמה לפער מהשקפים (missing_from_slides — gap.09-activation.display-array): Display Array ו־Static Hierarchy Tree אינם מופיעים במצגת 09-activation.pdf אך נבדקים במבחני 5785/5786 ולכן נלמדים כאן במלואם.",
+    "en_terms": [
+     "Activation Record",
+     "Stack Frame",
+     "FP",
+     "Control Link",
+     "Access Link",
+     "Display Array",
+     "Heap",
+     "Garbage Collection",
+     "Static Hierarchy Tree"
+    ]
+   },
+   "rooms": [
+    {
+     "room_id": "07-runtime-env.activation-records-offsets",
+     "title_he": "activation records offsets",
+     "enter_requires": [],
+     "stations": {
+      "learn": [
+       "tb.07-runtime-env.frame-intuition",
+       "tb.07-runtime-env.frame-def",
+       "tb.07-runtime-env.frame-worked"
+      ],
+      "tasks": [
+       "07-runtime-env.activation-records-offsets.L1",
+       "07-runtime-env.activation-records-offsets.L2"
+      ],
+      "door_riddle": [
+       "ch.07-runtime-env.static-vs-dynamic-edge",
+       "ch.07-runtime-env.caller-vs-callee-trap"
+      ],
+      "workshop": [
+       "ch.07-runtime-env.frame-offsets-basic",
+       "ch.07-runtime-env.static-vs-dynamic-edge",
+       "ch.07-runtime-env.caller-vs-callee-trap",
+       "ch.07-runtime-env.frame-layout-exam"
+      ]
+     },
+     "door_rule": {
+      "all_tasks_cleared": true,
+      "riddle_min_correct": 1
+     }
+    },
+    {
+     "room_id": "07-runtime-env.links-and-display",
+     "title_he": "links and display",
+     "enter_requires": [
+      "07-runtime-env.activation-records-offsets"
+     ],
+     "stations": {
+      "learn": [
+       "tb.07-runtime-env.links-intuition",
+       "tb.07-runtime-env.display-def",
+       "tb.07-runtime-env.display-worked"
+      ],
+      "tasks": [
+       "07-runtime-env.links-and-display.L1",
+       "07-runtime-env.links-and-display.L2"
+      ],
+      "door_riddle": [
+       "ch.07-runtime-env.sibling-link-trap"
+      ],
+      "workshop": [
+       "ch.07-runtime-env.access-hops-basic",
+       "ch.07-runtime-env.sibling-link-trap",
+       "ch.07-runtime-env.display-update-edge",
+       "ch.07-runtime-env.display-trace-exam"
+      ]
+     },
+     "door_rule": {
+      "all_tasks_cleared": true,
+      "riddle_min_correct": 1
+     }
+    },
+    {
+     "room_id": "07-runtime-env.heap-and-gc",
+     "title_he": "heap and gc",
+     "enter_requires": [
+      "07-runtime-env.links-and-display"
+     ],
+     "stations": {
+      "learn": [
+       "tb.07-runtime-env.heap-intuition",
+       "tb.07-runtime-env.gc-def",
+       "tb.07-runtime-env.gc-worked"
+      ],
+      "tasks": [
+       "07-runtime-env.heap-and-gc.L1",
+       "07-runtime-env.heap-and-gc.L2"
+      ],
+      "door_riddle": [
+       "ch.07-runtime-env.rc-cycle-trap",
+       "ch.07-runtime-env.copying-gc-edge"
+      ],
+      "workshop": [
+       "ch.07-runtime-env.leak-vs-dangling-basic",
+       "ch.07-runtime-env.rc-cycle-trap",
+       "ch.07-runtime-env.copying-gc-edge",
+       "ch.07-runtime-env.gc-family-match-exam"
+      ]
+     },
+     "door_rule": {
+      "all_tasks_cleared": true,
+      "riddle_min_correct": 1
+     }
+    }
+   ],
+   "guardian": {
+    "challenge_ids": [
+     "ch.07-runtime-env.sim-access-vs-control",
+     "ch.07-runtime-env.sim-display-lookup",
+     "ch.07-runtime-env.sim-gc-cycle-vs-ms"
+    ],
+    "pass_rule": "all"
+   },
+   "elevator_unlocks_after": "guardian"
+  },
+  {
+   "floor": 8,
+   "topic_id": "08-basic-blocks",
+   "title_he": "ייצור קוד: Basic Blocks, CFG, DAG, Next-Use, Register Allocation ו־Peephole (שבוע 11 בסילבוס 151131)",
+   "title_en": "Code Generation: Basic Blocks, DAG, Next-Use, Graph Coloring & Peephole",
+   "place_he": "מעבדת הרגיסטרים",
+   "zone_id": "zone_codegen_silicon",
+   "ambient_theme": "dark_copper_register_grid",
+   "narrative_he": {
+    "he": "בשבוע 11 של קורס 151131 אנו הופכים IR לקוד מכונה: מחלקים 3AC ל־Basic Blocks לפי Leaders ובונים Control Flow Graph (CFG), בונים Basic Block DAG לביטול ביטויים חוזרים מקומית, מחשבים טבלת Next-Use בסריקה לאחור, מקצים רגיסטרים בעזרת Graph Coloring (כולל Potential vs Actual Spill), ומשפרים קוד IA-32 בעזרת Peephole Matching. הערת השלמה לפערים מהשקפים (missing_from_slides): (1) טבלת Next-Use המלאה (gap.06-codegen.next-use-table, מבחן Fall 26 Q32) ו־(2) הבנייה הקלאסית של Basic Block DAG (gap.08-optimizations.basic-block-dag, מבחן 5785 Q44) אינן מפורטות במלואן בשקפים ולכן נלמדות כאן בצורה שלמה ודטרמיניסטית.",
+    "en_terms": [
+     "IR",
+     "3AC",
+     "Basic Blocks",
+     "Leaders",
+     "Control Flow Graph",
+     "CFG",
+     "DAG",
+     "Next-Use",
+     "Graph Coloring",
+     "Potential",
+     "Actual Spill",
+     "IA-32",
+     "Peephole Matching"
+    ]
+   },
+   "rooms": [
+    {
+     "room_id": "08-basic-blocks.leaders-cfg-dag",
+     "title_he": "leaders cfg dag",
+     "enter_requires": [],
+     "stations": {
+      "learn": [
+       "tb.08-basic-blocks.leaders-intuition",
+       "tb.08-basic-blocks.dag-def",
+       "tb.08-basic-blocks.dag-worked"
+      ],
+      "tasks": [
+       "08-basic-blocks.leaders-cfg-dag.L1",
+       "08-basic-blocks.leaders-cfg-dag.L2"
+      ],
+      "door_riddle": [
+       "ch.08-basic-blocks.after-jump-trap",
+       "ch.08-basic-blocks.dag-overwrite-exam"
+      ],
+      "workshop": [
+       "ch.08-basic-blocks.leaders-basic",
+       "ch.08-basic-blocks.dag-reuse-edge",
+       "ch.08-basic-blocks.after-jump-trap",
+       "ch.08-basic-blocks.dag-overwrite-exam"
+      ]
+     },
+     "door_rule": {
+      "all_tasks_cleared": true,
+      "riddle_min_correct": 1
+     }
+    },
+    {
+     "room_id": "08-basic-blocks.next-use-graph-coloring",
+     "title_he": "next use graph coloring",
+     "enter_requires": [
+      "08-basic-blocks.leaders-cfg-dag"
+     ],
+     "stations": {
+      "learn": [
+       "tb.08-basic-blocks.nextuse-intuition",
+       "tb.08-basic-blocks.gc-def",
+       "tb.08-basic-blocks.gc-worked"
+      ],
+      "tasks": [
+       "08-basic-blocks.next-use-graph-coloring.L1",
+       "08-basic-blocks.next-use-graph-coloring.L2",
+       "08-basic-blocks.next-use-graph-coloring.L3"
+      ],
+      "door_riddle": [
+       "ch.08-basic-blocks.evict-live-trap",
+       "ch.08-basic-blocks.potential-spill-edge"
+      ],
+      "workshop": [
+       "ch.08-basic-blocks.nextuse-basic",
+       "ch.08-basic-blocks.evict-live-trap",
+       "ch.08-basic-blocks.potential-spill-edge",
+       "ch.08-basic-blocks.k-color-trace-exam"
+      ]
+     },
+     "door_rule": {
+      "all_tasks_cleared": true,
+      "riddle_min_correct": 1
+     }
+    },
+    {
+     "room_id": "08-basic-blocks.ia32-peephole",
+     "title_he": "ia32 peephole",
+     "enter_requires": [
+      "08-basic-blocks.next-use-graph-coloring"
+     ],
+     "stations": {
+      "learn": [
+       "tb.08-basic-blocks.ia32-intuition",
+       "tb.08-basic-blocks.peephole-def",
+       "tb.08-basic-blocks.peephole-worked"
+      ],
+      "tasks": [
+       "08-basic-blocks.ia32-peephole.L1",
+       "08-basic-blocks.ia32-peephole.L2"
+      ],
+      "door_riddle": [
+       "ch.08-basic-blocks.lea-vs-mov-trap",
+       "ch.08-basic-blocks.peephole-window-exam"
+      ],
+      "workshop": [
+       "ch.08-basic-blocks.att-order-basic",
+       "ch.08-basic-blocks.peephole-stages-edge",
+       "ch.08-basic-blocks.lea-vs-mov-trap",
+       "ch.08-basic-blocks.peephole-window-exam"
+      ]
+     },
+     "door_rule": {
+      "all_tasks_cleared": true,
+      "riddle_min_correct": 1
+     }
+    }
+   ],
+   "guardian": {
+    "challenge_ids": [
+     "ch.08-basic-blocks.sim-leaders-count",
+     "ch.08-basic-blocks.sim-nextuse-live",
+     "ch.08-basic-blocks.sim-k3-clique"
+    ],
+    "pass_rule": "all"
+   },
+   "elevator_unlocks_after": "guardian"
+  },
+  {
+   "floor": 9,
+   "topic_id": "09-global-opt",
+   "title_he": "אופטימיזציה גלובלית: Data-Flow Analysis, SSA, Dominators ו־LICM (שבועות 12–13 בסילבוס 151131)",
+   "title_en": "Global Optimization: Data-Flow, Fixpoints, SSA, Dominators & LICM",
+   "place_he": "מגדל הניתוח",
+   "zone_id": "zone_lattice_citadel",
+   "ambient_theme": "indigo_crystal_fixpoint",
+   "narrative_he": {
+    "he": "בשבועות 12–13 — שיא הקורס 151131 — אנו מפעילים אנליזות גלובליות על כל ה־CFG: Data-Flow Analysis (Reaching Definitions, Live Variables, Available Expressions) מעל Lattices ו־Kleene Fixpoint, ייצוג SSA עם פונקציות Φ, מציאת Dominators ו־Back Edges, והזזת קוד מחוץ ללולאות (Loop-Invariant Code Motion — LICM) ו־Strength Reduction. הערת מקור (missing_from_slides): כל מושגי הליבה מכוסים ב־07-analysis.pdf (84 עמ') ו־08-optimizations.pdf (61 עמ'), כאשר הפער היחיד הקשור לאופטימיזציות (gap.08-optimizations.basic-block-dag) כבר הושלם בחבילת שבוע 11 (08-basic-blocks).",
+    "en_terms": [
+     "CFG",
+     "Data-Flow Analysis",
+     "Reaching Definitions",
+     "Live Variables",
+     "Available Expressions",
+     "Lattices",
+     "Kleene Fixpoint",
+     "SSA",
+     "Dominators",
+     "Back Edges",
+     "Loop-Invariant Code Motion",
+     "LICM",
+     "Strength Reduction"
+    ]
+   },
+   "rooms": [
+    {
+     "room_id": "09-global-opt.dataflow-fixpoint",
+     "title_he": "dataflow fixpoint",
+     "enter_requires": [],
+     "stations": {
+      "learn": [
+       "tb.09-global-opt.df-intuition",
+       "tb.09-global-opt.df-def",
+       "tb.09-global-opt.df-worked"
+      ],
+      "tasks": [
+       "09-global-opt.dataflow-fixpoint.L1",
+       "09-global-opt.dataflow-fixpoint.L2"
+      ],
+      "door_riddle": [
+       "ch.09-global-opt.avail-expr-init-trap",
+       "ch.09-global-opt.kleene-lattice-exam"
+      ],
+      "workshop": [
+       "ch.09-global-opt.reaching-defs-basic",
+       "ch.09-global-opt.liveness-selfref-trap",
+       "ch.09-global-opt.avail-expr-init-trap",
+       "ch.09-global-opt.kleene-lattice-exam"
+      ]
+     },
+     "door_rule": {
+      "all_tasks_cleared": true,
+      "riddle_min_correct": 1
+     }
+    },
+    {
+     "room_id": "09-global-opt.ssa-and-cse",
+     "title_he": "ssa and cse",
+     "enter_requires": [
+      "09-global-opt.dataflow-fixpoint"
+     ],
+     "stations": {
+      "learn": [
+       "tb.09-global-opt.ssa-intuition",
+       "tb.09-global-opt.ssa-def",
+       "tb.09-global-opt.cse-worked"
+      ],
+      "tasks": [
+       "09-global-opt.ssa-and-cse.L1",
+       "09-global-opt.ssa-and-cse.L2"
+      ],
+      "door_riddle": [
+       "ch.09-global-opt.ssa-alias-edge",
+       "ch.09-global-opt.ssa-benefits-exam"
+      ],
+      "workshop": [
+       "ch.09-global-opt.ssa-branch-phi-basic",
+       "ch.09-global-opt.ssa-alias-edge",
+       "ch.09-global-opt.cse-dag-trap",
+       "ch.09-global-opt.ssa-benefits-exam"
+      ]
+     },
+     "door_rule": {
+      "all_tasks_cleared": true,
+      "riddle_min_correct": 1
+     }
+    },
+    {
+     "room_id": "09-global-opt.dominators-licm-loops",
+     "title_he": "dominators licm loops",
+     "enter_requires": [
+      "09-global-opt.ssa-and-cse"
+     ],
+     "stations": {
+      "learn": [
+       "tb.09-global-opt.dom-intuition",
+       "tb.09-global-opt.licm-def",
+       "tb.09-global-opt.licm-worked"
+      ],
+      "tasks": [
+       "09-global-opt.dominators-licm-loops.L1",
+       "09-global-opt.dominators-licm-loops.L2"
+      ],
+      "door_riddle": [
+       "ch.09-global-opt.back-edge-edge",
+       "ch.09-global-opt.licm-zero-trip-trap"
+      ],
+      "workshop": [
+       "ch.09-global-opt.dominators-basic",
+       "ch.09-global-opt.back-edge-edge",
+       "ch.09-global-opt.licm-zero-trip-trap",
+       "ch.09-global-opt.strength-reduction-exam"
+      ]
+     },
+     "door_rule": {
+      "all_tasks_cleared": true,
+      "riddle_min_correct": 1
+     }
+    }
+   ],
+   "guardian": {
+    "challenge_ids": [
+     "ch.09-global-opt.sim-avail-expr-cfg",
+     "ch.09-global-opt.sim-liveness-graph-color",
+     "ch.09-global-opt.sim-licm-dominance"
+    ],
+    "pass_rule": "all"
+   },
+   "elevator_unlocks_after": "guardian"
+  },
+  {
+   "floor": 10,
+   "topic_id": "10-memory-oop",
+   "title_he": "זיכרון דינמי ו־Object Oriented",
+   "title_en": "Memory Management and OOP",
+   "place_he": "הכספת",
+   "zone_id": "zone_heap_vault",
+   "ambient_theme": "deep_vault_teal",
+   "narrative_he": {
+    "he": "בקומת הכספת אובייקטים נולדים, מתים ונשכחים. נקו את ה־Heap, בנו Dispatch Vectors ודאגו ש־Exception ימצא את ה־Handler שלו.",
+    "en_terms": [
+     "Heap",
+     "Dispatch Vectors",
+     "Exception",
+     "Handler"
+    ]
+   },
+   "rooms": [
+    {
+     "room_id": "10-memory-oop.manual-and-gc",
+     "title_he": "manual and gc",
+     "enter_requires": [],
+     "stations": {
+      "learn": [
+       "tb.10-memory-oop.manual-and-gc-intro",
+       "tb.10-memory-oop.manual-and-gc-def",
+       "tb.10-memory-oop.manual-and-gc-worked"
+      ],
+      "tasks": [
+       "10-memory-oop.manual-and-gc.L1",
+       "10-memory-oop.manual-and-gc.L2"
+      ],
+      "door_riddle": [
+       "ch.10-memory-oop.manual-and-gc-q1",
+       "ch.10-memory-oop.manual-and-gc-q2"
+      ],
+      "workshop": [
+       "ch.10-memory-oop.manual-and-gc-bugs",
+       "ch.10-memory-oop.manual-and-gc-reach",
+       "ch.10-memory-oop.manual-and-gc-rc",
+       "ch.10-memory-oop.manual-and-gc-families",
+       "ch.10-memory-oop.manual-and-gc-q1",
+       "ch.10-memory-oop.manual-and-gc-q2"
+      ]
+     },
+     "door_rule": {
+      "all_tasks_cleared": true,
+      "riddle_min_correct": 1
+     }
+    },
+    {
+     "room_id": "10-memory-oop.objects-and-dispatch",
+     "title_he": "objects and dispatch",
+     "enter_requires": [
+      "10-memory-oop.manual-and-gc"
+     ],
+     "stations": {
+      "learn": [
+       "tb.10-memory-oop.objects-and-dispatch-intro",
+       "tb.10-memory-oop.objects-and-dispatch-def",
+       "tb.10-memory-oop.objects-and-dispatch-worked"
+      ],
+      "tasks": [
+       "10-memory-oop.objects-and-dispatch.L1",
+       "10-memory-oop.objects-and-dispatch.L2"
+      ],
+      "door_riddle": [
+       "ch.10-memory-oop.objects-and-dispatch-static",
+       "ch.10-memory-oop.objects-and-dispatch-call"
+      ],
+      "workshop": [
+       "ch.10-memory-oop.objects-and-dispatch-table",
+       "ch.10-memory-oop.objects-and-dispatch-fields",
+       "ch.10-memory-oop.objects-and-dispatch-static",
+       "ch.10-memory-oop.objects-and-dispatch-call"
+      ]
+     },
+     "door_rule": {
+      "all_tasks_cleared": true,
+      "riddle_min_correct": 1
+     }
+    },
+    {
+     "room_id": "10-memory-oop.oop-generics-exceptions",
+     "title_he": "oop generics exceptions",
+     "enter_requires": [
+      "10-memory-oop.objects-and-dispatch"
+     ],
+     "stations": {
+      "learn": [
+       "tb.10-memory-oop.oop-generics-exceptions-intro",
+       "tb.10-memory-oop.oop-generics-exceptions-def",
+       "tb.10-memory-oop.oop-generics-exceptions-worked"
+      ],
+      "tasks": [
+       "10-memory-oop.oop-generics-exceptions.L1",
+       "10-memory-oop.oop-generics-exceptions.L2"
+      ],
+      "door_riddle": [
+       "ch.10-memory-oop.oop-generics-exceptions-try-cost"
+      ],
+      "workshop": [
+       "ch.10-memory-oop.oop-generics-exceptions-impl",
+       "ch.10-memory-oop.oop-generics-exceptions-bounds",
+       "ch.10-memory-oop.oop-generics-exceptions-try-cost",
+       "ch.10-memory-oop.oop-generics-exceptions-unwind"
+      ]
+     },
+     "door_rule": {
+      "all_tasks_cleared": true,
+      "riddle_min_correct": 1
+     }
+    }
+   ],
+   "guardian": {
+    "challenge_ids": [
+     "ch.10-memory-oop.sim-gc-graph",
+     "ch.10-memory-oop.sim-override",
+     "ch.10-memory-oop.sim-checks"
+    ],
+    "pass_rule": "all"
+   },
+   "elevator_unlocks_after": "guardian"
+  }
+ ],
+ "exam_floor": {
+  "floor": 11,
+  "title_he": "הפנטהאוז: אולם המבחנים",
+  "place_he": "אולם המבחנים",
+  "requires": "all_floor_guardians_cleared",
+  "wings": [
+   {
+    "id": "wing.speed",
+    "title_he": "ריצת מהירות",
+    "kind": "timed_quiz",
+    "pool": [
+     "ch.05-semantic-sdt.shadowing-cleanup-trap",
+     "ch.08-basic-blocks.dag-overwrite-exam",
+     "ch.03-ll-parsing.empty-cells-exam",
+     "ch.03-ll-parsing.acceptable-set-trap",
+     "ch.02-recursive-descent.backtracking-trap",
+     "ch.10-memory-oop.objects-and-dispatch-call",
+     "ch.03-ll-parsing.follow-no-eps-trap",
+     "ch.03-ll-parsing.pda-exam",
+     "ch.10-memory-oop.objects-and-dispatch-static",
+     "ch.05-semantic-sdt.subtyping-upcast-exam",
+     "ch.09-global-opt.kleene-lattice-exam",
+     "ch.10-memory-oop.manual-and-gc-q2",
+     "ch.07-runtime-env.caller-vs-callee-trap",
+     "ch.02-recursive-descent.height-exam",
+     "ch.00-intro.pipeline-and-errors-unterminated",
+     "ch.04-lr-parsing.lalr-state-count-exam",
+     "ch.04-lr-parsing.reduce-pop-trap",
+     "ch.03-ll-parsing.follow-exam",
+     "ch.05-semantic-sdt.marker-conflict-exam",
+     "ch.08-basic-blocks.peephole-window-exam",
+     "ch.10-memory-oop.oop-generics-exceptions-try-cost",
+     "ch.06-ir-codegen.not-flip-trap",
+     "ch.08-basic-blocks.evict-live-trap",
+     "ch.04-lr-parsing.left-rec-lr-exam",
+     "ch.00-intro.compiler-vs-interpreter-zero",
+     "ch.06-ir-codegen.llvm-block-valid-exam",
+     "ch.04-lr-parsing.epsilon-item-trap",
+     "ch.06-ir-codegen.llvm-terminator-trap",
+     "ch.02-recursive-descent.assoc-trap",
+     "ch.07-runtime-env.rc-cycle-trap",
+     "ch.09-global-opt.ssa-benefits-exam",
+     "ch.06-ir-codegen.quad-vs-triple-trap",
+     "ch.01-lexical.subset-dfa-trap",
+     "ch.00-intro.compiler-vs-interpreter-why-ir",
+     "ch.03-ll-parsing.conflict-trap",
+     "ch.07-runtime-env.sibling-link-trap",
+     "ch.10-memory-oop.manual-and-gc-q1",
+     "ch.08-basic-blocks.lea-vs-mov-trap",
+     "ch.05-semantic-sdt.right-sibling-trap",
+     "ch.01-lexical.backtrack-to-last-accept-trap",
+     "ch.08-basic-blocks.after-jump-trap",
+     "ch.01-lexical.regex-limit-trap",
+     "ch.01-lexical.regex-comment-trap",
+     "ch.09-global-opt.licm-zero-trip-trap",
+     "ch.05-semantic-sdt.lvalue-rvalue-trap",
+     "ch.02-recursive-descent.indirect-lr-trap",
+     "ch.04-lr-parsing.lalr-merge-trap"
+    ],
+    "draw": 20,
+    "minutes": 30,
+    "hints": false,
+    "note_he": "שאלות מלכודת ורמת מבחן, מעורבבות מכל הקומות."
+   },
+   {
+    "id": "wing.rematch",
+    "title_he": "הזקיפים חוזרים",
+    "kind": "timed_levels",
+    "level_ids": [
+     "00-intro.pipeline-and-errors.L2",
+     "01-lexical.tokens-and-regex.L2",
+     "02-recursive-descent.left-recursion-and-factoring.L2",
+     "03-ll-parsing.pda-and-error-recovery.L2",
+     "04-lr-parsing.slr-tables-and-trace.L2",
+     "05-semantic-sdt.type-checking-subtyping.L2",
+     "06-ir-codegen.three-address-control.L2",
+     "07-runtime-env.links-and-display.L2",
+     "08-basic-blocks.next-use-graph-coloring.L3",
+     "09-global-opt.ssa-and-cse.L2",
+     "10-memory-oop.oop-generics-exceptions.L2"
+    ],
+    "minutes": 60,
+    "hints": false,
+    "note_he": "השלב הקשה ביותר של כל קומה, בלי רמזים."
+   },
+   {
+    "id": "wing.final",
+    "title_he": "המבחן הגדול",
+    "kind": "mock_exam",
+    "parts": [
+     "wing.speed",
+     "wing.rematch"
+    ],
+    "weights": {
+     "wing.speed": 0.4,
+     "wing.rematch": 0.6
+    },
+    "pass_percent": 70,
+    "note_he": "ציון משוקלל ודוח נושאים חלשים; כל נושא חלש שולח חזרה לחדר הרלוונטי."
+   }
+  ],
+  "exam_sources": [
+   "CompFall26B_0.pdf",
+   "CompEnFall26B_0.pdf",
+   "Term A - form 0.pdf"
+  ],
+  "weak_topic_report": true
+ }
+}

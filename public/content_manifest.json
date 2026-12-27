@@ -1,0 +1,158 @@
+{
+  "manifest_version": "1.0.0",
+  "project": "Compiler Quest (Course 151131 — Jerusalem College of Technology)",
+  "generated_at": "2026-12-24",
+  "ui_direction": "rtl",
+  "technical_terms_language": "en",
+  "handoff_status": "READY_FOR_PROTOTYPE_PENDING_HUMAN_CONTENT_REVIEW",
+  "source_of_truth_files": [
+    "README.md",
+    "curriculum/coverage_matrix.json",
+    "curriculum/syllabus.json",
+    "game/building.json",
+    "game/levels.json",
+    "qa/validation_report.md",
+    "schemas/coverage_matrix.schema.json",
+    "schemas/lesson_pack.schema.json",
+    "schemas/syllabus.schema.json",
+    "schemas/types.ts",
+    "sources/manifest.json",
+    "tools/build_game.py",
+    "tools/engines.py",
+    "tools/validate.py"
+  ],
+  "primary_packs": [
+    {
+      "order": 0,
+      "topic_id": "00-intro",
+      "file": "curriculum/packs/lesson_pack_00-intro.json",
+      "qa_report": "qa/validation_report.md",
+      "qa_status": "AUTOMATED_CHECKS_PASS_PARTIAL",
+      "teaching_blocks": 6,
+      "challenges": 11,
+      "challenge_minutes": 44
+    },
+    {
+      "order": 1,
+      "topic_id": "01-lexical",
+      "file": "curriculum/packs/lesson_pack_01-lexical.json",
+      "qa_report": "qa/validation_report.md",
+      "qa_status": "AUTOMATED_CHECKS_PASS_PARTIAL",
+      "teaching_blocks": 11,
+      "challenges": 16,
+      "challenge_minutes": 69
+    },
+    {
+      "order": 2,
+      "topic_id": "02-recursive-descent",
+      "file": "curriculum/packs/lesson_pack_02-recursive-descent.json",
+      "qa_report": "qa/validation_report.md",
+      "qa_status": "AUTOMATED_CHECKS_PASS_PARTIAL",
+      "teaching_blocks": 10,
+      "challenges": 15,
+      "challenge_minutes": 64
+    },
+    {
+      "order": 3,
+      "topic_id": "03-ll-parsing",
+      "file": "curriculum/packs/lesson_pack_03-ll-parsing.json",
+      "qa_report": "qa/validation_report.md",
+      "qa_status": "AUTOMATED_CHECKS_PASS_PARTIAL",
+      "teaching_blocks": 9,
+      "challenges": 15,
+      "challenge_minutes": 68
+    },
+    {
+      "order": 4,
+      "topic_id": "04-lr-parsing",
+      "file": "curriculum/packs/lesson_pack_04-lr-parsing.json",
+      "qa_report": "qa/validation_report.md",
+      "qa_status": "AUTOMATED_CHECKS_PASS_PARTIAL",
+      "teaching_blocks": 9,
+      "challenges": 15,
+      "challenge_minutes": 68
+    },
+    {
+      "order": 5,
+      "topic_id": "05-semantic-sdt",
+      "file": "curriculum/packs/lesson_pack_05-semantic-sdt.json",
+      "qa_report": "qa/validation_report.md",
+      "qa_status": "AUTOMATED_CHECKS_PASS_PARTIAL",
+      "teaching_blocks": 9,
+      "challenges": 15,
+      "challenge_minutes": 63
+    },
+    {
+      "order": 6,
+      "topic_id": "06-ir-codegen",
+      "file": "curriculum/packs/lesson_pack_06-ir-codegen.json",
+      "qa_report": "qa/validation_report.md",
+      "qa_status": "AUTOMATED_CHECKS_PASS_PARTIAL",
+      "teaching_blocks": 9,
+      "challenges": 15,
+      "challenge_minutes": 64
+    },
+    {
+      "order": 7,
+      "topic_id": "07-runtime-env",
+      "file": "curriculum/packs/lesson_pack_07-runtime-env.json",
+      "qa_report": "qa/validation_report.md",
+      "qa_status": "AUTOMATED_CHECKS_PASS_PARTIAL",
+      "teaching_blocks": 9,
+      "challenges": 15,
+      "challenge_minutes": 62
+    },
+    {
+      "order": 8,
+      "topic_id": "08-basic-blocks",
+      "file": "curriculum/packs/lesson_pack_08-basic-blocks.json",
+      "qa_report": "qa/validation_report.md",
+      "qa_status": "AUTOMATED_CHECKS_PASS_PARTIAL",
+      "teaching_blocks": 9,
+      "challenges": 15,
+      "challenge_minutes": 63
+    },
+    {
+      "order": 9,
+      "topic_id": "09-global-opt",
+      "file": "curriculum/packs/lesson_pack_09-global-opt.json",
+      "qa_report": "qa/validation_report.md",
+      "qa_status": "AUTOMATED_CHECKS_PASS_PARTIAL",
+      "teaching_blocks": 9,
+      "challenges": 15,
+      "challenge_minutes": 62
+    },
+    {
+      "order": 10,
+      "topic_id": "10-memory-oop",
+      "file": "curriculum/packs/lesson_pack_10-memory-oop.json",
+      "qa_report": "qa/validation_report.md",
+      "qa_status": "AUTOMATED_CHECKS_PASS_PARTIAL",
+      "teaching_blocks": 9,
+      "challenges": 17,
+      "challenge_minutes": 66
+    }
+  ],
+  "legacy_superseded_packs": [
+    {
+      "topic_id": "02-parsing-topdown",
+      "file": "curriculum/packs/lesson_pack_02-parsing-topdown.json",
+      "qa_report": null,
+      "status": "SUPERSEDED_BY_MODULAR_SPLIT",
+      "superseded_by": [
+        "curriculum/packs/lesson_pack_02-recursive-descent.json",
+        "curriculum/packs/lesson_pack_03-ll-parsing.json"
+      ],
+      "teaching_blocks": 15,
+      "challenges": 19,
+      "challenge_minutes": 83,
+      "builder_instruction": "Do NOT load in the main campaign alongside 02-recursive-descent and 03-ll-parsing (would duplicate 6 concepts and 4 traps). Mount only as an optional extra-practice archive."
+    }
+  ],
+  "deferred_topics_not_yet_generated": [],
+  "totals": {
+    "teaching_blocks": 99,
+    "challenges": 164,
+    "game_levels": 65
+  }
+}

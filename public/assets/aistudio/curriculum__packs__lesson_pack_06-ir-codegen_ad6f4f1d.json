@@ -1,0 +1,1790 @@
+{
+  "schema_version": "1.0.0",
+  "topic_id": "06-ir-codegen",
+  "title_he": "ייצור קוד ביניים: 3AC, Short-Circuit, Backpatching ו־LLVM IR (שבועות 8–9 בסילבוס 151131)",
+  "title_en": "Intermediate-Code Generation: 3AC, Short-Circuit, Backpatching & LLVM IR",
+  "ui_direction": "rtl",
+  "technical_terms_language": "en",
+  "intro_scene_3d": {
+    "zone_id": "zone_ir_conduit",
+    "ambient_theme": "cobalt_wireframe_foundry",
+    "narrative_he": {
+      "he": "בשבועות 8–9 של קורס 151131 אנו מתרגמים עצי AST ל־IR (Intermediate Representation): Three-Address Code (3AC) עם Quadruples ו־Triples, משפטי בקרת זרימה (if, if-else, while), Short-Circuit Evaluation עם תוויות trueLabel/falseLabel ו־Backpatching, ו־LLVM IR עם דרישת Terminator מפורש בכל Basic Block. הערת מקור (missing_from_slides — gap.05-intermediate.fall-through-label): המושג של תווית fall (fall-through) לחיסכון בקפיצות ב־Short-Circuit אינו מופיע בשם מפורש ב־05-intermediate.pdf אך נבדק ישירות במבחנים 5785/5786 (שאלה Q29) ולכן משולב כאן במודול ההוראה.",
+      "en_terms": [
+        "AST",
+        "IR",
+        "Intermediate Representation",
+        "Three-Address Code",
+        "3AC",
+        "Quadruples",
+        "Triples",
+        "Short-Circuit Evaluation",
+        "trueLabel/falseLabel",
+        "Backpatching",
+        "LLVM IR",
+        "Terminator",
+        "Basic Block",
+        "fall",
+        "fall-through"
+      ]
+    }
+  },
+  "subtopic_modules": [
+    {
+      "subtopic_id": "06-ir-codegen.three-address-control",
+      "unlock_requires": [],
+      "teaching_module": [
+        {
+          "id": "tb.06-ir-codegen.tac-intuition",
+          "order": 1,
+          "kind": "intuition",
+          "title_he": "למה צריך IR ומהו Three-Address Code (3AC)?",
+          "title_en": "Intuition: Neutral IR & Three-Address Code",
+          "content": {
+            "he": "IR הוא ייצוג ניטרלי בין ה־Front-End ל־Back-End שמאפשר לתמוך בכמה שפות מקור וכמה ארכיטקטורות יעד. ב־Three-Address Code כל הוראה פועלת על לכל היותר שלוש כתובות (תוצאה + שני אופרנדים), ולכן ביטויים מורכבים מתפרקים למשתני ביניים (temporaries) כגון t1, t2.",
+            "en_terms": [
+              "IR",
+              "Front-End",
+              "Back-End",
+              "Three-Address Code",
+              "temporaries"
+            ]
+          },
+          "linked_concepts": [
+            "c.05-intermediate.3ac-control"
+          ],
+          "slide_refs": [
+            {
+              "file": "05-intermediate.pdf",
+              "pdf_pages": [
+                4,
+                5,
+                6,
+                7,
+                8,
+                9
+              ],
+              "section_title": "IR & Three-Address Code"
+            }
+          ]
+        },
+        {
+          "id": "tb.06-ir-codegen.quad-def",
+          "order": 2,
+          "kind": "formal_definition",
+          "title_he": "Quadruples מול Triples ותרגום בקרת זרימה ב־3AC",
+          "title_en": "Formal Representation: Quadruples, Triples & Control Flow",
+          "content": {
+            "he": "Quadruple שומר 4 שדות (op, arg1, arg2, result) ולכן ניתן להזיז הוראות בקלות בזמן אופטימיזציה. Triple שומר 3 שדות (op, arg1, arg2) ומפנה לתוצאות לפי אינדקס ההוראה — חוסך מקום, אך הזזת הוראה מחייבת עדכון הפניות. בקרת זרימה מתורגמת באמצעות קפיצות מותנות ובלתי מותנות (ifFalse / goto).",
+            "en_terms": [
+              "Quadruple",
+              "Triple"
+            ]
+          },
+          "en_definition_box": "Quadruple: (op, arg1, arg2, result). Triple: (op, arg1, arg2) referenced by row index (i). if E then S1: E.code || 'ifFalse E.var goto L_end' || S1.code || 'L_end:'. while E do S1: 'L_start:' || E.code || 'ifFalse E.var goto L_end' || S1.code || 'goto L_start' || 'L_end:'.",
+          "linked_concepts": [
+            "c.05-intermediate.3ac-control"
+          ],
+          "slide_refs": [
+            {
+              "file": "05-intermediate.pdf",
+              "pdf_pages": [
+                12,
+                15,
+                16,
+                18,
+                19,
+                20
+              ],
+              "section_title": "Creating 3AC: Expressions & Control Statements"
+            }
+          ]
+        },
+        {
+          "id": "tb.06-ir-codegen.while-worked",
+          "order": 3,
+          "kind": "worked_example",
+          "title_he": "דוגמה פתורה: תרגום while (a < b) do x := x + 1 ל־3AC",
+          "title_en": "Worked Example: 3AC While-Loop Translation",
+          "content": {
+            "he": "נראה את שתי תוויות הבקרה ההכרחיות בלולאת while: תווית חזרה (L_start) ותווית יציאה (L_end).",
+            "en_terms": [
+              "while"
+            ]
+          },
+          "worked_steps": [
+            {
+              "step_num": 1,
+              "state_ltr": "L_start: t1 := a < b",
+              "explanation": {
+                "he": "חישוב התנאי נמצא תמיד מתחת לתווית L_start כדי להיבדק מחדש בכל איטרציה.",
+                "en_terms": []
+              }
+            },
+            {
+              "step_num": 2,
+              "state_ltr": "ifFalse t1 goto L_end",
+              "explanation": {
+                "he": "אם התנאי שקר, קופצים ישירות אל אחרי גוף הלולאה.",
+                "en_terms": []
+              }
+            },
+            {
+              "step_num": 3,
+              "state_ltr": "t2 := x + 1 ; x := t2 ; goto L_start ; L_end:",
+              "explanation": {
+                "he": "בסוף הגוף חוזרים ב־goto מוחלט ל־L_start, ו־L_end מסמנת את ההמשך.",
+                "en_terms": [
+                  "goto"
+                ]
+              }
+            }
+          ],
+          "linked_concepts": [
+            "c.05-intermediate.3ac-control"
+          ],
+          "slide_refs": [
+            {
+              "file": "05-intermediate.pdf",
+              "pdf_pages": [
+                18,
+                19,
+                20
+              ],
+              "section_title": "Control Flow Statements in 3AC"
+            }
+          ]
+        }
+      ],
+      "challenges": [
+        {
+          "id": "ch.06-ir-codegen.tac-temp-basic",
+          "subtopic_id": "06-ir-codegen.three-address-control",
+          "order": 1,
+          "tier": "basic",
+          "interaction_type": "set_builder",
+          "prompt": {
+            "he": "בפירוק הביטוי a := b + c * d ל־3AC (כפל קודם לחיבור), מהן שתי הוראות החישוב המינימליות למשתנים הזמניים t1 ו־t2?",
+            "en_terms": [
+              "3AC"
+            ],
+            "ltr_block": "source: a := b + c * d\nformat: key='temps', values without spaces (e.g. t1:=c*d); keep source operand order (left-to-right)"
+          },
+          "hints": [
+            {
+              "he": "איזה אופרטור קודם?",
+              "en_terms": []
+            },
+            {
+              "he": "לתוצאה של כל פעולה יש משתנה זמני משלה.",
+              "en_terms": []
+            }
+          ],
+          "solution_walkthrough": [
+            {
+              "he": "t1 := c * d ; t2 := b + t1 ; a := t2 — בדיוק שלוש כתובות בכל הוראה.",
+              "en_terms": []
+            }
+          ],
+          "grading": {
+            "engine": "set_map_exact",
+            "canonical_sets": {
+              "temps": [
+                "t1:=c*d",
+                "t2:=b+t1"
+              ]
+            },
+            "order_sensitive": false,
+            "epsilon_symbol": "ε",
+            "eof_symbol": "$"
+          },
+          "linked_concepts": [
+            "c.05-intermediate.3ac-control"
+          ],
+          "linked_traps": [],
+          "exam_refs": [],
+          "xp_reward": 25,
+          "estimated_minutes": 3,
+          "given_artifact_ltr": "answer keys: temps"
+        },
+        {
+          "id": "ch.06-ir-codegen.if-else-labels-edge",
+          "subtopic_id": "06-ir-codegen.three-address-control",
+          "order": 2,
+          "tier": "edge_case",
+          "interaction_type": "single_choice",
+          "prompt": {
+            "he": "בתרגום if E then S1 else S2 ל־3AC, מדוע חייבים להוסיף goto L_end בסוף הענף S1?",
+            "en_terms": [
+              "3AC",
+              "goto"
+            ]
+          },
+          "options": [
+            {
+              "id": "a",
+              "label": {
+                "he": "כדי ש־S1 לא ימשיך (fall-through) לתוך S2.",
+                "en_terms": [
+                  "S1",
+                  "fall-through)",
+                  "S2"
+                ]
+              }
+            },
+            {
+              "id": "b",
+              "label": {
+                "he": "כדי לחזור ולבדוק שוב את התנאי E אחרי S1.",
+                "en_terms": [
+                  "E",
+                  "S1"
+                ]
+              }
+            },
+            {
+              "id": "c",
+              "label": {
+                "he": "כדי לשחרר את המשתנים הזמניים ששימשו את E.",
+                "en_terms": [
+                  "E"
+                ]
+              }
+            },
+            {
+              "id": "d",
+              "label": {
+                "he": "כדי לסמן לאופטימייזר ש־S2 הוא קוד מת.",
+                "en_terms": [
+                  "S2"
+                ]
+              }
+            }
+          ],
+          "hints": [
+            {
+              "he": "הקוד של S2 ממוקם ברצף הזיכרון מיד אחרי S1.",
+              "en_terms": []
+            },
+            {
+              "he": "בלי קפיצה בלתי מותנית, שני הענפים ירוצו כשהתנאי אמת!",
+              "en_terms": []
+            }
+          ],
+          "solution_walkthrough": [
+            {
+              "he": "goto L_end מדלג מעל ענף ה־else ומבטיח שרק ענף אחד יבוצע.",
+              "en_terms": [
+                "goto",
+                "else"
+              ]
+            },
+            {
+              "he": "כדי למנוע גלישה (fall-through) לתוך הקוד של S2 אחרי ש־S1 הסתיים.",
+              "en_terms": [
+                "fall-through"
+              ]
+            }
+          ],
+          "grading": {
+            "engine": "choice_exact",
+            "correct_option_ids": [
+              "a"
+            ],
+            "distractor_explanations": {
+              "b": {
+                "he": "חזרה לבדיקת E היא תכונה של while, לא של if-else.",
+                "en_terms": [
+                  "while",
+                  "if-else"
+                ]
+              },
+              "c": {
+                "he": "goto הוא הוראת בקרת זרימה בלבד.",
+                "en_terms": [
+                  "goto"
+                ]
+              },
+              "d": {
+                "he": "ה־goto אינו סימון: בלי הקפיצה S2 היה רץ אחרי S1.",
+                "en_terms": [
+                  "goto",
+                  "S2",
+                  "S1"
+                ]
+              }
+            }
+          },
+          "linked_concepts": [
+            "c.05-intermediate.3ac-control"
+          ],
+          "linked_traps": [],
+          "exam_refs": [],
+          "xp_reward": 35,
+          "estimated_minutes": 4
+        },
+        {
+          "id": "ch.06-ir-codegen.quad-vs-triple-trap",
+          "subtopic_id": "06-ir-codegen.three-address-control",
+          "order": 3,
+          "tier": "trap",
+          "interaction_type": "single_choice",
+          "prompt": {
+            "he": "מלכודת אופטימיזציית IR: איזה ייצוג קל יותר להזזת הוראות (code motion) בזמן אופטימיזציה ומדוע?",
+            "en_terms": [
+              "IR",
+              "code motion"
+            ]
+          },
+          "options": [
+            {
+              "id": "a",
+              "label": {
+                "he": "Triples, כי האינדקסים אינם משתנים כשמזיזים קוד.",
+                "en_terms": [
+                  "Triples"
+                ]
+              }
+            },
+            {
+              "id": "b",
+              "label": {
+                "he": "Triples, כי יש בהם פחות שדות לעדכן בכל הוראה.",
+                "en_terms": [
+                  "Triples"
+                ]
+              }
+            },
+            {
+              "id": "c",
+              "label": {
+                "he": "Quadruples, כי לתוצאות יש שמות מפורשים.",
+                "en_terms": [
+                  "Quadruples"
+                ]
+              }
+            },
+            {
+              "id": "d",
+              "label": {
+                "he": "שניהם שווים, כי שניהם מפנים לתוצאות לפי שם.",
+                "en_terms": []
+              }
+            }
+          ],
+          "hints": [
+            {
+              "he": "ב־Triple, אם הוראה (2) מצביעה לתוצאה (1) ומזיזים את (1), האינדקס נשבר.",
+              "en_terms": [
+                "Triple"
+              ]
+            },
+            {
+              "he": "ב־Quadruple, השם t1 נשאר תקף בכל מיקום חדש.",
+              "en_terms": [
+                "Quadruple"
+              ]
+            }
+          ],
+          "solution_walkthrough": [
+            {
+              "he": "Quadruples מנותקים ממיקום השורה ולכן נוחים הרבה יותר ל־reordering ואופטימיזציות.",
+              "en_terms": [
+                "Quadruples",
+                "reordering"
+              ]
+            },
+            {
+              "he": "Quadruples — כי הפניות לתוצאות הן בשמות זמניים מפורשים (result) ולא לפי אינדקס שורה.",
+              "en_terms": [
+                "Quadruples",
+                "result"
+              ]
+            }
+          ],
+          "grading": {
+            "engine": "choice_exact",
+            "correct_option_ids": [
+              "c"
+            ],
+            "distractor_explanations": {
+              "a": {
+                "he": "להפך — הזזת הוראה שוברת אינדקסים ב־Triples.",
+                "en_terms": [
+                  "Triples"
+                ]
+              },
+              "b": {
+                "he": "מספר השדות אינו העניין; ב־Triples ההפניות תלויות במיקום ההוראה.",
+                "en_terms": [
+                  "Triples"
+                ]
+              },
+              "d": {
+                "he": "ההבדל המרכזי הוא הפניה בשם מול הפניה באינדקס.",
+                "en_terms": []
+              }
+            }
+          },
+          "linked_concepts": [
+            "c.05-intermediate.3ac-control"
+          ],
+          "linked_traps": [],
+          "exam_refs": [],
+          "xp_reward": 35,
+          "estimated_minutes": 4
+        },
+        {
+          "id": "ch.06-ir-codegen.while-control-trace-exam",
+          "subtopic_id": "06-ir-codegen.three-address-control",
+          "order": 4,
+          "tier": "exam_level",
+          "interaction_type": "trace_stepper",
+          "prompt": {
+            "he": "עקוב אחר סדר הרצת ההוראות בקוד 3AC של לולאת while כאשר בתחילה i = 0 (השאר stack כ־i=<val> ו־input כ־label).",
+            "en_terms": [
+              "3AC",
+              "while"
+            ],
+            "ltr_block": "L1: t1 := i < 1\n    ifFalse t1 goto L2\n    i := i + 1\n    goto L1\nL2: halt\nformat: stack='i=<val>' input='<label>' action='cond_true|inc_goto_L1|cond_false|halt'"
+          },
+          "hints": [
+            {
+              "he": "באיטרציה הראשונה i=0 לכן t1=true ו־i גדל ל־1.",
+              "en_terms": []
+            },
+            {
+              "he": "באיטרציה השנייה i=1 לכן t1=false וקופצים ל־L2.",
+              "en_terms": []
+            }
+          ],
+          "solution_walkthrough": [
+            {
+              "he": "L1(i=0) -> body(i=1) -> L1(i=1) -> L2(halt).",
+              "en_terms": []
+            }
+          ],
+          "grading": {
+            "engine": "trace_exact",
+            "expected_steps": [
+              {
+                "stack": "i=0",
+                "input": "L1",
+                "action": "cond_true"
+              },
+              {
+                "stack": "i=1",
+                "input": "body",
+                "action": "inc_goto_L1"
+              },
+              {
+                "stack": "i=1",
+                "input": "L1",
+                "action": "cond_false"
+              },
+              {
+                "stack": "i=1",
+                "input": "L2",
+                "action": "halt"
+              }
+            ],
+            "ignore_whitespace": true
+          },
+          "linked_concepts": [
+            "c.05-intermediate.3ac-control"
+          ],
+          "linked_traps": [],
+          "exam_refs": [],
+          "xp_reward": 50,
+          "estimated_minutes": 6,
+          "given_artifact_ltr": "\nallowed actions: cond_true | inc_goto_L1 | cond_false | halt"
+        }
+      ],
+      "boss_gate": {
+        "min_score_percent": 75,
+        "required_tiers": [
+          "basic",
+          "edge_case",
+          "trap",
+          "exam_level"
+        ]
+      }
+    },
+    {
+      "subtopic_id": "06-ir-codegen.short-circuit-backpatching",
+      "unlock_requires": [
+        "06-ir-codegen.three-address-control"
+      ],
+      "teaching_module": [
+        {
+          "id": "tb.06-ir-codegen.sc-intuition",
+          "order": 1,
+          "kind": "intuition",
+          "title_he": "Short-Circuit Evaluation ותווית fall (gap.05-intermediate.fall-through-label)",
+          "title_en": "Intuition: Short-Circuit Jumps & fall-through Label",
+          "content": {
+            "he": "ב־Short-Circuit Evaluation האופרנד השני מחושב רק אם הראשון אינו קובע את התוצאה. לכל ביטוי בוליאני B מצמידים שני יעדי קפיצה: B.trueLabel ו־B.falseLabel. הערת השלמה לפער מהשקפים (gap.05-intermediate.fall-through-label): המילה המיוחדת fall מסמנת 'אל תפלוט goto, המשך ישר להוראה הבאה' — טכניקה שמורידה קפיצות מיותרות ונבדקת במבחנים 5785/5786 (שאלה Q29).",
+            "en_terms": [
+              "Short-Circuit Evaluation",
+              "B.trueLabel",
+              "B.falseLabel",
+              "fall",
+              "goto"
+            ]
+          },
+          "linked_concepts": [
+            "c.05-intermediate.short-circuit"
+          ],
+          "slide_refs": [
+            {
+              "file": "05-intermediate.pdf",
+              "pdf_pages": [
+                24,
+                25,
+                26
+              ],
+              "section_title": "Short-Circuit Evaluation"
+            }
+          ]
+        },
+        {
+          "id": "tb.06-ir-codegen.sc-def",
+          "order": 2,
+          "kind": "formal_definition",
+          "title_he": "חוקי SDT עבור or, and, not ו־Backpatching",
+          "title_en": "Formal Rules: Short-Circuit Attributes & Backpatching",
+          "content": {
+            "he": "ב־Backpatching, במקום להמציא תווית מראש, שומרים רשימות אינדקסים של הוראות קפיצה פתוחות (truelist, falselist, nextlist) וממלאים את היעד מאוחר יותר בעזרת backpatch(list, label). היזהר מ־not B: הוא אינו פולט קוד חדש — הוא רק מחליף את trueLabel ב־falseLabel ואת truelist ב־falselist!",
+            "en_terms": [
+              "Backpatching",
+              "truelist",
+              "falselist",
+              "nextlist",
+              "backpatch",
+              "trueLabel",
+              "falseLabel"
+            ]
+          },
+          "en_definition_box": "B -> B1 || B2: B1.true=B.true; B1.false=newLabel(); B2.true=B.true; B2.false=B.false. B -> B1 && B2: B1.true=newLabel(); B1.false=B.false; B2.true=B.true; B2.false=B.false. B -> !B1: B1.true=B.false; B1.false=B.true. Backpatch(B -> B1 || M B2): backpatch(B1.falselist, M.instr); B.truelist=merge(B1.truelist,B2.truelist); B.falselist=B2.falselist.",
+          "linked_concepts": [
+            "c.05-intermediate.short-circuit"
+          ],
+          "slide_refs": [
+            {
+              "file": "05-intermediate.pdf",
+              "pdf_pages": [
+                27,
+                28,
+                29,
+                31,
+                32,
+                33,
+                35
+              ],
+              "section_title": "Boolean Expressions & Control Structures"
+            }
+          ]
+        },
+        {
+          "id": "tb.06-ir-codegen.sc-worked",
+          "order": 3,
+          "kind": "worked_example",
+          "title_he": "דוגמה פתורה: a < b or (c < d and e < f) (05-intermediate.pdf עמ' 25)",
+          "title_en": "Worked Example: Nested Short-Circuit Translation",
+          "content": {
+            "he": "נבדוק כיצד נוצרת כל שורת קפיצה עם מינימום תוויות.",
+            "en_terms": []
+          },
+          "worked_steps": [
+            {
+              "step_num": 1,
+              "state_ltr": "100: if a < b goto L_true  (true skips right-hand side!)",
+              "explanation": {
+                "he": "ב־OR, אם החלק השמאלי אמת קופצים מיד ל־B.trueLabel.",
+                "en_terms": [
+                  "OR"
+                ]
+              }
+            },
+            {
+              "step_num": 2,
+              "state_ltr": "101: ifFalse c < d goto L_false  (else fall through to e < f)",
+              "explanation": {
+                "he": "ב־AND, אם c < d שקר קופצים ישר ל־L_false בלי לבדוק את e < f.",
+                "en_terms": [
+                  "AND"
+                ]
+              }
+            },
+            {
+              "step_num": 3,
+              "state_ltr": "102: if e < f goto L_true ; 103: goto L_false",
+              "explanation": {
+                "he": "התנאי האחרון קובע את ההכרעה בין L_true ל־L_false.",
+                "en_terms": []
+              }
+            }
+          ],
+          "linked_concepts": [
+            "c.05-intermediate.short-circuit"
+          ],
+          "slide_refs": [
+            {
+              "file": "05-intermediate.pdf",
+              "pdf_pages": [
+                25,
+                27,
+                29
+              ],
+              "section_title": "Short-Circuit Worked Example"
+            }
+          ]
+        }
+      ],
+      "challenges": [
+        {
+          "id": "ch.06-ir-codegen.or-labels-basic",
+          "subtopic_id": "06-ir-codegen.short-circuit-backpatching",
+          "order": 1,
+          "tier": "basic",
+          "interaction_type": "set_builder",
+          "prompt": {
+            "he": "ב־B -> B1 || B2 עם B.true=L_t ו־B.false=L_f, מהם הערכים של B1.true ו־B2.false?",
+            "en_terms": [],
+            "ltr_block": "B -> B1 || B2   (B.true = L_t, B.false = L_f)\nformat: key='labels', values as 'B1.true=<lbl>' and 'B2.false=<lbl>'"
+          },
+          "hints": [
+            {
+              "he": "ב־OR, אם B1 אמת אז כל B אמת מיד.",
+              "en_terms": [
+                "OR"
+              ]
+            },
+            {
+              "he": "אם כבר הגענו ל־B2 והיא שקר, אז כל B שקר.",
+              "en_terms": []
+            }
+          ],
+          "solution_walkthrough": [
+            {
+              "he": "B1.true = L_t (קפיצה ישירה לאמת) ו־B2.false = L_f (קפיצה ישירה לשקר).",
+              "en_terms": []
+            }
+          ],
+          "grading": {
+            "engine": "set_map_exact",
+            "canonical_sets": {
+              "labels": [
+                "B1.true=L_t",
+                "B2.false=L_f"
+              ]
+            },
+            "order_sensitive": false,
+            "epsilon_symbol": "ε",
+            "eof_symbol": "$"
+          },
+          "linked_concepts": [
+            "c.05-intermediate.short-circuit"
+          ],
+          "linked_traps": [],
+          "exam_refs": [],
+          "xp_reward": 30,
+          "estimated_minutes": 4,
+          "given_artifact_ltr": "answer keys: labels"
+        },
+        {
+          "id": "ch.06-ir-codegen.and-fall-edge",
+          "subtopic_id": "06-ir-codegen.short-circuit-backpatching",
+          "order": 2,
+          "tier": "edge_case",
+          "interaction_type": "set_builder",
+          "prompt": {
+            "he": "עם אופטימיזציית fall-through (gap.05-intermediate.fall-through-label), עבור if (B1 && B2) then S1 עם B.true=fall ו־B.false=L_next, מהם B1.true ו־B1.false?",
+            "en_terms": [
+              "fall-through"
+            ],
+            "ltr_block": "B -> B1 && B2   (B.true = fall, B.false = L_next)\nformat: key='B1_targets'"
+          },
+          "hints": [
+            {
+              "he": "ב־AND, אם B1 אמת צריך להמשיך מיד ל־B2 (ללא קפיצה -> fall).",
+              "en_terms": [
+                "AND",
+                "fall"
+              ]
+            },
+            {
+              "he": "אם B1 שקר, כל התנאי שקר וקופצים ל־B.false = L_next.",
+              "en_terms": []
+            }
+          ],
+          "solution_walkthrough": [
+            {
+              "he": "B1.true = fall (נפילה ישירה אל B2), ו־B1.false = L_next.",
+              "en_terms": [
+                "fall"
+              ]
+            }
+          ],
+          "grading": {
+            "engine": "set_map_exact",
+            "canonical_sets": {
+              "B1_targets": [
+                "B1.true=fall",
+                "B1.false=L_next"
+              ]
+            },
+            "order_sensitive": false,
+            "epsilon_symbol": "ε",
+            "eof_symbol": "$"
+          },
+          "linked_concepts": [
+            "c.05-intermediate.short-circuit"
+          ],
+          "linked_traps": [],
+          "exam_refs": [
+            {
+              "exam_id": "jct_5786_semA_moedA_he",
+              "question_num": "Q29",
+              "pdf_page": 12
+            }
+          ],
+          "xp_reward": 40,
+          "estimated_minutes": 5,
+          "given_artifact_ltr": "answer keys: B1_targets"
+        },
+        {
+          "id": "ch.06-ir-codegen.not-flip-trap",
+          "subtopic_id": "06-ir-codegen.short-circuit-backpatching",
+          "order": 3,
+          "tier": "trap",
+          "interaction_type": "single_choice",
+          "prompt": {
+            "he": "מלכודת Logical NOT ב־Short-Circuit: אם B -> !B1, מהם B1.trueLabel ו־B1.falseLabel וכמה הוראות קפיצה נוספות פולטים?",
+            "en_terms": [
+              "Logical NOT",
+              "Short-Circuit"
+            ],
+            "ltr_block": "B -> ! B1   (B.true = L1, B.false = L2)"
+          },
+          "options": [
+            {
+              "id": "a",
+              "label": {
+                "he": "פולטים t1 := 1 - B1 וקופצים לפי t1.",
+                "en_terms": [
+                  "t1",
+                  "B1"
+                ]
+              }
+            },
+            {
+              "id": "b",
+              "label": {
+                "he": "שומרים על היעדים ופולטים goto נוסף.",
+                "en_terms": [
+                  "goto"
+                ]
+              }
+            },
+            {
+              "id": "c",
+              "label": {
+                "he": "קובעים את שני היעדים ל־L1 ופולטים goto ל־L2.",
+                "en_terms": [
+                  "L1",
+                  "goto",
+                  "L2"
+                ]
+              }
+            },
+            {
+              "id": "d",
+              "label": {
+                "he": "מחליפים יעדים, בלי לפלוט הוראה חדשה.",
+                "en_terms": []
+              }
+            }
+          ],
+          "hints": [
+            {
+              "he": "כש־B1 אמת, הביטוי !B1 הוא שקר ולכן צריך לקפוץ ל־B.false.",
+              "en_terms": []
+            },
+            {
+              "he": "פעולת NOT ב־Short-Circuit היא בחינם בזמן ריצה (רק חילוף שמות).",
+              "en_terms": [
+                "NOT",
+                "Short-Circuit"
+              ]
+            }
+          ],
+          "solution_walkthrough": [
+            {
+              "he": "היפוך פשוט של true/false ללא קוד נוסף.",
+              "en_terms": [
+                "true/false"
+              ]
+            },
+            {
+              "he": "מחליפים יעדים: B1.true = L2 ו־B1.false = L1, ולא פולטים אף הוראה חדשה.",
+              "en_terms": []
+            }
+          ],
+          "grading": {
+            "engine": "choice_exact",
+            "correct_option_ids": [
+              "d"
+            ],
+            "distractor_explanations": {
+              "a": {
+                "he": "זה חישוב ערכי, לא Short-Circuit.",
+                "en_terms": [
+                  "Short-Circuit"
+                ]
+              },
+              "b": {
+                "he": "מאבד את משמעות השלילה!",
+                "en_terms": []
+              },
+              "c": {
+                "he": "קופץ תמיד לאותו יעד ללא תלות ב־B1.",
+                "en_terms": []
+              }
+            }
+          },
+          "linked_concepts": [
+            "c.05-intermediate.short-circuit"
+          ],
+          "linked_traps": [
+            "t.05-intermediate.short-circuit-fall-flip"
+          ],
+          "exam_refs": [],
+          "xp_reward": 35,
+          "estimated_minutes": 3
+        },
+        {
+          "id": "ch.06-ir-codegen.backpatch-lists-exam",
+          "subtopic_id": "06-ir-codegen.short-circuit-backpatching",
+          "order": 4,
+          "tier": "exam_level",
+          "interaction_type": "set_builder",
+          "prompt": {
+            "he": "ב־Backpatching לכלל B -> B1 || M B2: נתון B1.truelist={100}, B1.falselist={101}, B2.truelist={103}, B2.falselist={104} ו־M.instr=102. מהם B.truelist ו־B.falselist?",
+            "en_terms": [
+              "Backpatching"
+            ],
+            "ltr_block": "backpatch(B1.falselist, M.instr) -> fills line 101 with 102\nformat: keys='truelist', 'falselist' (line numbers)"
+          },
+          "hints": [
+            {
+              "he": "B1.falselist כבר טופלה (מולאה ב־102) ואינה חלק מ־B.falselist.",
+              "en_terms": []
+            },
+            {
+              "he": "B.truelist היא האיחוד של B1.truelist ו־B2.truelist.",
+              "en_terms": []
+            }
+          ],
+          "solution_walkthrough": [
+            {
+              "he": "B.truelist = {100, 103}; B.falselist = {104}.",
+              "en_terms": []
+            }
+          ],
+          "grading": {
+            "engine": "set_map_exact",
+            "canonical_sets": {
+              "truelist": [
+                "100",
+                "103"
+              ],
+              "falselist": [
+                "104"
+              ]
+            },
+            "order_sensitive": false,
+            "epsilon_symbol": "ε",
+            "eof_symbol": "$"
+          },
+          "linked_concepts": [
+            "c.05-intermediate.short-circuit"
+          ],
+          "linked_traps": [],
+          "exam_refs": [],
+          "xp_reward": 50,
+          "estimated_minutes": 5
+        }
+      ],
+      "boss_gate": {
+        "min_score_percent": 75,
+        "required_tiers": [
+          "basic",
+          "edge_case",
+          "trap",
+          "exam_level"
+        ]
+      }
+    },
+    {
+      "subtopic_id": "06-ir-codegen.llvm-ir-terminators",
+      "unlock_requires": [
+        "06-ir-codegen.short-circuit-backpatching"
+      ],
+      "teaching_module": [
+        {
+          "id": "tb.06-ir-codegen.llvm-intuition",
+          "order": 1,
+          "kind": "intuition",
+          "title_he": "מהו LLVM IR ואיך בנויה פקודת זיכרון?",
+          "title_en": "Intuition: LLVM IR Virtual Registers & Memory",
+          "content": {
+            "he": "LLVM IR הוא ייצוג ביניים מוקלד (strongly typed) בעל אינסוף רגיסטרים וירטואליים (%t1, %a). כדי לאחסן משתנים ניתנים לשינוי משתמשים ב־alloca (מקצה תא על ה־stack ומחזיר מצביע), store (כותב לתא) ו־load (קורא מהתא).",
+            "en_terms": [
+              "LLVM IR",
+              "strongly typed",
+              "alloca",
+              "stack",
+              "store",
+              "load"
+            ]
+          },
+          "linked_concepts": [
+            "c.05-intermediate.llvm-terminators"
+          ],
+          "slide_refs": [
+            {
+              "file": "05-intermediate.pdf",
+              "pdf_pages": [
+                37,
+                39,
+                40,
+                41
+              ],
+              "section_title": "LLVM IR Types & Memory"
+            }
+          ]
+        },
+        {
+          "id": "tb.06-ir-codegen.llvm-def",
+          "order": 2,
+          "kind": "formal_definition",
+          "title_he": "כלל הברזל ב־LLVM: Basic Block Terminator (ללא Fall-Through מרומז)",
+          "title_en": "Formal Invariant: Explicit Terminators in LLVM IR",
+          "content": {
+            "he": "כל Basic Block ב־LLVM IR חייב להתחיל בתווית (label) ולהסתיים בדיוק בהוראת Terminator אחת (כגון br או ret). אסור לבצע גלישה מרומזת (implicit fall-through) מבלוק לבלוק — חייבים לכתוב br label %next מפורשות.",
+            "en_terms": [
+              "Basic Block",
+              "LLVM IR",
+              "label",
+              "Terminator",
+              "br",
+              "ret",
+              "implicit fall-through"
+            ]
+          },
+          "en_definition_box": "LLVM Block Rule: (1) Starts with a label (e.g. cond:). (2) Ends with EXACTLY one Terminator instruction (br i1 %cond, label %then, label %else | br label %next | ret <val>). (3) NO implicit fall-through allowed.",
+          "linked_concepts": [
+            "c.05-intermediate.llvm-terminators"
+          ],
+          "slide_refs": [
+            {
+              "file": "05-intermediate.pdf",
+              "pdf_pages": [
+                42,
+                43
+              ],
+              "section_title": "LLVM Gotchas: Terminators"
+            }
+          ]
+        },
+        {
+          "id": "tb.06-ir-codegen.llvm-worked",
+          "order": 3,
+          "kind": "worked_example",
+          "title_he": "דוגמה פתורה: תנאי LLVM IR (05-intermediate.pdf עמ' 43)",
+          "title_en": "Worked Example: Valid LLVM Branch Block",
+          "content": {
+            "he": "נבדוק השוואה והסתעפות תקינה בין %i ל־%j.",
+            "en_terms": [
+              "LLVM"
+            ]
+          },
+          "worked_steps": [
+            {
+              "step_num": 1,
+              "state_ltr": "cond:",
+              "explanation": {
+                "he": "תחילת הבלוק בתווית cond.",
+                "en_terms": []
+              }
+            },
+            {
+              "step_num": 2,
+              "state_ltr": "%b = icmp slt i32 %i, %j",
+              "explanation": {
+                "he": "השוואה מסוג signed less-than שמחזירה ערך בוליאני ברוחב 1 ביט (i1).",
+                "en_terms": [
+                  "signed less-than",
+                  "i1"
+                ]
+              }
+            },
+            {
+              "step_num": 3,
+              "state_ltr": "br i1 %b, label %then, label %else",
+              "explanation": {
+                "he": "Terminator יחיד ומפורש עם שני היעדים.",
+                "en_terms": [
+                  "Terminator"
+                ]
+              }
+            }
+          ],
+          "linked_concepts": [
+            "c.05-intermediate.llvm-terminators"
+          ],
+          "slide_refs": [
+            {
+              "file": "05-intermediate.pdf",
+              "pdf_pages": [
+                42,
+                43
+              ],
+              "section_title": "LLVM Block Example"
+            }
+          ]
+        }
+      ],
+      "challenges": [
+        {
+          "id": "ch.06-ir-codegen.llvm-mem-basic",
+          "subtopic_id": "06-ir-codegen.llvm-ir-terminators",
+          "order": 1,
+          "tier": "basic",
+          "interaction_type": "single_choice",
+          "prompt": {
+            "he": "מה עושה ההוראה הבאה ב־LLVM IR?",
+            "en_terms": [
+              "LLVM IR"
+            ],
+            "ltr_block": "%a = alloca i32\nstore i32 5, i32* %a"
+          },
+          "options": [
+            {
+              "id": "a",
+              "label": {
+                "he": "טוען את הערך מ־%a אל הקבוע 5.",
+                "en_terms": [
+                  "a"
+                ]
+              }
+            },
+            {
+              "id": "b",
+              "label": {
+                "he": "מקצה i32 ב־Heap ושומר בו 5.",
+                "en_terms": [
+                  "i32",
+                  "Heap"
+                ]
+              }
+            },
+            {
+              "id": "c",
+              "label": {
+                "he": "מקצה מערך של 5 איברי i32 על ה־stack.",
+                "en_terms": [
+                  "i32",
+                  "stack"
+                ]
+              }
+            },
+            {
+              "id": "d",
+              "label": {
+                "he": "מקצה i32 על ה־stack ושומר בו 5.",
+                "en_terms": [
+                  "i32",
+                  "stack"
+                ]
+              }
+            }
+          ],
+          "hints": [
+            {
+              "he": "alloca מקצה זיכרון על ה־stack ומחזירה מצביע i32*.",
+              "en_terms": [
+                "alloca",
+                "stack"
+              ]
+            },
+            {
+              "he": "store כותבת ערך אל הכתובת.",
+              "en_terms": [
+                "store"
+              ]
+            }
+          ],
+          "solution_walkthrough": [
+            {
+              "he": "%a הוא מצביע i32* לתא על ה־stack שאליו store כותבת 5.",
+              "en_terms": [
+                "stack",
+                "store"
+              ]
+            },
+            {
+              "he": "מקצה משתנה מקומי בגודל 32 ביט על ה־stack ושומר בו את הערך 5.",
+              "en_terms": [
+                "stack"
+              ]
+            }
+          ],
+          "grading": {
+            "engine": "choice_exact",
+            "correct_option_ids": [
+              "d"
+            ],
+            "distractor_explanations": {
+              "a": {
+                "he": "store כותבת לזיכרון; טעינה נעשית בהוראת load.",
+                "en_terms": [
+                  "store",
+                  "load"
+                ]
+              },
+              "b": {
+                "he": "alloca מקצה על ה־stack; הקצאה ב־Heap דורשת קריאה כמו malloc.",
+                "en_terms": [
+                  "alloca",
+                  "stack",
+                  "Heap",
+                  "malloc"
+                ]
+              },
+              "c": {
+                "he": "i32 הוא טיפוס של 32 ביט, ו־5 הוא הערך הנשמר ולא גודל מערך.",
+                "en_terms": [
+                  "i32"
+                ]
+              }
+            }
+          },
+          "linked_concepts": [
+            "c.05-intermediate.llvm-terminators"
+          ],
+          "linked_traps": [],
+          "exam_refs": [],
+          "xp_reward": 25,
+          "estimated_minutes": 3
+        },
+        {
+          "id": "ch.06-ir-codegen.llvm-icmp-br-edge",
+          "subtopic_id": "06-ir-codegen.llvm-ir-terminators",
+          "order": 2,
+          "tier": "edge_case",
+          "interaction_type": "set_builder",
+          "prompt": {
+            "he": "מהו הטיפוס של תוצאת ההשוואה %b בהוראה הבאה ב־LLVM IR, ומהי הוראת ה־Terminator המומלצת לסיום הבלוק?",
+            "en_terms": [
+              "LLVM IR",
+              "Terminator"
+            ],
+            "ltr_block": "%b = icmp slt i32 %i, %j\nformat: keys='cond_type', 'terminator_op'"
+          },
+          "hints": [
+            {
+              "he": "ערכים בוליאניים ב־LLVM הם שלמים ברוחב 1 ביט.",
+              "en_terms": [
+                "LLVM"
+              ]
+            },
+            {
+              "he": "קפיצה מותנית משתמשת בהוראת br.",
+              "en_terms": [
+                "br"
+              ]
+            }
+          ],
+          "solution_walkthrough": [
+            {
+              "he": "התוצאה היא מטיפוס i1 והוראת הקפיצה היא br.",
+              "en_terms": [
+                "i1",
+                "br"
+              ]
+            }
+          ],
+          "grading": {
+            "engine": "set_map_exact",
+            "canonical_sets": {
+              "cond_type": [
+                "i1"
+              ],
+              "terminator_op": [
+                "br"
+              ]
+            },
+            "order_sensitive": false,
+            "epsilon_symbol": "ε",
+            "eof_symbol": "$"
+          },
+          "linked_concepts": [
+            "c.05-intermediate.llvm-terminators"
+          ],
+          "linked_traps": [],
+          "exam_refs": [],
+          "xp_reward": 35,
+          "estimated_minutes": 4,
+          "given_artifact_ltr": "answer keys: cond_type, terminator_op"
+        },
+        {
+          "id": "ch.06-ir-codegen.llvm-terminator-trap",
+          "subtopic_id": "06-ir-codegen.llvm-ir-terminators",
+          "order": 3,
+          "tier": "trap",
+          "interaction_type": "single_choice",
+          "prompt": {
+            "he": "מלכודת LLVM IR: מדוע קטע הקוד הבא נדחה על ידי ה־LLVM verifier?",
+            "en_terms": [
+              "LLVM IR",
+              "LLVM verifier"
+            ],
+            "ltr_block": "entry:\n  %x = add i32 1, 2\nnext:\n  ret i32 %x"
+          },
+          "options": [
+            {
+              "id": "a",
+              "label": {
+                "he": "אי אפשר להפעיל add על שני קבועים בטיפוס i32.",
+                "en_terms": [
+                  "add",
+                  "i32"
+                ]
+              }
+            },
+            {
+              "id": "b",
+              "label": {
+                "he": "ל־entry חסר Terminator; אין fall-through ב־LLVM.",
+                "en_terms": [
+                  "entry",
+                  "Terminator",
+                  "fall-through",
+                  "LLVM"
+                ]
+              }
+            },
+            {
+              "id": "c",
+              "label": {
+                "he": "אי אפשר להשתמש ב־%x מחוץ לבלוק שבו הוגדר.",
+                "en_terms": [
+                  "x"
+                ]
+              }
+            },
+            {
+              "id": "d",
+              "label": {
+                "he": "השם next הוא מילה שמורה ואינו יכול להיות תווית.",
+                "en_terms": [
+                  "next"
+                ]
+              }
+            }
+          ],
+          "hints": [
+            {
+              "he": "בדוק את השורה האחרונה בבלוק entry לפני next:.",
+              "en_terms": []
+            },
+            {
+              "he": "חייבים לסיים כל Basic Block ב־br או ret.",
+              "en_terms": [
+                "Basic Block",
+                "br",
+                "ret"
+              ]
+            }
+          ],
+          "solution_walkthrough": [
+            {
+              "he": "הוספת br label %next בסוף entry פותרת את שגיאת ה־verifier.",
+              "en_terms": [
+                "verifier"
+              ]
+            },
+            {
+              "he": "לבלוק entry חסרה הוראת Terminator מפורשת (br label %next) — ב־LLVM אין implicit fall-through.",
+              "en_terms": [
+                "Terminator",
+                "LLVM",
+                "implicit fall-through"
+              ]
+            }
+          ],
+          "grading": {
+            "engine": "choice_exact",
+            "correct_option_ids": [
+              "b"
+            ],
+            "distractor_explanations": {
+              "a": {
+                "he": "add i32 1, 2 תקין לחלוטין.",
+                "en_terms": []
+              },
+              "c": {
+                "he": "ערך SSA זמין בכל בלוק שההגדרה שולטת בו.",
+                "en_terms": [
+                  "SSA"
+                ]
+              },
+              "d": {
+                "he": "next הוא שם תווית תקני.",
+                "en_terms": []
+              }
+            }
+          },
+          "linked_concepts": [
+            "c.05-intermediate.llvm-terminators"
+          ],
+          "linked_traps": [
+            "t.05-intermediate.llvm-missing-terminator"
+          ],
+          "exam_refs": [],
+          "xp_reward": 40,
+          "estimated_minutes": 4
+        },
+        {
+          "id": "ch.06-ir-codegen.llvm-block-valid-exam",
+          "subtopic_id": "06-ir-codegen.llvm-ir-terminators",
+          "order": 4,
+          "tier": "exam_level",
+          "interaction_type": "single_choice",
+          "prompt": {
+            "he": "איזה משפט נכון לגבי הוראת Terminator בתוך Basic Block של LLVM IR?",
+            "en_terms": [
+              "Terminator",
+              "Basic Block",
+              "LLVM IR"
+            ]
+          },
+          "options": [
+            {
+              "id": "a",
+              "label": {
+                "he": "אפשר שניים, ובלבד ששניהם הוראות br.",
+                "en_terms": [
+                  "br"
+                ]
+              }
+            },
+            {
+              "id": "b",
+              "label": {
+                "he": "נדרש רק בבלוק האחרון של הפונקציה.",
+                "en_terms": []
+              }
+            },
+            {
+              "id": "c",
+              "label": {
+                "he": "בדיוק אחד, והוא ההוראה האחרונה בבלוק.",
+                "en_terms": []
+              }
+            },
+            {
+              "id": "d",
+              "label": {
+                "he": "לא נדרש אם הבלוק מסתיים בהוראת store.",
+                "en_terms": [
+                  "store"
+                ]
+              }
+            }
+          ],
+          "hints": [
+            {
+              "he": "בלוק בסיסי הוא בעל כניסה אחת ויציאה אחת בסוף.",
+              "en_terms": []
+            },
+            {
+              "he": "store אינה הוראת Terminator.",
+              "en_terms": [
+                "store",
+                "Terminator"
+              ]
+            }
+          ],
+          "solution_walkthrough": [
+            {
+              "he": "ב־LLVM IR כל בלוק מסתיים בדיוק ב־Terminator אחד (למשל br או ret) ואין באמצעיו קפיצות.",
+              "en_terms": [
+                "LLVM IR",
+                "Terminator",
+                "br",
+                "ret"
+              ]
+            },
+            {
+              "he": "חייבת להופיע בדיוק הוראת Terminator אחת, והיא חייבת להיות ההוראה האחרונה בבלוק.",
+              "en_terms": [
+                "Terminator"
+              ]
+            }
+          ],
+          "grading": {
+            "engine": "choice_exact",
+            "correct_option_ids": [
+              "c"
+            ],
+            "distractor_explanations": {
+              "a": {
+                "he": "הוראה אחרי br בתוך אותו בלוק בלתי חוקית ב־LLVM.",
+                "en_terms": [
+                  "LLVM"
+                ]
+              },
+              "b": {
+                "he": "הכלל תקף לכל Basic Block בכל פונקציה.",
+                "en_terms": [
+                  "Basic Block"
+                ]
+              },
+              "d": {
+                "he": "store היא פעולת זיכרון רגילה ואינה מסיימת בלוק.",
+                "en_terms": [
+                  "store"
+                ]
+              }
+            }
+          },
+          "linked_concepts": [
+            "c.05-intermediate.llvm-terminators"
+          ],
+          "linked_traps": [
+            "t.05-intermediate.llvm-missing-terminator"
+          ],
+          "exam_refs": [],
+          "xp_reward": 40,
+          "estimated_minutes": 4
+        }
+      ],
+      "boss_gate": {
+        "min_score_percent": 75,
+        "required_tiers": [
+          "basic",
+          "edge_case",
+          "trap",
+          "exam_level"
+        ]
+      }
+    }
+  ],
+  "topic_exam_simulation": [
+    {
+      "id": "ch.06-ir-codegen.sim-short-circuit-fall",
+      "subtopic_id": "06-ir-codegen.short-circuit-backpatching",
+      "order": 1,
+      "tier": "exam_level",
+      "interaction_type": "single_choice",
+      "prompt": {
+        "he": "בסגנון מבחן 5786/5785 (שאלה Q29): עבור if (B) then S1 כאשר S1 מתחיל מיד אחרי בדיקת B וההמשך אחרי ה־if הוא L3, מהם יעדי הקפיצה המינימליים (true/false) של B?",
+        "en_terms": [
+          "true/false"
+        ]
+      },
+      "options": [
+        {
+          "id": "a",
+          "label": {
+            "he": "B.true = L3, B.false = fall",
+            "en_terms": [
+              "B",
+              "true",
+              "L3",
+              "false",
+              "fall"
+            ]
+          }
+        },
+        {
+          "id": "b",
+          "label": {
+            "he": "B.true = fall, B.false = fall",
+            "en_terms": [
+              "B",
+              "true",
+              "fall",
+              "false"
+            ]
+          }
+        },
+        {
+          "id": "c",
+          "label": {
+            "he": "B.true = L3, B.false = L3",
+            "en_terms": [
+              "B",
+              "true",
+              "L3",
+              "false"
+            ]
+          }
+        },
+        {
+          "id": "d",
+          "label": {
+            "he": "B.true = fall, B.false = L3",
+            "en_terms": [
+              "B",
+              "true",
+              "fall",
+              "false",
+              "L3"
+            ]
+          }
+        }
+      ],
+      "hints": [
+        {
+          "he": "כש־B אמת, צריך להיכנס ל־S1 שנמצא מיד אחרי הבדיקה.",
+          "en_terms": []
+        },
+        {
+          "he": "כש־B שקר, צריך לדלג מעל S1 אל L3.",
+          "en_terms": []
+        }
+      ],
+      "solution_walkthrough": [
+        {
+          "he": "B.true = fall (כניסה מיידית ל־S1) ו־B.false = L3 (דילוג מעל S1).",
+          "en_terms": [
+            "fall"
+          ]
+        },
+        {
+          "he": "B.true = fall, B.false = L3 — ללא קפיצה מיותרת כש־B אמת.",
+          "en_terms": [
+            "fall"
+          ]
+        }
+      ],
+      "grading": {
+        "engine": "choice_exact",
+        "correct_option_ids": [
+          "d"
+        ],
+        "distractor_explanations": {
+          "a": {
+            "he": "הפך את כיוון התנאי — היה מדלג על S1 כש־B אמת.",
+            "en_terms": []
+          },
+          "b": {
+            "he": "S1 ירוץ תמיד גם כש־B שקר.",
+            "en_terms": []
+          },
+          "c": {
+            "he": "S1 לעולם לא ירוץ.",
+            "en_terms": []
+          }
+        }
+      },
+      "linked_concepts": [
+        "c.05-intermediate.short-circuit"
+      ],
+      "linked_traps": [
+        "t.05-intermediate.short-circuit-fall-flip"
+      ],
+      "exam_refs": [
+        {
+          "exam_id": "jct_5786_semA_moedA_he",
+          "question_num": "Q29",
+          "pdf_page": 12
+        },
+        {
+          "exam_id": "jct_5785_semA_moedA_en",
+          "question_num": "Q29",
+          "pdf_page": 12
+        }
+      ],
+      "xp_reward": 55,
+      "estimated_minutes": 6
+    },
+    {
+      "id": "ch.06-ir-codegen.sim-bool-tree-labels",
+      "subtopic_id": "06-ir-codegen.short-circuit-backpatching",
+      "order": 2,
+      "tier": "exam_level",
+      "interaction_type": "set_builder",
+      "prompt": {
+        "he": "עבור B -> B1 || B2 כאשר B.true=L_then, B.false=L_end ונוצרת תווית פנימית L_mid עבור B1.false, מהם יעדי B1 ו־B2?",
+        "en_terms": [],
+        "ltr_block": "B -> B1 || B2  (B.true=L_then, B.false=L_end, new=L_mid)\nformat: key='targets', values as 'B1.true=<lbl>', 'B1.false=<lbl>', 'B2.true=<lbl>', 'B2.false=<lbl>'"
+      },
+      "hints": [
+        {
+          "he": "ב־OR, מה קורה מיד כש־B1 אמת? ומה כשהוא שקר?",
+          "en_terms": [
+            "OR",
+            "B1"
+          ]
+        },
+        {
+          "he": "B2 קובע את התוצאה רק אם הגענו אליו.",
+          "en_terms": [
+            "B2"
+          ]
+        }
+      ],
+      "solution_walkthrough": [
+        {
+          "he": "B1: (L_then, L_mid); B2: (L_then, L_end).",
+          "en_terms": []
+        }
+      ],
+      "grading": {
+        "engine": "set_map_exact",
+        "canonical_sets": {
+          "targets": [
+            "B1.true=L_then",
+            "B1.false=L_mid",
+            "B2.true=L_then",
+            "B2.false=L_end"
+          ]
+        },
+        "order_sensitive": false,
+        "epsilon_symbol": "ε",
+        "eof_symbol": "$"
+      },
+      "linked_concepts": [
+        "c.05-intermediate.short-circuit"
+      ],
+      "linked_traps": [],
+      "exam_refs": [],
+      "xp_reward": 50,
+      "estimated_minutes": 5,
+      "given_artifact_ltr": "answer keys: targets"
+    },
+    {
+      "id": "ch.06-ir-codegen.sim-tac-equiv",
+      "subtopic_id": "06-ir-codegen.three-address-control",
+      "order": 3,
+      "tier": "exam_level",
+      "interaction_type": "single_choice",
+      "prompt": {
+        "he": "בסגנון Fall 26 Q46: איזה קטע 3AC שקול ל־x := (a + b) * (a + b) תוך שמירה על סדר וחישוב חד־פעמי של a + b?",
+        "en_terms": [
+          "3AC"
+        ]
+      },
+      "options": [
+        {
+          "id": "a",
+          "label": {
+            "he": "t1 := a + b ; t2 := t1 * t1 ; x := t2",
+            "en_terms": [
+              "t1",
+              "a",
+              "b",
+              "t2",
+              "x"
+            ]
+          }
+        },
+        {
+          "id": "b",
+          "label": {
+            "he": "t1 := a + b * a ; t2 := t1 + b ; x := t2",
+            "en_terms": [
+              "t1",
+              "a",
+              "b",
+              "t2",
+              "x"
+            ]
+          }
+        },
+        {
+          "id": "c",
+          "label": {
+            "he": "t1 := a * b ; t2 := t1 + t1 ; x := t2",
+            "en_terms": [
+              "t1",
+              "a",
+              "b",
+              "t2",
+              "x"
+            ]
+          }
+        },
+        {
+          "id": "d",
+          "label": {
+            "he": "t1 := a + b ; t2 := t1 + t1 ; x := t2",
+            "en_terms": [
+              "t1",
+              "a",
+              "b",
+              "t2",
+              "x"
+            ]
+          }
+        }
+      ],
+      "hints": [
+        {
+          "he": "שמור את תוצאת (a + b) במשתנה זמני t1 והשתמש בו פעמיים.",
+          "en_terms": []
+        },
+        {
+          "he": "הכפל את t1 בעצמו (לא חיבור).",
+          "en_terms": []
+        }
+      ],
+      "solution_walkthrough": [
+        {
+          "he": "t1 := a + b ; t2 := t1 * t1 ; x := t2 מחשב (a+b)^2 עם 3 כתובות בלבד וללא כפילות.",
+          "en_terms": []
+        }
+      ],
+      "grading": {
+        "engine": "choice_exact",
+        "correct_option_ids": [
+          "a"
+        ],
+        "distractor_explanations": {
+          "b": {
+            "he": "אינו 3AC וגם שובר את קדימות הסוגריים.",
+            "en_terms": [
+              "3AC"
+            ]
+          },
+          "c": {
+            "he": "מחזיר 2*a*b במקום (a+b)^2.",
+            "en_terms": []
+          },
+          "d": {
+            "he": "מחזיר 2*(a+b) במקום (a+b)^2.",
+            "en_terms": []
+          }
+        }
+      },
+      "linked_concepts": [
+        "c.05-intermediate.3ac-control"
+      ],
+      "linked_traps": [],
+      "exam_refs": [
+        {
+          "exam_id": "comp_en_fall26_moedB_0",
+          "question_num": "Q46",
+          "pdf_page": 17
+        }
+      ],
+      "xp_reward": 45,
+      "estimated_minutes": 4
+    }
+  ]
+}

@@ -1,0 +1,2102 @@
+{
+  "schema_version": "1.0.0",
+  "topic_id": "01-lexical",
+  "title_he": "ניתוח מילולי (Lexical Analysis)",
+  "title_en": "Lexical Analysis",
+  "ui_direction": "rtl",
+  "technical_terms_language": "en",
+  "intro_scene_3d": {
+    "zone_id": "zone_token_stream",
+    "ambient_theme": "conveyor_neon_amber",
+    "narrative_he": {
+      "he": "בשלב הראשון של המהדר נכנס זרם תווים גולמי ונארז ליחידות Token מובנות. כדי לפתוח את שער Syntax Analysis עליך לשלוט ב־Regular Expressions, לבנות NFA ו־DFA, ולהכריע קונפליקטים לפי Maximal Munch ו־Rule Priority.",
+      "en_terms": [
+        "Token",
+        "Syntax Analysis",
+        "Regular Expressions",
+        "NFA",
+        "DFA",
+        "Maximal Munch",
+        "Rule Priority"
+      ]
+    }
+  },
+  "subtopic_modules": [
+    {
+      "subtopic_id": "01-lexical.tokens-and-regex",
+      "unlock_requires": [],
+      "teaching_module": [
+        {
+          "id": "tb.01-lexical.token-vs-lexeme-intro",
+          "order": 1,
+          "kind": "intuition",
+          "title_he": "מזרם תווים ל־Token Stream",
+          "title_en": "From Character Stream to Token Stream",
+          "content": {
+            "he": "המנתח המילולי (Lexer / Scanner) קורא רצף תווים שטוח כמו x = b*b - 4*a*c ומקבץ אותו ליחידות משמעותיות שה־Parser יכול לעבוד איתן. רווחים והערות מסוננים החוצה בדרך, ואילו Lexeme כמו foo הופך לזוג Token מופשט מסוג ID.",
+            "en_terms": [
+              "Lexer",
+              "Scanner",
+              "Parser",
+              "Lexeme",
+              "Token",
+              "ID"
+            ],
+            "ltr_block": "Source:  x = b*b - 4*a*c\nTokens:  <ID,'x'> <EQ> <ID,'b'> <MUL> <ID,'b'> <SUB> <NUM,4> <MUL> <ID,'a'> <MUL> <ID,'c'>"
+          },
+          "linked_concepts": [
+            "c.01-lexical.token-vs-lexeme"
+          ],
+          "slide_refs": [
+            {
+              "file": "01-lexical.pdf",
+              "pdf_pages": [
+                3,
+                4,
+                5,
+                6
+              ],
+              "section_title": "From Characters to Tokens / Example Tokens"
+            }
+          ]
+        },
+        {
+          "id": "tb.01-lexical.token-lexeme-def",
+          "order": 2,
+          "kind": "formal_definition",
+          "title_he": "הגדרות פורמליות: Lexeme, Pattern, Token",
+          "title_en": "Formal Definitions: Lexeme, Pattern, Token",
+          "content": {
+            "he": "שימו לב להפרדה המדויקת: Pattern הוא הכלל הפורמלי (לרוב Regular Expression), Lexeme הוא המופע הקונקרטי בקוד, ו־Token הוא הזוג ⟨kind, attributes⟩ שמועבר לשלב הבא. חוקי יסוד: שם משתנה/מזהה (ID) מתחיל באות או בקו תחתון (_) ואסור שיתחיל בספרה; בתוך Regular Expression כותבים backslash לפני תווים מיוחדים (כמו \\+ או \\.) רק כשרוצים להתאים לתו המילולי עצמו.",
+            "en_terms": [
+              "Pattern",
+              "Regular Expression",
+              "Lexeme",
+              "Token"
+            ]
+          },
+          "en_definition_box": "Lexeme: concrete sequence of characters matching a pattern. Pattern: formal rule (Regular Expression) defining the set of strings for a token. Token: pair <kind, attributes> emitted to Syntax Analysis.",
+          "linked_concepts": [
+            "c.01-lexical.token-vs-lexeme"
+          ],
+          "slide_refs": [
+            {
+              "file": "01-lexical.pdf",
+              "pdf_pages": [
+                7,
+                8,
+                9
+              ],
+              "section_title": "Basic Terminology / Regular Expressions"
+            }
+          ]
+        },
+        {
+          "id": "tb.01-lexical.regex-example",
+          "order": 3,
+          "kind": "worked_example",
+          "title_he": "דוגמה פתורה: פירוק שורת קוד ו־Escape Characters",
+          "title_en": "Worked Example: Tokenizing & Escaping Metacharacters",
+          "content": {
+            "he": "כדי לזהות סימן + מילולי ב־Regular Expression חייבים לבצע Escape (\\+), אחרת הסימן פועל כאופרטור חזרה (אחד או יותר).",
+            "en_terms": [
+              "Regular Expression",
+              "Escape"
+            ]
+          },
+          "worked_steps": [
+            {
+              "step_num": 1,
+              "state_ltr": "Pattern: \\++",
+              "explanation": {
+                "he": "הסימן הראשון \\+ הוא התו המילולי '+' והסימן השני + הוא אופרטור Repetition (לפחות פעם אחת).",
+                "en_terms": [
+                  "Repetition"
+                ]
+              }
+            },
+            {
+              "step_num": 2,
+              "state_ltr": "Input: \"+++\"  ->  Lexeme: \"+++\"  ->  Token: <PLUS_SEQ, len=3>",
+              "explanation": {
+                "he": "התאמה מרבית אוספת את כל שלושת התווים ל־Lexeme אחד.",
+                "en_terms": [
+                  "Lexeme"
+                ]
+              }
+            },
+            {
+              "step_num": 3,
+              "state_ltr": "if = \"if\"  vs.  id = [_A-Za-z][_A-Za-z0-9]*",
+              "explanation": {
+                "he": "המילה \"if\" תואמת לשני הכללים — כאן נוצרת Ambiguity שדורשת כלל הכרעה.",
+                "en_terms": [
+                  "Ambiguity"
+                ]
+              }
+            }
+          ],
+          "linked_concepts": [
+            "c.01-lexical.token-vs-lexeme"
+          ],
+          "slide_refs": [
+            {
+              "file": "01-lexical.pdf",
+              "pdf_pages": [
+                10,
+                11,
+                13
+              ],
+              "section_title": "More Examples / Escape characters / Ambiguity"
+            }
+          ]
+        }
+      ],
+      "challenges": [
+        {
+          "id": "ch.01-lexical.token-vs-lexeme-basic",
+          "subtopic_id": "01-lexical.tokens-and-regex",
+          "order": 1,
+          "tier": "basic",
+          "interaction_type": "single_choice",
+          "prompt": {
+            "he": "נתונה שורת הקוד הבאה. מהו ה־Lexeme ומהו ה־Token עבור המספר 42?",
+            "en_terms": [
+              "Lexeme",
+              "Token"
+            ],
+            "ltr_block": "count = 42;"
+          },
+          "options": [
+            {
+              "id": "a",
+              "label": {
+                "he": "Pattern הוא המחרוזת \"42\", ו־Token הוא שם המשתנה count.",
+                "en_terms": [
+                  "Pattern",
+                  "Token",
+                  "count"
+                ]
+              }
+            },
+            {
+              "id": "b",
+              "label": {
+                "he": "Lexeme ו־Token הם שני שמות לאותה מחרוזת \"42\".",
+                "en_terms": [
+                  "Lexeme",
+                  "Token"
+                ]
+              }
+            },
+            {
+              "id": "c",
+              "label": {
+                "he": "Lexeme הוא \"42\", ו־Token הוא הזוג ⟨NUM, 42⟩.",
+                "en_terms": [
+                  "Lexeme",
+                  "Token",
+                  "NUM"
+                ]
+              }
+            },
+            {
+              "id": "d",
+              "label": {
+                "he": "Token הוא המחרוזת \"42\", ו־Lexeme הוא הביטוי הרגולרי [0-9]+.",
+                "en_terms": [
+                  "Token",
+                  "Lexeme"
+                ]
+              }
+            }
+          ],
+          "hints": [
+            {
+              "he": "היזכר בהפרדה בין הרצף הקונקרטי בקלט לבין הזוג המופשט שנשלח ל־Parser.",
+              "en_terms": [
+                "Parser"
+              ]
+            },
+            {
+              "he": "Pattern מתאר כלל (כמו [0-9]+), Lexeme הוא המחרוזת בקלט, ו־Token הוא ⟨kind, attribute⟩.",
+              "en_terms": [
+                "Pattern",
+                "Lexeme",
+                "Token"
+              ]
+            }
+          ],
+          "solution_walkthrough": [
+            {
+              "he": "המחרוזת \"42\" היא ה־Lexeme בקלט, הכלל [0-9]+ הוא ה־Pattern, והזוג ⟨NUM, 42⟩ הוא ה־Token שנפלט ל־Parser.",
+              "en_terms": [
+                "Lexeme",
+                "Pattern",
+                "Token",
+                "NUM",
+                "Parser"
+              ]
+            },
+            {
+              "he": "Lexeme הוא \"42\" ו־Token הוא הזוג ⟨NUM, 42⟩.",
+              "en_terms": [
+                "Lexeme",
+                "Token",
+                "NUM"
+              ]
+            }
+          ],
+          "grading": {
+            "engine": "choice_exact",
+            "correct_option_ids": [
+              "c"
+            ],
+            "distractor_explanations": {
+              "a": {
+                "he": "42 הוא Lexeme ולא Pattern; count הוא Lexeme נפרד של ID.",
+                "en_terms": [
+                  "Lexeme",
+                  "Pattern",
+                  "ID"
+                ]
+              },
+              "b": {
+                "he": "Token מכיל גם kind וגם attribute מספרי/מצביע, לא רק מחרוזת גולמית.",
+                "en_terms": [
+                  "Token"
+                ]
+              },
+              "d": {
+                "he": "הופך בין הגדרת Token ל־Lexeme ומבלבל Lexeme עם Pattern.",
+                "en_terms": [
+                  "Token",
+                  "Lexeme",
+                  "Pattern"
+                ]
+              }
+            }
+          },
+          "linked_concepts": [
+            "c.01-lexical.token-vs-lexeme"
+          ],
+          "linked_traps": [],
+          "exam_refs": [],
+          "xp_reward": 20,
+          "estimated_minutes": 3
+        },
+        {
+          "id": "ch.01-lexical.regex-escape-edge",
+          "subtopic_id": "01-lexical.tokens-and-regex",
+          "order": 2,
+          "tier": "edge_case",
+          "interaction_type": "single_choice",
+          "prompt": {
+            "he": "איזה Regular Expression מזהה במדויק רצף של תו אחד או יותר של '+' ואחריו נקודה מילולית '.' (ולא כל תו אקראי)?",
+            "en_terms": [
+              "Regular Expression"
+            ]
+          },
+          "options": [
+            {
+              "id": "a",
+              "label": {
+                "he": "++\\.",
+                "en_terms": []
+              }
+            },
+            {
+              "id": "b",
+              "label": {
+                "he": "\\++.",
+                "en_terms": []
+              }
+            },
+            {
+              "id": "c",
+              "label": {
+                "he": "[+]*\\.",
+                "en_terms": []
+              }
+            },
+            {
+              "id": "d",
+              "label": {
+                "he": "\\++\\.",
+                "en_terms": []
+              }
+            }
+          ],
+          "hints": [
+            {
+              "he": "בשפת Regular Expressions גם '+' וגם '.' הם Metacharacters.",
+              "en_terms": [
+                "Regular Expressions",
+                "Metacharacters"
+              ]
+            },
+            {
+              "he": "תו מילולי דורש backslash לפניהם, ו־'אחד או יותר' מסומן ב־'+'.",
+              "en_terms": []
+            }
+          ],
+          "solution_walkthrough": [
+            {
+              "he": "\\+ תופס '+' מילולי, ה־'+' השני מציין חזרה >= 1, ו־\\. תופס נקודה מילולית בלבד.",
+              "en_terms": []
+            }
+          ],
+          "grading": {
+            "engine": "choice_exact",
+            "correct_option_ids": [
+              "d"
+            ],
+            "distractor_explanations": {
+              "a": {
+                "he": "תחביר לא חוקי — '+' אינו מוגן ב־Escape.",
+                "en_terms": [
+                  "Escape"
+                ]
+              },
+              "b": {
+                "he": "הנקודה בסוף אינה מוגנת ולכן תואמת לכל תו (למשל \"+x\").",
+                "en_terms": []
+              },
+              "c": {
+                "he": "[+]* מאפשר אפס מופעים של '+' ולכן מתאים גם ל־\".\" בלבד.",
+                "en_terms": []
+              }
+            }
+          },
+          "linked_concepts": [
+            "c.01-lexical.token-vs-lexeme"
+          ],
+          "linked_traps": [],
+          "exam_refs": [],
+          "xp_reward": 30,
+          "estimated_minutes": 4
+        },
+        {
+          "id": "ch.01-lexical.regex-comment-trap",
+          "subtopic_id": "01-lexical.tokens-and-regex",
+          "order": 3,
+          "tier": "trap",
+          "interaction_type": "single_choice",
+          "prompt": {
+            "he": "מלכודת נפוצה: מדוע הביטוי ה־Naive הבא שגוי לזיהוי הערות בלוק ב־C?",
+            "en_terms": [
+              "Naive"
+            ],
+            "ltr_block": "COMMENT = /\\* .* \\*/"
+          },
+          "options": [
+            {
+              "id": "a",
+              "label": {
+                "he": "הערות ניתנות לזיהוי רק בשלב Semantic Analysis.",
+                "en_terms": [
+                  "Semantic Analysis"
+                ]
+              }
+            },
+            {
+              "id": "b",
+              "label": {
+                "he": "ההתאמה המרבית תבלע גם קוד שנמצא בין שתי הערות.",
+                "en_terms": []
+              }
+            },
+            {
+              "id": "c",
+              "label": {
+                "he": "ב־Regular Expression אסור להשתמש בתו '/' בתוך הערה.",
+                "en_terms": [
+                  "Regular Expression"
+                ]
+              }
+            },
+            {
+              "id": "d",
+              "label": {
+                "he": ".* מתאים רק לאותיות, ולכן רווחים בהערה יגרמו לשגיאה.",
+                "en_terms": []
+              }
+            }
+          ],
+          "hints": [
+            {
+              "he": "הרץ את הביטוי בדמיון על הקלט: /* a */ x = 1; /* b */",
+              "en_terms": []
+            },
+            {
+              "he": "מה יעשה ה־Lexer בין הפתיחה הראשונה לסגירה האחרונה?",
+              "en_terms": [
+                "Lexer"
+              ]
+            }
+          ],
+          "solution_walkthrough": [
+            {
+              "he": "על /* a */ x = 1; /* b */ הכלל /* .* */ מתאים מהפתיחה הראשונה עד הסגירה האחרונה ובולע גם את x = 1;.",
+              "en_terms": []
+            },
+            {
+              "he": "בגלל התאמה מרבית (Maximal Munch), הוא יבלע שתי הערות נפרדות ואת כל הקוד שביניהן כהערה אחת.",
+              "en_terms": [
+                "Maximal Munch"
+              ]
+            }
+          ],
+          "grading": {
+            "engine": "choice_exact",
+            "correct_option_ids": [
+              "b"
+            ],
+            "distractor_explanations": {
+              "a": {
+                "he": "הערות מטופלות ומסוננות כבר ב־Lexical Analysis.",
+                "en_terms": [
+                  "Lexical Analysis"
+                ]
+              },
+              "c": {
+                "he": "'/' הוא תו רגיל בשפת Regular Expressions (ואם צריך מציינים '\\/').",
+                "en_terms": [
+                  "Regular Expressions"
+                ]
+              },
+              "d": {
+                "he": "'.' מתאים כמעט לכל תו (למעט לעיתים \\n).",
+                "en_terms": []
+              }
+            }
+          },
+          "linked_concepts": [
+            "c.01-lexical.token-vs-lexeme",
+            "c.01-lexical.maximal-munch"
+          ],
+          "linked_traps": [
+            "t.01-lexical.longest-match-vs-keyword"
+          ],
+          "exam_refs": [],
+          "xp_reward": 35,
+          "estimated_minutes": 4
+        },
+        {
+          "id": "ch.01-lexical.token-vs-lexeme-exam",
+          "subtopic_id": "01-lexical.tokens-and-regex",
+          "order": 4,
+          "tier": "exam_level",
+          "interaction_type": "set_builder",
+          "prompt": {
+            "he": "נתונה ההגדרה הבאה של שפת מספרים ומזהים. סווג כל מחרוזת קלט לקבוצת ה־Token המתאימה לה (או ERROR אם אינה חוקית).",
+            "en_terms": [
+              "Token",
+              "ERROR"
+            ],
+            "ltr_block": "ID  = [_a-zA-Z][_a-zA-Z0-9]*\nNUM = [0-9]+\nInputs: _x1, 007, 1abc, a_2, 0"
+          },
+          "hints": [
+            {
+              "he": "מזהה (ID) יכול להתחיל בקו תחתון '_', אך לא בספרה.",
+              "en_terms": [
+                "ID"
+              ]
+            },
+            {
+              "he": "1abc אינו ID תקין; תחת Maximal Munch יתחיל כ־NUM(1) ואחריו ID(abc), ולכן כטוקן יחיד הוא אינו מתאים לאף אחת מהקטגוריות כמחרוזת שלמה.",
+              "en_terms": [
+                "Maximal Munch",
+                "NUM",
+                "ID"
+              ]
+            }
+          ],
+          "solution_walkthrough": [
+            {
+              "he": "_x1 ו־a_2 מתאימים ל־ID; 007 ו־0 מתאימים ל־NUM; 1abc אינו טוקן יחיד חוקי.",
+              "en_terms": [
+                "ID",
+                "NUM"
+              ]
+            }
+          ],
+          "grading": {
+            "engine": "set_map_exact",
+            "canonical_sets": {
+              "ID": [
+                "_x1",
+                "a_2"
+              ],
+              "NUM": [
+                "007",
+                "0"
+              ],
+              "ERROR": [
+                "1abc"
+              ]
+            },
+            "order_sensitive": false,
+            "epsilon_symbol": "ε",
+            "eof_symbol": "$"
+          },
+          "linked_concepts": [
+            "c.01-lexical.token-vs-lexeme"
+          ],
+          "linked_traps": [],
+          "exam_refs": [
+            {
+              "exam_id": "jct_5786_semA_moedA_he",
+              "question_num": "Q42-Q43",
+              "pdf_page": 18
+            }
+          ],
+          "xp_reward": 45,
+          "estimated_minutes": 5,
+          "given_artifact_ltr": "answer keys: ID, NUM, ERROR"
+        },
+        {
+          "id": "ch.01-lexical.regex-limit-trap",
+          "subtopic_id": "01-lexical.tokens-and-regex",
+          "order": 5,
+          "tier": "trap",
+          "interaction_type": "single_choice",
+          "prompt": {
+            "he": "מלכודת גבול יכולת: מדוע ה־Lexer אינו יכול לאמת סוגריים מאוזנים (למשל (((x)))) בעומק שרירותי באמצעות Regular Expression יחיד?",
+            "en_terms": [
+              "Lexer",
+              "Regular Expression"
+            ]
+          },
+          "options": [
+            {
+              "id": "a",
+              "label": {
+                "he": "Regular Expressions אינם תומכים בחזרה בעזרת Kleene star.",
+                "en_terms": [
+                  "Regular Expressions",
+                  "Kleene star"
+                ]
+              }
+            },
+            {
+              "id": "b",
+              "label": {
+                "he": "ה־DFA ש־Flex בונה מוגבל למספר קטן וקבוע של מצבים.",
+                "en_terms": [
+                  "DFA",
+                  "Flex"
+                ]
+              }
+            },
+            {
+              "id": "c",
+              "label": {
+                "he": "התווים '(' ו־')' אינם יכולים להיות Tokens של ה־Lexer.",
+                "en_terms": [
+                  "Tokens",
+                  "Lexer"
+                ]
+              }
+            },
+            {
+              "id": "d",
+              "label": {
+                "he": "ל־DFA זיכרון סופי, ולכן אינו סופר קינון לא חסום.",
+                "en_terms": [
+                  "DFA"
+                ]
+              }
+            }
+          ],
+          "hints": [
+            {
+              "he": "חשוב על כמות הזיכרון שנדרשת כדי לזכור כמה '(' נפתחו ועדיין לא נסגרו.",
+              "en_terms": []
+            },
+            {
+              "he": "שפה כמו a^n b^n היא Context-Free ואינה Regular.",
+              "en_terms": [
+                "Context-Free",
+                "Regular"
+              ]
+            }
+          ],
+          "solution_walkthrough": [
+            {
+              "he": "Finite Automata אינם יכולים לספור מעבר למספר המצבים הקבוע שלהם, ולכן שפות מקוננות בלתי חסומות דורשות CFG ומחסנית (PDA) בשלב Syntax Analysis.",
+              "en_terms": [
+                "Finite Automata",
+                "CFG",
+                "PDA",
+                "Syntax Analysis"
+              ]
+            },
+            {
+              "he": "ל־DFA יש מספר סופי של מצבים (finite memory) ולכן אינו יכול לספור עומק קינון בלתי חסום — זהו תפקידה של CFG ב־Syntax Analysis.",
+              "en_terms": [
+                "DFA",
+                "CFG",
+                "Syntax Analysis"
+              ]
+            }
+          ],
+          "grading": {
+            "engine": "choice_exact",
+            "correct_option_ids": [
+              "d"
+            ],
+            "distractor_explanations": {
+              "a": {
+                "he": "כוכבית Kleene היא חלק בסיסי ב־Regular Expressions, אך אינה מאפשרת ספירה תואמת.",
+                "en_terms": [
+                  "Kleene",
+                  "Regular Expressions"
+                ]
+              },
+              "b": {
+                "he": "גודל ה־DFA אינו מוגבל למספר קטן; הבעיה היא שהוא סופי וקבוע מראש.",
+                "en_terms": [
+                  "DFA"
+                ]
+              },
+              "c": {
+                "he": "סוגריים הם Tokens רגילים לחלוטין (LPAREN, RPAREN).",
+                "en_terms": [
+                  "Tokens"
+                ]
+              }
+            }
+          },
+          "linked_concepts": [
+            "c.01-lexical.token-vs-lexeme"
+          ],
+          "linked_traps": [],
+          "exam_refs": [],
+          "xp_reward": 35,
+          "estimated_minutes": 3
+        }
+      ],
+      "boss_gate": {
+        "min_score_percent": 75,
+        "required_tiers": [
+          "basic",
+          "edge_case",
+          "trap",
+          "exam_level"
+        ]
+      }
+    },
+    {
+      "subtopic_id": "01-lexical.regex-to-nfa-dfa",
+      "unlock_requires": [
+        "01-lexical.tokens-and-regex"
+      ],
+      "teaching_module": [
+        {
+          "id": "tb.01-lexical.thompson-nfa-intro",
+          "order": 1,
+          "kind": "intuition",
+          "title_he": "מביטוי רגולרי לאוטומט (Thompson Construction)",
+          "title_en": "Intuition: Building NFAs Compositionally",
+          "content": {
+            "he": "כדי שהמחשב יוכל לסרוק קוד במהירות O(n), ממירים כל Regular Expression ל־NFA קטן בעל מצב התחלה אחד ומצב מקבל אחד, ואז מחברים אותם באמצעות מעברי ε (איחוד, שרשור, Kleene star).",
+            "en_terms": [
+              "Regular Expression",
+              "NFA",
+              "Kleene star"
+            ]
+          },
+          "linked_concepts": [
+            "c.01-lexical.thompson-nfa"
+          ],
+          "slide_refs": [
+            {
+              "file": "01-lexical.pdf",
+              "pdf_pages": [
+                17,
+                18,
+                19,
+                20
+              ],
+              "section_title": "Finite-State Automata / RE to NFA"
+            }
+          ]
+        },
+        {
+          "id": "tb.01-lexical.subset-dfa-intro",
+          "order": 2,
+          "kind": "formal_definition",
+          "title_he": "הגדרה פורמלית: DFA, NFA ואיחוד אוטומטים",
+          "title_en": "Formal Definition: DFA vs. NFA & Combined Scanner",
+          "content": {
+            "he": "ממזגים את כל ה־NFAs של הטוקנים תחת מצב התחלה חדש q0 עם מעברי ε לכל תבנית, ולאחר מכן מפעילים Subset Construction כדי לקבל DFA דטרמיניסטי.",
+            "en_terms": [
+              "NFAs",
+              "Subset Construction",
+              "DFA"
+            ]
+          },
+          "en_definition_box": "DFA: M = (Σ, Q, δ, q0, F) with δ: Q × Σ → Q. NFA: δ: Q × (Σ ∪ {ε}) → P(Q). Combined scanner connects a fresh start state via ε-transitions to every token NFA; each DFA accepting state records the highest-priority token among its NFA states.",
+          "linked_concepts": [
+            "c.01-lexical.thompson-nfa",
+            "c.01-lexical.subset-dfa"
+          ],
+          "slide_refs": [
+            {
+              "file": "01-lexical.pdf",
+              "pdf_pages": [
+                17,
+                18,
+                25,
+                27
+              ],
+              "section_title": "DFA/NFA / Combine Automata"
+            }
+          ]
+        },
+        {
+          "id": "tb.01-lexical.thompson-steps",
+          "order": 3,
+          "kind": "worked_example",
+          "title_he": "שלבי בניית NFA עבור a*b+",
+          "title_en": "Worked Steps: NFA for a*b+",
+          "content": {
+            "he": "נבנה את a*b+ מתוך שני רכיבים מחוברים בשרשור, ונזהה אילו מצבים נכללים ב־ε-closure ההתחלתי.",
+            "en_terms": []
+          },
+          "worked_steps": [
+            {
+              "step_num": 1,
+              "state_ltr": "R1 = a*  (loop on 'a' with ε-bypass for 0 occurrences)",
+              "explanation": {
+                "he": "הוספת לולאת ε מאפשרת אפס או יותר מופעים של 'a'.",
+                "en_terms": []
+              }
+            },
+            {
+              "step_num": 2,
+              "state_ltr": "R2 = b+  (requires at least one 'b' transition)",
+              "explanation": {
+                "he": "ללא ε-bypass — חייבים לקרוא לפחות תו 'b' אחד כדי להגיע למצב מקבל.",
+                "en_terms": []
+              }
+            },
+            {
+              "step_num": 3,
+              "state_ltr": "Start state DFA = ε-closure({q0_R1})",
+              "explanation": {
+                "he": "המצב ההתחלתי של ה־DFA כולל את כל המצבים הנגישים ב־ε לפני קריאת תו כלשהו.",
+                "en_terms": [
+                  "DFA"
+                ]
+              }
+            }
+          ],
+          "linked_concepts": [
+            "c.01-lexical.thompson-nfa",
+            "c.01-lexical.subset-dfa"
+          ],
+          "slide_refs": [
+            {
+              "file": "01-lexical.pdf",
+              "pdf_pages": [
+                21,
+                22,
+                23,
+                24,
+                29
+              ],
+              "section_title": "Composition / Repetition / Corresponding DFA"
+            }
+          ]
+        },
+        {
+          "id": "tb.01-lexical.dfa-3d-cue",
+          "order": 4,
+          "kind": "visual_3d_cue",
+          "title_he": "דיאגרמת מסילות 3D לאוטומט המשולב",
+          "title_en": "3D Diorama Cue: Combined Automaton Tracks",
+          "content": {
+            "he": "סרוק את האוטומט המשולב ממצגת 01-lexical.pdf עמ' 29 ושים לב כיצד מצבי קבלה משותפים כמו (6, 8) מסמנים עדיפות לפי סדר הכללים.",
+            "en_terms": []
+          },
+          "scene_cue_3d": {
+            "prefab": "automaton_state_graph",
+            "highlight_nodes": [
+              "0_1_3_7_9",
+              "6_8",
+              "5_8_11"
+            ],
+            "camera_preset": "overview"
+          },
+          "linked_concepts": [
+            "c.01-lexical.subset-dfa"
+          ],
+          "slide_refs": [
+            {
+              "file": "01-lexical.pdf",
+              "pdf_pages": [
+                27,
+                29
+              ],
+              "section_title": "Combine Automata / Corresponding DFA"
+            }
+          ]
+        }
+      ],
+      "challenges": [
+        {
+          "id": "ch.01-lexical.thompson-nfa-basic",
+          "subtopic_id": "01-lexical.regex-to-nfa-dfa",
+          "order": 1,
+          "tier": "basic",
+          "interaction_type": "single_choice",
+          "prompt": {
+            "he": "בבניית Thompson Construction עבור איחוד R = R1 | R2, כמה מעברי ε חדשים מתווספים סביב M1 ו־M2?",
+            "en_terms": [
+              "Thompson Construction"
+            ]
+          },
+          "options": [
+            {
+              "id": "a",
+              "label": {
+                "he": "1: מהמצב המקבל בחזרה אל מצב ההתחלה.",
+                "en_terms": []
+              }
+            },
+            {
+              "id": "b",
+              "label": {
+                "he": "4: שניים מההתחלה החדשה ושניים אל המקבל החדש.",
+                "en_terms": []
+              }
+            },
+            {
+              "id": "c",
+              "label": {
+                "he": "0: ממזגים ישירות את טבלאות המעברים של M1 ו־M2.",
+                "en_terms": [
+                  "M1",
+                  "M2"
+                ]
+              }
+            },
+            {
+              "id": "d",
+              "label": {
+                "he": "2: מהמצב המקבל של M1 ומזה של M2 אל ההתחלה של M2.",
+                "en_terms": [
+                  "M1",
+                  "M2"
+                ]
+              }
+            }
+          ],
+          "hints": [
+            {
+              "he": "כדי לבחור בין R1 ל־R2 ללא קריאת תו צריך להתפצל ממצב התחלה חדש.",
+              "en_terms": []
+            },
+            {
+              "he": "גם ביציאה מאחדים את שני המצבים המקבלים למצב מקבל אחד חדש.",
+              "en_terms": []
+            }
+          ],
+          "solution_walkthrough": [
+            {
+              "he": "איחוד Thompson מוסיף 2 מצבים חדשים (start, accept) ו־4 מעברי ε: start→s1, start→s2, f1→accept, f2→accept.",
+              "en_terms": [
+                "Thompson"
+              ]
+            },
+            {
+              "he": "4 מעברי ε: שניים ממצב ההתחלה החדש לכניסות של M1/M2, ושניים מיציאות M1/M2 למצב המקבל החדש.",
+              "en_terms": []
+            }
+          ],
+          "grading": {
+            "engine": "choice_exact",
+            "correct_option_ids": [
+              "b"
+            ],
+            "distractor_explanations": {
+              "a": {
+                "he": "קשת חזרה שייכת ל־Kleene star (R1*).",
+                "en_terms": [
+                  "Kleene star"
+                ]
+              },
+              "c": {
+                "he": "ללא מעברי ε אי אפשר להרכיב את תתי־האוטומטים כ־black box.",
+                "en_terms": []
+              },
+              "d": {
+                "he": "זהו מבנה של שרשור (R1R2) ולא איחוד.",
+                "en_terms": []
+              }
+            }
+          },
+          "linked_concepts": [
+            "c.01-lexical.thompson-nfa"
+          ],
+          "linked_traps": [],
+          "exam_refs": [],
+          "xp_reward": 25,
+          "estimated_minutes": 3
+        },
+        {
+          "id": "ch.01-lexical.subset-dfa-edge",
+          "subtopic_id": "01-lexical.regex-to-nfa-dfa",
+          "order": 2,
+          "tier": "edge_case",
+          "interaction_type": "automaton_builder",
+          "prompt": {
+            "he": "בנה/אמת את ה־DFA המלא והמינימלי (total DFA, כולל מצב בור מפורש q_dead עבור מעברים נדחים) עבור השפה a*b+ מעל האלפבית Σ = {a, b}. אמת את המצבים ואת מחרוזות הקצה.",
+            "en_terms": [
+              "DFA",
+              "total DFA"
+            ]
+          },
+          "given_artifact_ltr": "R = a*b+  over Σ = {a, b}",
+          "hints": [
+            {
+              "he": "המחרוזת הריקה ε אינה מתקבלת כי חייבים לפחות 'b' אחד.",
+              "en_terms": []
+            },
+            {
+              "he": "לאחר שקראנו 'b' והגענו למצב מקבל, קריאת 'a' נוספת חייבת להוביל למצב בור (dead/reject).",
+              "en_terms": []
+            }
+          ],
+          "solution_walkthrough": [
+            {
+              "he": "נדרשים 3 מצבים: q0 (קורא aים בלבד), q1 (מקבל — ראה לפחות b אחד), q_dead (לאחר הופעת a אחרי b).",
+              "en_terms": []
+            }
+          ],
+          "grading": {
+            "engine": "dfa_regex_equiv",
+            "alphabet": [
+              "a",
+              "b"
+            ],
+            "canonical_dfa": {
+              "states": [
+                "q0",
+                "q1",
+                "q_dead"
+              ],
+              "start_state": "q0",
+              "accept_states": [
+                "q1"
+              ],
+              "transitions": {
+                "q0": {
+                  "a": "q0",
+                  "b": "q1"
+                },
+                "q1": {
+                  "a": "q_dead",
+                  "b": "q1"
+                },
+                "q_dead": {
+                  "a": "q_dead",
+                  "b": "q_dead"
+                }
+              }
+            },
+            "must_be_minimal": true,
+            "boundary_test_strings": [
+              {
+                "input": "",
+                "accept": false
+              },
+              {
+                "input": "a",
+                "accept": false
+              },
+              {
+                "input": "b",
+                "accept": true
+              },
+              {
+                "input": "aabbb",
+                "accept": true
+              },
+              {
+                "input": "aba",
+                "accept": false
+              },
+              {
+                "input": "ba",
+                "accept": false
+              },
+              {
+                "input": "abb",
+                "accept": true
+              }
+            ]
+          },
+          "linked_concepts": [
+            "c.01-lexical.subset-dfa"
+          ],
+          "linked_traps": [],
+          "exam_refs": [],
+          "xp_reward": 40,
+          "estimated_minutes": 6
+        },
+        {
+          "id": "ch.01-lexical.subset-dfa-trap",
+          "subtopic_id": "01-lexical.regex-to-nfa-dfa",
+          "order": 3,
+          "tier": "trap",
+          "interaction_type": "single_choice",
+          "prompt": {
+            "he": "ב־Subset Construction, מה קורה כאשר מצב חדש S ב־DFA מכיל גם מצב מקבל של כלל 1 (abb) וגם מצב מקבל של כלל 2 (a*b+)?",
+            "en_terms": [
+              "Subset Construction",
+              "DFA"
+            ],
+            "ltr_block": "S = {6 (abb), 8 (a*b+)}  // Rule 1: abb, Rule 2: a*b+"
+          },
+          "options": [
+            {
+              "id": "a",
+              "label": {
+                "he": "S מקבל את abb, כי כלל 1 מוגדר ראשון.",
+                "en_terms": [
+                  "S",
+                  "abb"
+                ]
+              }
+            },
+            {
+              "id": "b",
+              "label": {
+                "he": "S מקבל את a*b+, כי הוא הביטוי הכללי יותר מביניהם.",
+                "en_terms": [
+                  "S",
+                  "a",
+                  "b"
+                ]
+              }
+            },
+            {
+              "id": "c",
+              "label": {
+                "he": "S פולט שני Tokens, אחד לכל כלל שהגיע למצב מקבל.",
+                "en_terms": [
+                  "S",
+                  "Tokens"
+                ]
+              }
+            },
+            {
+              "id": "d",
+              "label": {
+                "he": "נוצרת שגיאת בנייה, כי מצב אינו יכול לקבל שני כללים.",
+                "en_terms": []
+              }
+            }
+          ],
+          "hints": [
+            {
+              "he": "עבור שני כללים שמתאימים בדיוק לאותו אורך מחרוזת (\"abb\"), מהו כלל שבירת השוויון?",
+              "en_terms": []
+            },
+            {
+              "he": "זהו בדיוק המצב (6, 8) במצגת 01-lexical.pdf עמ' 29–30.",
+              "en_terms": []
+            }
+          ],
+          "solution_walkthrough": [
+            {
+              "he": "בשוויון אורך מנצח הכלל שמופיע ראשון בהגדרה (Rule Priority), ולכן (6, 8) משויך ל־abb.",
+              "en_terms": [
+                "Rule Priority"
+              ]
+            },
+            {
+              "he": "המצב S מקבל ומזהה את abb כי כלל 1 מופיע קודם בהגדרת ה־Lexer.",
+              "en_terms": [
+                "Lexer"
+              ]
+            }
+          ],
+          "grading": {
+            "engine": "choice_exact",
+            "correct_option_ids": [
+              "a"
+            ],
+            "distractor_explanations": {
+              "b": {
+                "he": "אין מדד 'כלליות'; סדר הופעת הכללים קובע.",
+                "en_terms": []
+              },
+              "c": {
+                "he": "מנתח מילולי דטרמיניסטי פולט Token יחיד עבור כל Lexeme.",
+                "en_terms": [
+                  "Token",
+                  "Lexeme"
+                ]
+              },
+              "d": {
+                "he": "אי-בהירות באותו אורך נפתרת דטרמיניסטית לפי סדר הכללים.",
+                "en_terms": []
+              }
+            }
+          },
+          "linked_concepts": [
+            "c.01-lexical.subset-dfa",
+            "c.01-lexical.maximal-munch"
+          ],
+          "linked_traps": [
+            "t.01-lexical.longest-match-vs-keyword"
+          ],
+          "exam_refs": [],
+          "xp_reward": 35,
+          "estimated_minutes": 4
+        },
+        {
+          "id": "ch.01-lexical.thompson-nfa-exam",
+          "subtopic_id": "01-lexical.regex-to-nfa-dfa",
+          "order": 4,
+          "tier": "exam_level",
+          "interaction_type": "set_builder",
+          "prompt": {
+            "he": "ב־DFA המשולב שבמצגת (עמ' 29–30) עבור הכללים {a, abb, a*b+, abab}, לאיזה כלל שייך ה־Token הראשון שיוחזר מכל קלט? (ייתכן שיידרש Backtracking.)",
+            "en_terms": [
+              "DFA",
+              "a",
+              "abb",
+              "b",
+              "abab",
+              "Token",
+              "Backtracking"
+            ]
+          },
+          "hints": [
+            {
+              "he": "בדוק את \"abaa\": הוא נתקע אחרי \"aba\" במצב 12, ולכן עושה Backtracking.",
+              "en_terms": [
+                "Backtracking"
+              ]
+            },
+            {
+              "he": "השווה את \"abb\" (שוויון אורך בין abb ל־a*b+) ואת \"abab\".",
+              "en_terms": []
+            }
+          ],
+          "solution_walkthrough": [
+            {
+              "he": "a -> rule 1 (a); abb -> rule 2 (abb, tie-break); abab -> rule 4 (abab, longest); abaa -> backtrack to rule 3 (ab) leaving aa.",
+              "en_terms": []
+            }
+          ],
+          "grading": {
+            "engine": "set_map_exact",
+            "canonical_sets": {
+              "rule_1": [
+                "a"
+              ],
+              "rule_2": [
+                "abb"
+              ],
+              "rule_3": [
+                "abaa"
+              ],
+              "rule_4": [
+                "abab"
+              ]
+            },
+            "order_sensitive": false,
+            "epsilon_symbol": "ε",
+            "eof_symbol": "$"
+          },
+          "linked_concepts": [
+            "c.01-lexical.thompson-nfa",
+            "c.01-lexical.subset-dfa"
+          ],
+          "linked_traps": [
+            "t.01-lexical.backtrack-to-last-accept"
+          ],
+          "exam_refs": [],
+          "xp_reward": 50,
+          "estimated_minutes": 6,
+          "given_artifact_ltr": "answer keys: rule_1, rule_2, rule_3, rule_4"
+        }
+      ],
+      "boss_gate": {
+        "min_score_percent": 75,
+        "required_tiers": [
+          "basic",
+          "edge_case",
+          "trap",
+          "exam_level"
+        ]
+      }
+    },
+    {
+      "subtopic_id": "01-lexical.maximal-munch-flex",
+      "unlock_requires": [
+        "01-lexical.regex-to-nfa-dfa"
+      ],
+      "teaching_module": [
+        {
+          "id": "tb.01-lexical.maximal-munch-intro",
+          "order": 1,
+          "kind": "intuition",
+          "title_he": "איך פותרים Ambiguity ב־Scanner אמיתי?",
+          "title_en": "Intuition: Maximal Munch & Tie-Breaking",
+          "content": {
+            "he": "בכל פעם שה־Scanner עוצר, הוא שומר את המצב המקבל האחרון (last accepting state) וממשיך לקרוא עד שנתקע. אז הוא משחזר (Backtrack) למצב המקבל האחרון ופולט את הטוקן.",
+            "en_terms": [
+              "Scanner",
+              "Backtrack"
+            ]
+          },
+          "linked_concepts": [
+            "c.01-lexical.maximal-munch"
+          ],
+          "slide_refs": [
+            {
+              "file": "01-lexical.pdf",
+              "pdf_pages": [
+                28,
+                30
+              ],
+              "section_title": "Ambiguity resolution / Example Inputs"
+            }
+          ]
+        },
+        {
+          "id": "tb.01-lexical.maximal-munch-def",
+          "order": 2,
+          "kind": "formal_definition",
+          "title_he": "שני חוקי הזהב ומבנה קובץ Flex",
+          "title_en": "Formal Recipe: Longest Match, Priority & Flex",
+          "content": {
+            "he": "בקובץ Flex יש שלושה חלקים מופרדים ב־%%: הגדרות (definitions), כללי התאמה ופעולות (rules), וקוד C עזר (user code).",
+            "en_terms": [
+              "Flex"
+            ]
+          },
+          "en_definition_box": "1. Maximal Munch (Longest Match): choose the longest prefix matching ANY pattern. 2. Rule Priority: among equal-length matches, the FIRST listed rule wins. 3. Error recovery: if no prefix matches, emit error/skip invalid character and continue.",
+          "linked_concepts": [
+            "c.01-lexical.maximal-munch"
+          ],
+          "slide_refs": [
+            {
+              "file": "01-lexical.pdf",
+              "pdf_pages": [
+                28,
+                31,
+                32,
+                34
+              ],
+              "section_title": "Flex & Error Handling"
+            }
+          ]
+        },
+        {
+          "id": "tb.01-lexical.maximal-munch-steps",
+          "order": 3,
+          "kind": "worked_example",
+          "title_he": "מעקב מדויק על abaa במצגת 01-lexical.pdf",
+          "title_en": "Worked Trace: Backtracking on 'abaa'",
+          "content": {
+            "he": "נראה מדוע קלט abaa מפורק דווקא ל־Token של ab (כלל a*b+) ואחריו aים נפרדים.",
+            "en_terms": [
+              "Token"
+            ]
+          },
+          "worked_steps": [
+            {
+              "step_num": 1,
+              "state_ltr": "read 'a' -> state (2,4,7,10) [accepts rule: a]",
+              "explanation": {
+                "he": "נשמר מצב מקבל אחרון: כלל a על התחילית \"a\".",
+                "en_terms": []
+              }
+            },
+            {
+              "step_num": 2,
+              "state_ltr": "read 'b' -> state (5,8,11) [accepts a*b+]",
+              "explanation": {
+                "he": "מתקדמים ומעדכנים מצב מקבל אחרון: כלל a*b+ על התחילית \"ab\".",
+                "en_terms": []
+              }
+            },
+            {
+              "step_num": 3,
+              "state_ltr": "read 'a' -> state 12 [non-accepting], next 'a' -> STUCK!",
+              "explanation": {
+                "he": "אי אפשר להתקדם יותר — משחזרים לאחור למצב (5,8,11), פולטים <a*b+, 'ab'>, וממשיכים מהתו 'a' השלישי.",
+                "en_terms": []
+              }
+            }
+          ],
+          "linked_concepts": [
+            "c.01-lexical.maximal-munch"
+          ],
+          "slide_refs": [
+            {
+              "file": "01-lexical.pdf",
+              "pdf_pages": [
+                30
+              ],
+              "section_title": "Example Inputs"
+            }
+          ]
+        },
+        {
+          "id": "tb.01-lexical.trap-alert-flex",
+          "order": 4,
+          "kind": "trap_alert",
+          "title_he": "למה סטודנטים נופלים כאן?",
+          "title_en": "Trap Alert: Keywords vs. Identifiers",
+          "content": {
+            "he": "אם תרשום בקובץ Flex את כלל ID לפני כלל IF, המילה if לעולם לא תזוהה כמילה שמורה כי ID תופס אותה באותו אורך ומופיע קודם!",
+            "en_terms": [
+              "Flex",
+              "ID",
+              "IF"
+            ]
+          },
+          "linked_concepts": [
+            "c.01-lexical.maximal-munch"
+          ],
+          "slide_refs": [
+            {
+              "file": "01-lexical.pdf",
+              "pdf_pages": [
+                13,
+                32
+              ],
+              "section_title": "Ambiguity / Flex"
+            }
+          ]
+        }
+      ],
+      "challenges": [
+        {
+          "id": "ch.01-lexical.maximal-munch-basic",
+          "subtopic_id": "01-lexical.maximal-munch-flex",
+          "order": 1,
+          "tier": "basic",
+          "interaction_type": "single_choice",
+          "prompt": {
+            "he": "נתון קובץ Flex עם הכללים הבאים לפי הסדר. מה יוחזר עבור הקלט \"iffy\"?",
+            "en_terms": [
+              "Flex"
+            ],
+            "ltr_block": "%% \n\"if\"            { return IF; }\n[a-z]+          { return ID; }\n%%"
+          },
+          "options": [
+            {
+              "id": "a",
+              "label": {
+                "he": "IF ואחריו ID(\"fy\"), כי הכלל של IF מופיע ראשון.",
+                "en_terms": [
+                  "IF",
+                  "ID(",
+                  "fy"
+                ]
+              }
+            },
+            {
+              "id": "b",
+              "label": {
+                "he": "ID(\"if\") ואחריו ID(\"fy\"), כי כלל ID דורס את IF.",
+                "en_terms": [
+                  "ID(",
+                  "if",
+                  "fy",
+                  "ID",
+                  "IF"
+                ]
+              }
+            },
+            {
+              "id": "c",
+              "label": {
+                "he": "Lexical Error, כי \"if\" מופיע בתוך מילה שאינה שמורה.",
+                "en_terms": [
+                  "Lexical Error",
+                  "if"
+                ]
+              }
+            },
+            {
+              "id": "d",
+              "label": {
+                "he": "ID(\"iffy\"), כי ההתאמה הארוכה ביותר מנצחת.",
+                "en_terms": [
+                  "ID(",
+                  "iffy"
+                ]
+              }
+            }
+          ],
+          "hints": [
+            {
+              "he": "בדוק את שני הכללים לפי הסדר: קודם Maximal Munch (אורך), ורק אחר כך Priority.",
+              "en_terms": [
+                "Maximal Munch",
+                "Priority"
+              ]
+            },
+            {
+              "he": "התחילית הארוכה ביותר היא 4 תווים.",
+              "en_terms": []
+            }
+          ],
+          "solution_walkthrough": [
+            {
+              "he": "ID מתאים ל־4 תווים בעוד IF מתאים רק ל־2, ולכן מוחזר ID(\"iffy\").",
+              "en_terms": [
+                "ID",
+                "IF"
+              ]
+            },
+            {
+              "he": "ID(\"iffy\") — כי אורך ההתאמה 4 גדול מ־2.",
+              "en_terms": [
+                "ID"
+              ]
+            }
+          ],
+          "grading": {
+            "engine": "choice_exact",
+            "correct_option_ids": [
+              "d"
+            ],
+            "distractor_explanations": {
+              "a": {
+                "he": "Priority חל רק כאשר שני כללים מתאימים בדיוק לאותו אורך.",
+                "en_terms": [
+                  "Priority"
+                ]
+              },
+              "b": {
+                "he": "מפצל שלא לצורך בניגוד לכלל ההתאמה המרבית.",
+                "en_terms": []
+              },
+              "c": {
+                "he": "\"iffy\" הוא מזהה חוקי לחלוטין.",
+                "en_terms": []
+              }
+            }
+          },
+          "linked_concepts": [
+            "c.01-lexical.maximal-munch"
+          ],
+          "linked_traps": [
+            "t.01-lexical.longest-match-vs-keyword"
+          ],
+          "exam_refs": [],
+          "xp_reward": 20,
+          "estimated_minutes": 3
+        },
+        {
+          "id": "ch.01-lexical.flex-order-edge",
+          "subtopic_id": "01-lexical.maximal-munch-flex",
+          "order": 2,
+          "tier": "edge_case",
+          "interaction_type": "single_choice",
+          "prompt": {
+            "he": "בדוגמת Flex שבמצגת (עמ' 32), מדוע הכלל הנקודתי '.' (return -1) מופיע תמיד אחרון?",
+            "en_terms": [
+              "Flex"
+            ],
+            "ltr_block": "%% \n{DIGIT}+  { return 1; }\n{ID}      { return 2; }\n{WS}      { /* ignore */ }\n\\n        { line_number++; }\n.         { return -1; }\n%%"
+          },
+          "options": [
+            {
+              "id": "a",
+              "label": {
+                "he": "כדי ש־Flex יבנה DFA קטן יותר עבור הכללים שלפניו.",
+                "en_terms": [
+                  "Flex",
+                  "DFA"
+                ]
+              }
+            },
+            {
+              "id": "b",
+              "label": {
+                "he": "כי Flex נותן עדיפות לכלל האחרון כשיש התאמה באורך שווה.",
+                "en_terms": [
+                  "Flex"
+                ]
+              }
+            },
+            {
+              "id": "c",
+              "label": {
+                "he": "כדי לתפוס תו לא חוקי רק כשאף כלל אחר לא מתאים.",
+                "en_terms": []
+              }
+            },
+            {
+              "id": "d",
+              "label": {
+                "he": "כי '.' מתאים גם ל־'\\n' ולכן חייב לבוא אחרי הכלל שלו.",
+                "en_terms": [
+                  "n"
+                ]
+              }
+            }
+          ],
+          "hints": [
+            {
+              "he": "מה קורה על תו בודד חוקי כמו 'x' אם '.' יופיע לפני {ID}?",
+              "en_terms": [
+                "ID"
+              ]
+            },
+            {
+              "he": "אורך ההתאמה של 'x' הוא 1 בשניהם.",
+              "en_terms": []
+            }
+          ],
+          "solution_walkthrough": [
+            {
+              "he": "עבור תו בודד כמו 'x' גם '.' וגם {ID} באורך 1; אם '.' יופיע ראשון, כל קלט חד־תווי יהפוך לשגיאה.",
+              "en_terms": [
+                "ID"
+              ]
+            },
+            {
+              "he": "כדי שיתפוס תו בודד לא חוקי רק כאשר אף כלל חוקי אחר אינו מתאים (tie-breaker).",
+              "en_terms": []
+            }
+          ],
+          "grading": {
+            "engine": "choice_exact",
+            "correct_option_ids": [
+              "c"
+            ],
+            "distractor_explanations": {
+              "a": {
+                "he": "סדר הכללים משפיע על הכרעת שוויון, לא על צורך להגדיל DFA.",
+                "en_terms": [
+                  "DFA"
+                ]
+              },
+              "b": {
+                "he": "Flex בודק את כל הכללים החל מההתחלה.",
+                "en_terms": [
+                  "Flex"
+                ]
+              },
+              "d": {
+                "he": "ב־Flex ברירת המחדל היא ש־'.' אינו מתאים ל־'\\n'.",
+                "en_terms": [
+                  "Flex"
+                ]
+              }
+            }
+          },
+          "linked_concepts": [
+            "c.01-lexical.maximal-munch"
+          ],
+          "linked_traps": [],
+          "exam_refs": [],
+          "xp_reward": 30,
+          "estimated_minutes": 4
+        },
+        {
+          "id": "ch.01-lexical.backtrack-to-last-accept-trap",
+          "subtopic_id": "01-lexical.maximal-munch-flex",
+          "order": 3,
+          "tier": "trap",
+          "interaction_type": "single_choice",
+          "prompt": {
+            "he": "מלכודת Backtracking: מנתח מילולי מזהה רק a*b+ ו־a. המנתח מקבל קלט \"abaa\" ונתקע אחרי קריאת \"aba\" ללא מעבר חוקי ל־'a' הרביעי. מהי הפעולה הנכונה?",
+            "en_terms": [
+              "Backtracking"
+            ],
+            "ltr_block": "input: \"abaa\""
+          },
+          "options": [
+            {
+              "id": "a",
+              "label": {
+                "he": "לחזור לתחילת הקלט, לפלוט את \"a\" ולהתעלם מהקבלה של \"ab\".",
+                "en_terms": [
+                  "a",
+                  "ab"
+                ]
+              }
+            },
+            {
+              "id": "b",
+              "label": {
+                "he": "לחזור לקבלה האחרונה (\"ab\"), לפלוט ולהמשיך מ־\"aa\".",
+                "en_terms": [
+                  "ab",
+                  "aa"
+                ]
+              }
+            },
+            {
+              "id": "c",
+              "label": {
+                "he": "לדלג על התו הרביעי ולפלוט את \"aba\" כ־Token של a*b+.",
+                "en_terms": [
+                  "aba",
+                  "Token",
+                  "a",
+                  "b"
+                ]
+              }
+            },
+            {
+              "id": "d",
+              "label": {
+                "he": "לעצור ולדווח Lexical Error, כי \"aba\" אינו מתאים לאף כלל.",
+                "en_terms": [
+                  "Lexical Error",
+                  "aba"
+                ]
+              }
+            }
+          ],
+          "hints": [
+            {
+              "he": "למרות ש־\"aba\" נתקע, האם עברנו בדרך במצב מקבל?",
+              "en_terms": []
+            },
+            {
+              "he": "כן — אחרי \"a\" וגם אחרי \"ab\". איזה מהם ארוך יותר?",
+              "en_terms": []
+            }
+          ],
+          "solution_walkthrough": [
+            {
+              "he": "משחזרים תמיד למצב המקבל האחרון (הארוך ביותר) שבו ביקרנו: \"ab\" (כלל a*b+), וממשיכים מ־\"aa\".",
+              "en_terms": []
+            },
+            {
+              "he": "שחזור (Backtrack) למצב המקבל האחרון (\"ab\"), פליטת Token של a*b+, והמשך סריקה מהתו השלישי \"aa\".",
+              "en_terms": [
+                "Backtrack",
+                "Token"
+              ]
+            }
+          ],
+          "grading": {
+            "engine": "choice_exact",
+            "correct_option_ids": [
+              "b"
+            ],
+            "distractor_explanations": {
+              "a": {
+                "he": "בוחרים את המצב המקבל האחרון (\"ab\"), לא הראשון (\"a\").",
+                "en_terms": []
+              },
+              "c": {
+                "he": "דילוג מתבצע רק בהתאוששות משגיאה, לא כשיש התאמה חוקית.",
+                "en_terms": []
+              },
+              "d": {
+                "he": "שגיאה נזרקת רק אם לא ביקרנו באף מצב מקבל בדרך.",
+                "en_terms": []
+              }
+            }
+          },
+          "linked_concepts": [
+            "c.01-lexical.maximal-munch"
+          ],
+          "linked_traps": [
+            "t.01-lexical.backtrack-to-last-accept"
+          ],
+          "exam_refs": [],
+          "xp_reward": 35,
+          "estimated_minutes": 4
+        },
+        {
+          "id": "ch.01-lexical.longest-match-vs-keyword-exam",
+          "subtopic_id": "01-lexical.maximal-munch-flex",
+          "order": 4,
+          "tier": "exam_level",
+          "interaction_type": "trace_stepper",
+          "prompt": {
+            "he": "בצע מעקב Tokenization מלא על הקלט \"abaa\" באמצעות ה־DFA מהמצגת (עמ' 30) עבור הכללים {a, abb, a*b+, abab}, לפי הפורמט המדויק שבתיבת הקלט.",
+            "en_terms": [
+              "Tokenization",
+              "DFA"
+            ],
+            "ltr_block": "input: abaa"
+          },
+          "hints": [
+            {
+              "he": "הטוקן הראשון נשלף לאחר תקיעה במצב 12 וחזרה למצב (5,8,11).",
+              "en_terms": []
+            },
+            {
+              "he": "התווים שנותרו הם \"aa\", שאינם כוללים 'b'.",
+              "en_terms": []
+            }
+          ],
+          "solution_walkthrough": [
+            {
+              "he": "פליטה 1: ab (a*b+) אחרי Backtrack; פליטה 2: a; פליטה 3: a.",
+              "en_terms": [
+                "Backtrack"
+              ]
+            }
+          ],
+          "grading": {
+            "engine": "trace_exact",
+            "expected_steps": [
+              {
+                "stack": "state=5_8_11",
+                "input": "aa$",
+                "action": "emit(a*b+, 'ab')"
+              },
+              {
+                "stack": "state=2_4_7_10",
+                "input": "a$",
+                "action": "emit(a, 'a')"
+              },
+              {
+                "stack": "state=2_4_7_10",
+                "input": "$",
+                "action": "emit(a, 'a')"
+              }
+            ],
+            "ignore_whitespace": true
+          },
+          "linked_concepts": [
+            "c.01-lexical.maximal-munch",
+            "c.01-lexical.subset-dfa"
+          ],
+          "linked_traps": [
+            "t.01-lexical.backtrack-to-last-accept"
+          ],
+          "exam_refs": [],
+          "xp_reward": 50,
+          "estimated_minutes": 6,
+          "given_artifact_ltr": "input: abaa\nformat: stack='state=<n1_n2>'  input='<remaining>$'  action=\"emit(<rule>, '<lexeme>')\"\nrules:  a | abb | a*b+ | abab\nallowed actions: emit(a, 'a') | emit(a*b+, 'ab') | emit(abb, 'abb') | emit(abab, 'abab') | LexError"
+        }
+      ],
+      "boss_gate": {
+        "min_score_percent": 75,
+        "required_tiers": [
+          "basic",
+          "edge_case",
+          "trap",
+          "exam_level"
+        ]
+      }
+    }
+  ],
+  "topic_exam_simulation": [
+    {
+      "id": "ch.01-lexical.sim-q43-operators",
+      "subtopic_id": "01-lexical.maximal-munch-flex",
+      "order": 1,
+      "tier": "exam_level",
+      "interaction_type": "single_choice",
+      "prompt": {
+        "he": "מתוך מבחן תשפ\"ו מועד א' (Q43): הוגדרו האופרטורים -, --, -=, -> תחת Maximal Munch. מהו מבנה ה־DFA המינימלי המזהה את ארבעת האופרטורים הללו?",
+        "en_terms": [
+          "Maximal Munch",
+          "DFA"
+        ],
+        "ltr_block": "Operators: '-', '--', '-=', '->'"
+      },
+      "options": [
+        {
+          "id": "a",
+          "label": {
+            "he": "3 מצבים מקבלים, כאשר '-' ו־'->' חולקים את אותו מצב.",
+            "en_terms": []
+          }
+        },
+        {
+          "id": "b",
+          "label": {
+            "he": "4 מצבים מקבלים; זה של '-' הוא גם תחנת ביניים.",
+            "en_terms": []
+          }
+        },
+        {
+          "id": "c",
+          "label": {
+            "he": "3 מצבי ביניים ומצב מקבל יחיד המשותף לכל האופרטורים.",
+            "en_terms": []
+          }
+        },
+        {
+          "id": "d",
+          "label": {
+            "he": "4 מצבים מקבלים, כולם מחוברים ישירות למצב ההתחלה.",
+            "en_terms": []
+          }
+        }
+      ],
+      "hints": [
+        {
+          "he": "כל ארבעת האופרטורים מתחילים בתו '-'. לכן מה־start יש רק קשת '-' אחת.",
+          "en_terms": []
+        },
+        {
+          "he": "כדי להבחין בין 4 Tokens שונים נדרשים 4 מצבים מקבלים מובחנים.",
+          "en_terms": [
+            "Tokens"
+          ]
+        }
+      ],
+      "solution_walkthrough": [
+        {
+          "he": "קריאת '-' מעבירה למצב q1 שמקבל את '-' וגם מהווה תחנת ביניים עם 3 יציאות ('-', '=', '>') למצב מקבל נפרד לכל אופרטור ארוך.",
+          "en_terms": [],
+          "ltr_block": "q0 --'-'--> [q1: MINUS]\n              |--'-'--> [q2: DEC]\n              |--'='--> [q3: MINUS_EQ]\n              |--'>'--> [q4: ARROW]\n// 1 start state (q0) + 4 distinct accepting states (q1..q4); q1 is also intermediate."
+        },
+        {
+          "he": "מצב התחלה אחד ו־4 מצבים מקבלים, שחלקם מהווים גם תחנות ביניים בדרך לאופרטורים הארוכים יותר (המצב המקבל של '-' מוביל ל־'--', '-=', '->').",
+          "en_terms": []
+        }
+      ],
+      "grading": {
+        "engine": "choice_exact",
+        "correct_option_ids": [
+          "b"
+        ],
+        "distractor_explanations": {
+          "a": {
+            "he": "מיזוג '-' ו־'->' מונע להבדיל ביניהם.",
+            "en_terms": []
+          },
+          "c": {
+            "he": "ב־Lexer צריך להבחין איזה Token התקבל, ולא רק 'שפה'.",
+            "en_terms": [
+              "Lexer",
+              "Token"
+            ]
+          },
+          "d": {
+            "he": "יוצר אי-דטרמיניזם כי לכולם יש אותה התחלה '-'.",
+            "en_terms": []
+          }
+        }
+      },
+      "linked_concepts": [
+        "c.01-lexical.subset-dfa",
+        "c.01-lexical.maximal-munch"
+      ],
+      "linked_traps": [
+        "t.01-lexical.longest-match-vs-keyword"
+      ],
+      "exam_refs": [
+        {
+          "exam_id": "jct_5786_semA_moedA_he",
+          "question_num": "Q42-Q43",
+          "pdf_page": 18
+        }
+      ],
+      "xp_reward": 60,
+      "estimated_minutes": 5
+    },
+    {
+      "id": "ch.01-lexical.sim-abba-vs-abaa",
+      "subtopic_id": "01-lexical.maximal-munch-flex",
+      "order": 2,
+      "tier": "exam_level",
+      "interaction_type": "set_builder",
+      "prompt": {
+        "he": "ב־DFA המשולב עבור הכללים (לפי סדר): 1: a, 2: abb, 3: a*b+, 4: abab, שייכו כל מחרוזת לכלל שמתאים לה באורך מלא, או ל־NO_MATCH.",
+        "en_terms": [
+          "DFA",
+          "a",
+          "abb",
+          "b",
+          "abab",
+          "NO_MATCH"
+        ],
+        "ltr_block": "Inputs: a, ab, abb, abbb, abab, ba"
+      },
+      "hints": [
+        {
+          "he": "כששני כללים מתאימים לאותה מחרוזת, הכלל שמוגדר קודם מנצח.",
+          "en_terms": []
+        },
+        {
+          "he": "בדקו את סדר התווים: ב־a*b+ כל ה־a באים לפני כל ה־b.",
+          "en_terms": [
+            "a",
+            "b"
+          ]
+        }
+      ],
+      "solution_walkthrough": [
+        {
+          "he": "a מתאים לכלל 1; abb לכלל 2 (גובר על 3); ab ו־abbb לכלל 3; abab לכלל 4; ba אינו מתאים לאף כלל.",
+          "en_terms": [
+            "a",
+            "abb",
+            "ab",
+            "abbb",
+            "abab",
+            "ba"
+          ]
+        }
+      ],
+      "grading": {
+        "engine": "set_map_exact",
+        "canonical_sets": {
+          "1_a": [
+            "a"
+          ],
+          "2_abb": [
+            "abb"
+          ],
+          "3_a_star_b_plus": [
+            "ab",
+            "abbb"
+          ],
+          "4_abab": [
+            "abab"
+          ],
+          "NO_MATCH": [
+            "ba"
+          ]
+        },
+        "order_sensitive": false,
+        "epsilon_symbol": "ε",
+        "eof_symbol": "$"
+      },
+      "linked_concepts": [
+        "c.01-lexical.subset-dfa",
+        "c.01-lexical.maximal-munch"
+      ],
+      "linked_traps": [
+        "t.01-lexical.longest-match-vs-keyword"
+      ],
+      "exam_refs": [],
+      "xp_reward": 55,
+      "estimated_minutes": 5,
+      "given_artifact_ltr": "answer keys: 1_a, 2_abb, 3_a_star_b_plus, 4_abab, NO_MATCH"
+    },
+    {
+      "id": "ch.01-lexical.sim-error-recovery",
+      "subtopic_id": "01-lexical.tokens-and-regex",
+      "order": 3,
+      "tier": "exam_level",
+      "interaction_type": "single_choice",
+      "prompt": {
+        "he": "נתון קלט שגוי pi = 3.141.562 (ממצגת 01-lexical.pdf עמ' 33). איזה שלב מזהה את הבעיה ומהי שיטת ההתאוששות הפשוטה ביותר ב־Lexer?",
+        "en_terms": [
+          "Lexer"
+        ],
+        "ltr_block": "pi = 3.141.562"
+      },
+      "options": [
+        {
+          "id": "a",
+          "label": {
+            "he": "Lexical Analysis; מדלגים עד לתחילת Lexeme חוקי.",
+            "en_terms": [
+              "Lexical Analysis",
+              "Lexeme"
+            ]
+          }
+        },
+        {
+          "id": "b",
+          "label": {
+            "he": "Syntax Analysis; מוסיפים סוגריים סביב החלק 562.",
+            "en_terms": [
+              "Syntax Analysis"
+            ]
+          }
+        },
+        {
+          "id": "c",
+          "label": {
+            "he": "Code Generation; משמיטים את הנקודה השנייה בזמן ריצה.",
+            "en_terms": [
+              "Code Generation"
+            ]
+          }
+        },
+        {
+          "id": "d",
+          "label": {
+            "he": "Semantic Analysis; ממירים את הרצף ל־float ומעגלים אותו.",
+            "en_terms": [
+              "Semantic Analysis",
+              "float"
+            ]
+          }
+        }
+      ],
+      "hints": [
+        {
+          "he": "רצף כמו 3.141.562 אינו חוקי כבר ברמת ה־Token של מספר ממשי.",
+          "en_terms": [
+            "Token"
+          ]
+        },
+        {
+          "he": "בדוק את שקף Error Handling (עמ' 34) במצגת.",
+          "en_terms": [
+            "Error Handling"
+          ]
+        }
+      ],
+      "solution_walkthrough": [
+        {
+          "he": "ה־Lexer נתקל ב־Lexeme לא חוקי, ומדיניות ההתאוששות הפשוטה ביותר היא לדלג עד לתחילת Lexeme תקני הבא (Panic Mode).",
+          "en_terms": [
+            "Lexer",
+            "Lexeme",
+            "Panic Mode"
+          ]
+        },
+        {
+          "he": "Lexical Analysis; דילוג על תווים שגויים עד לתחילת Lexeme חוקי חדש כדי לאפשר המשך סריקה.",
+          "en_terms": [
+            "Lexical Analysis",
+            "Lexeme"
+          ]
+        }
+      ],
+      "grading": {
+        "engine": "choice_exact",
+        "correct_option_ids": [
+          "a"
+        ],
+        "distractor_explanations": {
+          "b": {
+            "he": "סוגריים אינם מתקנים מספר עם שתי נקודות עשרוניות.",
+            "en_terms": []
+          },
+          "c": {
+            "he": "Code Generation אינו רואה כלל תווים גולמיים.",
+            "en_terms": [
+              "Code Generation"
+            ]
+          },
+          "d": {
+            "he": "הבעיה היא מבנית ברמת הטוקן, הרבה לפני בדיקת טיפוסים.",
+            "en_terms": []
+          }
+        }
+      },
+      "linked_concepts": [
+        "c.01-lexical.token-vs-lexeme",
+        "c.01-lexical.maximal-munch"
+      ],
+      "linked_traps": [],
+      "exam_refs": [],
+      "xp_reward": 45,
+      "estimated_minutes": 4
+    }
+  ]
+}

@@ -1,0 +1,147 @@
+{
+  "schema_version": "1.0.0",
+  "source_archive_filename": "02-parsing-topdown.zip",
+  "source_archive_sha256": "e177b76750b1b9c388e686b967881716dcebc0972790db3c08cf46858ad229ea",
+  "total_lecture_pdfs": 11,
+  "total_lecture_pages": 745,
+  "total_exam_pdfs": 4,
+  "total_exam_pages": 74,
+  "lectures": [
+    {
+      "topic_id": "00-intro",
+      "filename": "00-intro.pdf",
+      "target_path": "sources/lectures/00-intro.pdf",
+      "page_count": 45,
+      "sha256": "6afc461dec54aa8d9c782395ce67fec0877d1ab456a820ed3053e892b4b357ca",
+      "anomalies": []
+    },
+    {
+      "topic_id": "01-lexical",
+      "filename": "01-lexical.pdf",
+      "target_path": "sources/lectures/01-lexical.pdf",
+      "page_count": 36,
+      "sha256": "f0f27af8346cf0395c33b483a0215ed8356465e165ede463bf62886078df73ab",
+      "anomalies": []
+    },
+    {
+      "topic_id": "02-parsing-topdown",
+      "filename": "02-parsing-topdown.pdf",
+      "target_path": "sources/lectures/02-parsing-topdown.pdf",
+      "page_count": 69,
+      "sha256": "0eb4cdee6b0a24121cc6369fd8c82873dfa66a3eacd21cca9b697caa26ab85ca",
+      "anomalies": []
+    },
+    {
+      "topic_id": "03-parsing-bottomup",
+      "filename": "03-parsing-bottomup.pdf",
+      "target_path": "sources/lectures/03-parsing-bottomup.pdf",
+      "page_count": 106,
+      "sha256": "60bdd33f95f6c000f3260bcb24ba0a6ca78fad6a7e3ccea93a7aa1e2d1aed0c2",
+      "anomalies": [
+        "Slide 1 banner prints 'lecture 05' instead of 'lecture 03'"
+      ]
+    },
+    {
+      "topic_id": "04-semantic",
+      "filename": "04-semantic.pdf",
+      "target_path": "sources/lectures/04-semantic.pdf",
+      "page_count": 79,
+      "sha256": "5db4035e862a562e5f2989fa4662b372f337f92cfba7046283a643b55b97ad66",
+      "anomalies": []
+    },
+    {
+      "topic_id": "05-intermediate",
+      "filename": "05-intermediate.pdf",
+      "target_path": "sources/lectures/05-intermediate.pdf",
+      "page_count": 44,
+      "sha256": "a2ef77ab326562f0f3ee21fa609e2f3ec1ef7a3f4d3c2a1b754f43bdbf0ab547",
+      "anomalies": []
+    },
+    {
+      "topic_id": "06-codegen",
+      "filename": "06-codegen.pdf",
+      "target_path": "sources/lectures/06-codegen.pdf",
+      "page_count": 90,
+      "sha256": "3fd98cee435be33b28daf280facc021f8582622b73a3fc06822ac446718ddc25",
+      "anomalies": []
+    },
+    {
+      "topic_id": "07-analysis",
+      "filename": "07-analysis.pdf",
+      "target_path": "sources/lectures/07-analysis.pdf",
+      "page_count": 84,
+      "sha256": "285194552529504b0ad0ad4fcf25b4ac93901c5d3693762196a3fc76c6e98548",
+      "anomalies": []
+    },
+    {
+      "topic_id": "08-optimizations",
+      "filename": "08-optimizations.pdf",
+      "target_path": "sources/lectures/08-optimizations.pdf",
+      "page_count": 61,
+      "sha256": "de389bdf8c226f528b1b3fce1576c47f604478031034ecda213c6a7b6b8b73a3",
+      "anomalies": []
+    },
+    {
+      "topic_id": "09-activation",
+      "filename": "09-activation.pdf",
+      "target_path": "sources/lectures/09-activation.pdf",
+      "page_count": 39,
+      "sha256": "e0e63c1f83e74f25303afc5e535250884ae1ecfc63bd182e1f2482273c2172e9",
+      "anomalies": []
+    },
+    {
+      "topic_id": "10-memory-oop",
+      "filename": "10-memory+oop.pdf",
+      "target_path": "sources/lectures/10-memory+oop.pdf",
+      "page_count": 92,
+      "sha256": "982d5a06cb2420f11a99aabb23b80ffa65379852932b856bc782bdd4b8db14ca",
+      "anomalies": []
+    }
+  ],
+  "exams": [
+    {
+      "exam_id": "comp_en_fall26_moedB_0",
+      "original_filename": "CompEnFall26B_0.pdf",
+      "normalized_filename": "comp_en_fall26_moedB_0.pdf",
+      "target_path": "sources/exams/comp_en_fall26_moedB_0.pdf",
+      "language": "en",
+      "term_label": "Fall 2026 Moed B (EN)",
+      "page_count": 17,
+      "sha256": "3c68e27ae1c259f1c13c14c01f4bc396f7c9f126f649aa979608e4d89735ae5d",
+      "encoding_note": "UTF-8 clean"
+    },
+    {
+      "exam_id": "comp_he_fall26_moedB_0",
+      "original_filename": "CompFall26B_0.pdf",
+      "normalized_filename": "comp_he_fall26_moedB_0.pdf",
+      "target_path": "sources/exams/comp_he_fall26_moedB_0.pdf",
+      "language": "he",
+      "term_label": "Fall 2026 Moed B (HE)",
+      "page_count": 17,
+      "sha256": "c7b8ddda657bd97e72b26600138632469db3ab32643090a11d07bd0e30b832e2",
+      "encoding_note": "UTF-8 clean"
+    },
+    {
+      "exam_id": "jct_5785_semA_moedA_en",
+      "original_filename": "Term A - form 0.pdf",
+      "normalized_filename": "jct_5785_semA_moedA_en.pdf",
+      "target_path": "sources/exams/jct_5785_semA_moedA_en.pdf",
+      "language": "en",
+      "term_label": "5785 Semester A Moed A (EN)",
+      "page_count": 21,
+      "sha256": "bc588824c5cce756a1a32a439a711d37207c6cdfd930a61201806c402768f67c",
+      "encoding_note": "UTF-8 clean"
+    },
+    {
+      "exam_id": "jct_5786_semA_moedA_he",
+      "original_filename_repr": "'\\udcc4\\udce0\\udcc6\\udce2 \\udcc7 - \\udcea\\udce0\\udcf6\\udce6 0.pdf'",
+      "normalized_filename": "jct_5786_semA_moedA_he.pdf",
+      "target_path": "sources/exams/jct_5786_semA_moedA_he.pdf",
+      "language": "he",
+      "term_label": "5786 Semester A Moed A (HE)",
+      "page_count": 19,
+      "sha256": "7835bd0b32050d800712fb16903d3fdef71015e8f61d0b216aa383c1b4c4635c",
+      "encoding_note": "Garbled CP862/UTF-8 filename in source zip; normalize on ingest"
+    }
+  ]
+}

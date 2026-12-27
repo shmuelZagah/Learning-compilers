@@ -1,0 +1,1922 @@
+{
+  "schema_version": "1.0.0",
+  "topic_id": "03-ll-parsing",
+  "title_he": "ניתוח תחבירי מונחה-טבלאות: LL(1) (שבוע 4 בסילבוס 151131)",
+  "title_en": "Table-Driven Parsing: LL(1)",
+  "ui_direction": "rtl",
+  "technical_terms_language": "en",
+  "intro_scene_3d": {
+    "zone_id": "zone_ll_matrix_hall",
+    "ambient_theme": "emerald_table_grid",
+    "narrative_he": {
+      "he": "בשבוע 4 של קורס 151131 אנו עוברים מפונקציות רקורסיביות למכונת Parse Table דטרמיניסטית: נחשב Nullable, קבוצות FIRST ו־FOLLOW באיטרציות Fixpoint, נבנה טבלת LL(1) נקייה מ־Conflict, ונריץ מעקב PDA מלא כולל התאוששות משגיאות.",
+      "en_terms": [
+        "Parse Table",
+        "Nullable",
+        "FIRST",
+        "FOLLOW",
+        "Fixpoint",
+        "LL(1)",
+        "Conflict",
+        "PDA"
+      ]
+    }
+  },
+  "subtopic_modules": [
+    {
+      "subtopic_id": "03-ll-parsing.nullable-first-follow",
+      "unlock_requires": [],
+      "teaching_module": [
+        {
+          "id": "tb.03-ll-parsing.nff-intro",
+          "order": 1,
+          "kind": "intuition",
+          "title_he": "שלשלת החישוב: Nullable -> FIRST -> FOLLOW",
+          "title_en": "Intuition: The Three-Set Pipeline",
+          "content": {
+            "he": "במבחני 151131 כמעט כל טעות בטבלת LL(1) מתחילה בפיספוס משתנה Nullable. לכן תמיד מחשבים בסדר קשיח: קודם Nullable, אחר כך FIRST, ורק בסוף FOLLOW.",
+            "en_terms": [
+              "LL(1)",
+              "Nullable",
+              "FIRST",
+              "FOLLOW"
+            ]
+          },
+          "linked_concepts": [
+            "c.02-parsing-topdown.first-sets",
+            "c.02-parsing-topdown.follow-sets"
+          ],
+          "slide_refs": [
+            {
+              "file": "02-parsing-topdown.pdf",
+              "pdf_pages": [
+                35,
+                36,
+                37,
+                41,
+                42
+              ],
+              "section_title": "LL(k) / FIRST / FOLLOW Sets"
+            }
+          ]
+        },
+        {
+          "id": "tb.03-ll-parsing.nff-def",
+          "order": 2,
+          "kind": "formal_definition",
+          "title_he": "הגדרות Fixpoint עבור Nullable, FIRST ו־FOLLOW",
+          "title_en": "Formal Definitions: Nullable, FIRST & FOLLOW",
+          "content": {
+            "he": "מריצים איטרציות Fixpoint עד לאיטרציה שבה אף קבוצה לא משתנה. לעולם אין ε בתוך FOLLOW.",
+            "en_terms": [
+              "Fixpoint",
+              "FOLLOW"
+            ]
+          },
+          "en_definition_box": "Nullable(X) holds iff X ⇒* ε. FIRST(X1Xk) includes FIRST(Xi)\\{ε} while all preceding X1..X(i-1) are nullable, plus ε iff all are nullable. FOLLOW(S) ∋ $. For A→αBβ: add FIRST(β)\\{ε} to FOLLOW(B); if Nullable(β), add FOLLOW(A) to FOLLOW(B).",
+          "linked_concepts": [
+            "c.02-parsing-topdown.first-sets",
+            "c.02-parsing-topdown.follow-sets"
+          ],
+          "slide_refs": [
+            {
+              "file": "02-parsing-topdown.pdf",
+              "pdf_pages": [
+                37,
+                42
+              ],
+              "section_title": "FIRST & FOLLOW Fixpoint"
+            }
+          ]
+        },
+        {
+          "id": "tb.03-ll-parsing.nff-worked",
+          "order": 3,
+          "kind": "worked_example",
+          "title_he": "דוגמה פתורה: S -> A d ; A -> B C ; B -> b | ε ; C -> c | ε",
+          "title_en": "Worked Example: Multi-Layer Nullable Propagation",
+          "content": {
+            "he": "נראה כיצד A הופך ל־Nullable בעקיפין דרך B ו־C, וכיצד זה מזין את FOLLOW(B) ואת FOLLOW(C).",
+            "en_terms": [
+              "Nullable",
+              "FOLLOW(B)",
+              "FOLLOW(C)"
+            ]
+          },
+          "worked_steps": [
+            {
+              "step_num": 1,
+              "state_ltr": "Nullable = { B, C, A }",
+              "explanation": {
+                "he": "B ו־C גוזרים ε ישירות, ולכן A→BC הופך Nullable בעקיפין.",
+                "en_terms": [
+                  "Nullable"
+                ]
+              }
+            },
+            {
+              "step_num": 2,
+              "state_ltr": "FIRST(B)={b,ε}, FIRST(C)={c,ε}, FIRST(A)={b,c,ε}, FIRST(S)={b,c,d}",
+              "explanation": {
+                "he": "בגלל ש־A הוא Nullable, הטרמינל d זורם ל־FIRST(S).",
+                "en_terms": [
+                  "Nullable",
+                  "FIRST(S)"
+                ]
+              }
+            },
+            {
+              "step_num": 3,
+              "state_ltr": "FOLLOW(S)={$}, FOLLOW(A)={d}, FOLLOW(C)={d}, FOLLOW(B)={c,d}",
+              "explanation": {
+                "he": "FOLLOW(B) מקבל c מ־FIRST(C) וגם d מ־FOLLOW(A) כי C הוא Nullable.",
+                "en_terms": [
+                  "FOLLOW(B)",
+                  "FIRST(C)",
+                  "FOLLOW(A)",
+                  "Nullable"
+                ]
+              }
+            }
+          ],
+          "linked_concepts": [
+            "c.02-parsing-topdown.first-sets",
+            "c.02-parsing-topdown.follow-sets"
+          ],
+          "slide_refs": [
+            {
+              "file": "02-parsing-topdown.pdf",
+              "pdf_pages": [
+                37,
+                42
+              ],
+              "section_title": "FIRST & FOLLOW Propagation"
+            }
+          ]
+        }
+      ],
+      "challenges": [
+        {
+          "id": "ch.03-ll-parsing.nullable-basic",
+          "subtopic_id": "03-ll-parsing.nullable-first-follow",
+          "order": 1,
+          "tier": "basic",
+          "interaction_type": "set_builder",
+          "prompt": {
+            "he": "זהה אילו משתנים בדקדוק הבא הם Nullable ואילו Non-Nullable.",
+            "en_terms": [
+              "Nullable",
+              "Non-Nullable"
+            ],
+            "ltr_block": "S -> A d\nA -> B C\nB -> b | ε\nC -> c | ε"
+          },
+          "hints": [
+            {
+              "he": "בדוק תחילה את B ו־C (ישירות).",
+              "en_terms": []
+            },
+            {
+              "he": "האם כל צד ימין של A -> B C מורכב ממשתני Nullable?",
+              "en_terms": [
+                "Nullable"
+              ]
+            }
+          ],
+          "solution_walkthrough": [
+            {
+              "he": "B ו־C ישירות, A בעקיפין (דרך B→ε, C→ε); S אינו Nullable בגלל הטרמינל d.",
+              "en_terms": [
+                "Nullable"
+              ]
+            }
+          ],
+          "grading": {
+            "engine": "set_map_exact",
+            "canonical_sets": {
+              "NULLABLE": [
+                "A",
+                "B",
+                "C"
+              ],
+              "NON_NULLABLE": [
+                "S"
+              ]
+            },
+            "order_sensitive": false,
+            "epsilon_symbol": "ε",
+            "eof_symbol": "$"
+          },
+          "linked_concepts": [
+            "c.02-parsing-topdown.first-sets"
+          ],
+          "linked_traps": [],
+          "exam_refs": [],
+          "xp_reward": 25,
+          "estimated_minutes": 3,
+          "given_artifact_ltr": "answer keys: NULLABLE, NON_NULLABLE"
+        },
+        {
+          "id": "ch.03-ll-parsing.follow-cascade-edge",
+          "subtopic_id": "03-ll-parsing.nullable-first-follow",
+          "order": 2,
+          "tier": "edge_case",
+          "interaction_type": "set_builder",
+          "prompt": {
+            "he": "חשב את קבוצות FIRST ו־FOLLOW עבור הדקדוק בעל שרשור ה־Nullable הדו־שכבתי.",
+            "en_terms": [
+              "FIRST",
+              "FOLLOW",
+              "Nullable"
+            ],
+            "ltr_block": "S -> A d\nA -> B C\nB -> b | ε\nC -> c | ε"
+          },
+          "hints": [
+            {
+              "he": "ב־A -> B C, מאחר ש־C הוא Nullable, FOLLOW(B) מקבל גם את FOLLOW(A).",
+              "en_terms": [
+                "Nullable",
+                "FOLLOW(B)",
+                "FOLLOW(A)"
+              ]
+            },
+            {
+              "he": "זכור ש־FIRST(S) מכיל את d כי A הוא Nullable.",
+              "en_terms": [
+                "FIRST(S)",
+                "Nullable"
+              ]
+            }
+          ],
+          "solution_walkthrough": [
+            {
+              "he": "כל הקבוצות מחושבות ומאומתות עד Fixpoint.",
+              "en_terms": [
+                "Fixpoint"
+              ]
+            }
+          ],
+          "grading": {
+            "engine": "set_map_exact",
+            "canonical_sets": {
+              "FIRST(S)": [
+                "b",
+                "c",
+                "d"
+              ],
+              "FIRST(A)": [
+                "b",
+                "c",
+                "ε"
+              ],
+              "FIRST(B)": [
+                "b",
+                "ε"
+              ],
+              "FIRST(C)": [
+                "c",
+                "ε"
+              ],
+              "FOLLOW(S)": [
+                "$"
+              ],
+              "FOLLOW(A)": [
+                "d"
+              ],
+              "FOLLOW(B)": [
+                "c",
+                "d"
+              ],
+              "FOLLOW(C)": [
+                "d"
+              ]
+            },
+            "order_sensitive": false,
+            "epsilon_symbol": "ε",
+            "eof_symbol": "$"
+          },
+          "linked_concepts": [
+            "c.02-parsing-topdown.first-sets",
+            "c.02-parsing-topdown.follow-sets"
+          ],
+          "linked_traps": [],
+          "exam_refs": [
+            {
+              "exam_id": "comp_en_fall26_moedB_0",
+              "question_num": "Q1-Q4",
+              "pdf_page": 3
+            }
+          ],
+          "xp_reward": 50,
+          "estimated_minutes": 7,
+          "given_artifact_ltr": "answer keys: FIRST(S), FIRST(A), FIRST(B), FIRST(C), FOLLOW(S), FOLLOW(A), FOLLOW(B), FOLLOW(C)"
+        },
+        {
+          "id": "ch.03-ll-parsing.follow-no-eps-trap",
+          "subtopic_id": "03-ll-parsing.nullable-first-follow",
+          "order": 3,
+          "tier": "trap",
+          "interaction_type": "single_choice",
+          "prompt": {
+            "he": "מלכודת מבחן: מדוע ב־A -> B C כאשר C הוא Nullable, אנו מוסיפים ל־FOLLOW(B) את FOLLOW(A) ולא את ε?",
+            "en_terms": [
+              "Nullable",
+              "FOLLOW(B)",
+              "FOLLOW(A)"
+            ]
+          },
+          "options": [
+            {
+              "id": "a",
+              "label": {
+                "he": "ε אסורה ב־FOLLOW וגם ב־FIRST, ולכן תמיד מחליפים אותה.",
+                "en_terms": [
+                  "FOLLOW",
+                  "FIRST"
+                ]
+              }
+            },
+            {
+              "id": "b",
+              "label": {
+                "he": "אחרי B יכול לבוא כל מה שבא אחרי A; ε אינה תו קלט.",
+                "en_terms": [
+                  "B",
+                  "A"
+                ]
+              }
+            },
+            {
+              "id": "c",
+              "label": {
+                "he": "כאשר C נגזר ל־ε, הקבוצה FOLLOW(A) מכילה רק את ε עצמה.",
+                "en_terms": [
+                  "C",
+                  "FOLLOW(A)"
+                ]
+              }
+            },
+            {
+              "id": "d",
+              "label": {
+                "he": "כאשר C נגזר ל־ε, המנתח כבר אינו יכול לחזור לכלל של A.",
+                "en_terms": [
+                  "C",
+                  "A"
+                ]
+              }
+            }
+          ],
+          "hints": [
+            {
+              "he": "ε מציינת מחרוזת ריקה ולא טוקן קלט שמופיע אחרי B.",
+              "en_terms": []
+            },
+            {
+              "he": "אם C נעלם מתוך A→BC, מי עומד מיד מימין ל־B בצורת המשפט?",
+              "en_terms": []
+            }
+          ],
+          "solution_walkthrough": [
+            {
+              "he": "כש־C→ε, ההקשר הימני של B זהה להקשר הימני של A, כלומר FOLLOW(A).",
+              "en_terms": [
+                "FOLLOW(A)"
+              ]
+            },
+            {
+              "he": "כי כאשר C מתאדה ל־ε, התו שיגיע מיד אחרי B הוא בדיוק אחד התווים שיכולים להופיע אחרי A (ולעולם לא ε עצמה).",
+              "en_terms": []
+            }
+          ],
+          "grading": {
+            "engine": "choice_exact",
+            "correct_option_ids": [
+              "b"
+            ],
+            "distractor_explanations": {
+              "a": {
+                "he": "ε מותרת ותקינה בתוך FIRST.",
+                "en_terms": [
+                  "FIRST"
+                ]
+              },
+              "c": {
+                "he": "ε לעולם אינה שייכת ל־FOLLOW.",
+                "en_terms": [
+                  "FOLLOW"
+                ]
+              },
+              "d": {
+                "he": "הפוך — הקשר של FOLLOW זורם כלפי מטה מהצד השמאלי לצד הימני.",
+                "en_terms": [
+                  "FOLLOW"
+                ]
+              }
+            }
+          },
+          "linked_concepts": [
+            "c.02-parsing-topdown.follow-sets"
+          ],
+          "linked_traps": [
+            "t.02-parsing-topdown.epsilon-in-follow"
+          ],
+          "exam_refs": [
+            {
+              "exam_id": "jct_5785_semA_moedA_en",
+              "question_num": "Q33",
+              "pdf_page": 15
+            }
+          ],
+          "xp_reward": 35,
+          "estimated_minutes": 3
+        },
+        {
+          "id": "ch.03-ll-parsing.follow-exam",
+          "subtopic_id": "03-ll-parsing.nullable-first-follow",
+          "order": 4,
+          "tier": "exam_level",
+          "interaction_type": "single_choice",
+          "prompt": {
+            "he": "בסגנון JCT 5785 Q33: בדקדוק שבו סמל ההתחלה S מופיע גם בצד ימין בכלל E -> ( S ), מה מכילה הקבוצה FOLLOW(S)?",
+            "en_terms": [
+              "FOLLOW(S)"
+            ],
+            "ltr_block": "S -> E\nE -> ( S ) | id"
+          },
+          "options": [
+            {
+              "id": "a",
+              "label": {
+                "he": "{ $, ) }",
+                "en_terms": []
+              }
+            },
+            {
+              "id": "b",
+              "label": {
+                "he": "{ (, ), $ }",
+                "en_terms": []
+              }
+            },
+            {
+              "id": "c",
+              "label": {
+                "he": "{ ) }, כי הכלל E -> ( S ) מחליף את '$'.",
+                "en_terms": [
+                  "E",
+                  "S"
+                ]
+              }
+            },
+            {
+              "id": "d",
+              "label": {
+                "he": "{ $ }, כי S הוא סמל ההתחלה.",
+                "en_terms": [
+                  "S"
+                ]
+              }
+            }
+          ],
+          "hints": [
+            {
+              "he": "אילו שני מקורות מוסיפים איברים ל־FOLLOW(S)?",
+              "en_terms": [
+                "FOLLOW(S)"
+              ]
+            },
+            {
+              "he": "סמל ההתחלה S תמיד מקבל $, גם אם הוא מופיע בצד ימין.",
+              "en_terms": []
+            }
+          ],
+          "solution_walkthrough": [
+            {
+              "he": "FOLLOW(S) צוברת '$' (כסמל התחלה) וגם ')' (מיד אחרי S בכלל E -> ( S )).",
+              "en_terms": [
+                "FOLLOW(S)"
+              ]
+            },
+            {
+              "he": "{ $, ) } — גם סמן סוף הקלט '$' (כי S הוא סמל ההתחלה) וגם ')' מהכלל E -> ( S ).",
+              "en_terms": []
+            }
+          ],
+          "grading": {
+            "engine": "choice_exact",
+            "correct_option_ids": [
+              "a"
+            ],
+            "distractor_explanations": {
+              "b": {
+                "he": "'(' מופיע משמאל ל־S, לא מימין לו.",
+                "en_terms": []
+              },
+              "c": {
+                "he": "כללים חדשים תמיד מאחדים (∪) ולא דורסים את '$'.",
+                "en_terms": []
+              },
+              "d": {
+                "he": "שוכח את ')' המופיע מיד מימין ל־S.",
+                "en_terms": []
+              }
+            }
+          },
+          "linked_concepts": [
+            "c.02-parsing-topdown.follow-sets"
+          ],
+          "linked_traps": [],
+          "exam_refs": [
+            {
+              "exam_id": "jct_5785_semA_moedA_en",
+              "question_num": "Q33",
+              "pdf_page": 15
+            }
+          ],
+          "xp_reward": 40,
+          "estimated_minutes": 4
+        }
+      ],
+      "boss_gate": {
+        "min_score_percent": 75,
+        "required_tiers": [
+          "basic",
+          "edge_case",
+          "trap",
+          "exam_level"
+        ]
+      }
+    },
+    {
+      "subtopic_id": "03-ll-parsing.parse-table-and-conflicts",
+      "unlock_requires": [
+        "03-ll-parsing.nullable-first-follow"
+      ],
+      "teaching_module": [
+        {
+          "id": "tb.03-ll-parsing.table-intro",
+          "order": 1,
+          "kind": "intuition",
+          "title_he": "מילוי טבלת LL(1) ושני סוגי ההתנגשויות",
+          "title_en": "Filling the LL(1) Parse Table & Detecting Conflicts",
+          "content": {
+            "he": "כלל i מהצורה A → α נכנס לכל עמודה a ∈ FIRST(α)\\{ε}. אם ε ∈ FIRST(α), הוא נכנס גם לכל עמודה b ∈ FOLLOW(A). התנגשות (Conflict) קורת ברגע שתא מקבל 2 כללים או יותר.",
+            "en_terms": [
+              "FIRST(α)",
+              "FOLLOW(A)",
+              "Conflict"
+            ]
+          },
+          "linked_concepts": [
+            "c.02-parsing-topdown.ll1-table"
+          ],
+          "slide_refs": [
+            {
+              "file": "02-parsing-topdown.pdf",
+              "pdf_pages": [
+                46,
+                47,
+                53,
+                56
+              ],
+              "section_title": "Transition Table & LL(1) Conflicts"
+            }
+          ]
+        },
+        {
+          "id": "tb.03-ll-parsing.table-def",
+          "order": 2,
+          "kind": "formal_definition",
+          "title_he": "חוקי M[A, a] ותנאי הספיק לאי-שייכות ל־LL(1)",
+          "title_en": "Formal Table Construction & Non-LL(1) Sufficient Condition",
+          "content": {
+            "he": "קיימים שני סוגי התנגשות LL(1): FIRST/FIRST (שתי חלופות מתחילות באותו טרמינל) ו־FIRST/FOLLOW (חלופה Nullable מתנגשת עם FOLLOW של המשתנה).",
+            "en_terms": [
+              "LL(1)",
+              "FIRST/FIRST",
+              "FIRST/FOLLOW",
+              "Nullable",
+              "FOLLOW"
+            ]
+          },
+          "en_definition_box": "For each production (i) A → α: for each a ∈ FIRST(α)\\{ε}, add i to M[A,a]. If ε ∈ FIRST(α), for each b ∈ FOLLOW(A), add i to M[A,b]. Grammar is LL(1) iff ∀A,a: |M[A,a]| ≤ 1.",
+          "linked_concepts": [
+            "c.02-parsing-topdown.ll1-table"
+          ],
+          "slide_refs": [
+            {
+              "file": "02-parsing-topdown.pdf",
+              "pdf_pages": [
+                40,
+                43,
+                47
+              ],
+              "section_title": "LL(1) Condition"
+            }
+          ]
+        },
+        {
+          "id": "tb.03-ll-parsing.table-worked",
+          "order": 3,
+          "kind": "worked_example",
+          "title_he": "דוגמה פתורה: מילוי טבלת LL(1) עבור S -> A B c",
+          "title_en": "Worked Example: Complete LL(1) Table with Nullables",
+          "content": {
+            "he": "כלל (1) S->ABc, (2) A->a, (3) A->ε, (4) B->b, (5) B->ε.",
+            "en_terms": []
+          },
+          "worked_steps": [
+            {
+              "step_num": 1,
+              "state_ltr": "S row: M[S,a]=1, M[S,b]=1, M[S,c]=1",
+              "explanation": {
+                "he": "כי FIRST(ABc) = {a, b, c}.",
+                "en_terms": [
+                  "FIRST(ABc)"
+                ]
+              }
+            },
+            {
+              "step_num": 2,
+              "state_ltr": "A row: M[A,a]=2, M[A,b]=3, M[A,c]=3",
+              "explanation": {
+                "he": "כלל 3 (A→ε) נכנס לכל עמודת FOLLOW(A) = {b, c}.",
+                "en_terms": [
+                  "FOLLOW(A)"
+                ]
+              }
+            },
+            {
+              "step_num": 3,
+              "state_ltr": "B row: M[B,b]=4, M[B,c]=5",
+              "explanation": {
+                "he": "כלל 5 (B→ε) נכנס ל־FOLLOW(B) = {c}. אף תא אינו כפול ⇒ LL(1)!",
+                "en_terms": [
+                  "FOLLOW(B)",
+                  "LL(1)"
+                ]
+              }
+            }
+          ],
+          "linked_concepts": [
+            "c.02-parsing-topdown.ll1-table"
+          ],
+          "slide_refs": [
+            {
+              "file": "02-parsing-topdown.pdf",
+              "pdf_pages": [
+                46,
+                47
+              ],
+              "section_title": "Transition Table"
+            }
+          ]
+        }
+      ],
+      "challenges": [
+        {
+          "id": "ch.03-ll-parsing.table-fill-basic",
+          "subtopic_id": "03-ll-parsing.parse-table-and-conflicts",
+          "order": 1,
+          "tier": "basic",
+          "interaction_type": "table_fill",
+          "prompt": {
+            "he": "מלא את כל התאים הלא־ריקים בטבלת LL(1) עבור הדקדוק הממוספר הבא: (השאר תאי שגיאה ריקים; בתא Conflict הזן את כל מספרי הכללים.)",
+            "en_terms": [
+              "LL(1)",
+              "Conflict"
+            ],
+            "ltr_block": "(1) S -> A B c\n(2) A -> a\n(3) A -> ε\n(4) B -> b\n(5) B -> ε"
+          },
+          "hints": [
+            {
+              "he": "לכל כלל רגיל השתמשו ב־FIRST של צד ימין.",
+              "en_terms": [
+                "FIRST"
+              ]
+            },
+            {
+              "he": "לכללי ε השתמשו ב־FOLLOW של צד שמאל.",
+              "en_terms": [
+                "FOLLOW"
+              ]
+            }
+          ],
+          "solution_walkthrough": [
+            {
+              "he": "S: a/b/c->1; A: a->2, b/c->3; B: b->4, c->5.",
+              "en_terms": []
+            }
+          ],
+          "grading": {
+            "engine": "parse_table_exact",
+            "table_kind": "LL1",
+            "rows": [
+              "S",
+              "A",
+              "B"
+            ],
+            "columns": [
+              "a",
+              "b",
+              "c",
+              "$"
+            ],
+            "expected_cells": {
+              "S::a": [
+                "1"
+              ],
+              "S::b": [
+                "1"
+              ],
+              "S::c": [
+                "1"
+              ],
+              "A::a": [
+                "2"
+              ],
+              "A::b": [
+                "3"
+              ],
+              "A::c": [
+                "3"
+              ],
+              "B::b": [
+                "4"
+              ],
+              "B::c": [
+                "5"
+              ]
+            }
+          },
+          "linked_concepts": [
+            "c.02-parsing-topdown.ll1-table"
+          ],
+          "linked_traps": [],
+          "exam_refs": [
+            {
+              "exam_id": "jct_5786_semA_moedA_he",
+              "question_num": "Q3",
+              "pdf_page": 3
+            }
+          ],
+          "xp_reward": 45,
+          "estimated_minutes": 6
+        },
+        {
+          "id": "ch.03-ll-parsing.conflict-cell-edge",
+          "subtopic_id": "03-ll-parsing.parse-table-and-conflicts",
+          "order": 2,
+          "tier": "edge_case",
+          "interaction_type": "table_fill",
+          "prompt": {
+            "he": "מלא את טבלת LL(1) עבור הדקדוק המתנגש הבא (רשום את שני הכללים בתא שבו קיים Conflict!). (השאר תאי שגיאה ריקים; בתא Conflict הזן את כל מספרי הכללים.)",
+            "en_terms": [
+              "LL(1)",
+              "Conflict"
+            ],
+            "ltr_block": "(1) S -> A a b\n(2) A -> a\n(3) A -> ε"
+          },
+          "hints": [
+            {
+              "he": "חשבו את FIRST של כל חלופה של A ואת FOLLOW(A).",
+              "en_terms": [
+                "FIRST",
+                "A",
+                "FOLLOW(A)"
+              ]
+            },
+            {
+              "he": "תא שמקבל יותר מכלל אחד הוא Conflict.",
+              "en_terms": [
+                "Conflict"
+              ]
+            }
+          ],
+          "solution_walkthrough": [
+            {
+              "he": "התא M[A, a] מכיל [\"2\", \"3\"] — זהו Conflict מסוג FIRST/FOLLOW.",
+              "en_terms": [
+                "Conflict",
+                "FIRST/FOLLOW"
+              ]
+            }
+          ],
+          "grading": {
+            "engine": "parse_table_exact",
+            "table_kind": "LL1",
+            "rows": [
+              "S",
+              "A"
+            ],
+            "columns": [
+              "a",
+              "b",
+              "$"
+            ],
+            "expected_cells": {
+              "S::a": [
+                "1"
+              ],
+              "A::a": [
+                "2",
+                "3"
+              ]
+            }
+          },
+          "linked_concepts": [
+            "c.02-parsing-topdown.ll1-table"
+          ],
+          "linked_traps": [
+            "t.02-parsing-topdown.ll1-nullable-conflict"
+          ],
+          "exam_refs": [
+            {
+              "exam_id": "jct_5785_semA_moedA_en",
+              "question_num": "Q36",
+              "pdf_page": 16
+            }
+          ],
+          "xp_reward": 50,
+          "estimated_minutes": 6
+        },
+        {
+          "id": "ch.03-ll-parsing.conflict-trap",
+          "subtopic_id": "03-ll-parsing.parse-table-and-conflicts",
+          "order": 3,
+          "tier": "trap",
+          "interaction_type": "single_choice",
+          "prompt": {
+            "he": "מלכודת LL(1) (JCT 5785 Q36): איזה מהתנאים הבאים מספיק כדי לקבוע שדקדוק אינו LL(1)?",
+            "en_terms": [
+              "LL(1)"
+            ]
+          },
+          "options": [
+            {
+              "id": "a",
+              "label": {
+                "he": "קיים בדקדוק משתנה עם רקורסיה ימנית (Right Recursion).",
+                "en_terms": [
+                  "Right Recursion)"
+                ]
+              }
+            },
+            {
+              "id": "b",
+              "label": {
+                "he": "שתי חלופות של A מסתיימות באותו טרמינל, כמו a x | b x.",
+                "en_terms": [
+                  "A",
+                  "a x",
+                  "b x"
+                ]
+              }
+            },
+            {
+              "id": "c",
+              "label": {
+                "he": "שתי חלופות A → α, A → β עם FIRST משותף.",
+                "en_terms": [
+                  "A",
+                  "FIRST"
+                ]
+              }
+            },
+            {
+              "id": "d",
+              "label": {
+                "he": "קיים בדקדוק משתנה אחד לפחות שיכול לגזור את ε.",
+                "en_terms": []
+              }
+            }
+          ],
+          "hints": [
+            {
+              "he": "בדקדוק LL(1) מותרים גם Right Recursion וגם ε!",
+              "en_terms": [
+                "LL(1)",
+                "Right Recursion"
+              ]
+            },
+            {
+              "he": "הפרה של זרות בין קבוצות FIRST תמיד יוצרת שני כללים באותו תא בטבלה.",
+              "en_terms": [
+                "FIRST"
+              ]
+            }
+          ],
+          "solution_walkthrough": [
+            {
+              "he": "חיתוך לא ריק של FIRST(α) ו־FIRST(β) יוצר התנגשות מיידית בטבלה ולכן הדקדוק אינו LL(1).",
+              "en_terms": [
+                "LL(1)"
+              ]
+            },
+            {
+              "he": "קיימים שני כללים שונים A → α ו־A → β כך ש־FIRST(α) ∩ FIRST(β) ≠ ∅.",
+              "en_terms": []
+            }
+          ],
+          "grading": {
+            "engine": "choice_exact",
+            "correct_option_ids": [
+              "c"
+            ],
+            "distractor_explanations": {
+              "a": {
+                "he": "Right Recursion תקנית לגמרי ב־LL(1).",
+                "en_terms": [
+                  "Right Recursion",
+                  "LL(1)"
+                ]
+              },
+              "b": {
+                "he": "סיומת משותפת אינה יוצרת כל התנגשות ב־LL(1) — רק תחילית משותפת (FIRST) או FIRST/FOLLOW.",
+                "en_terms": [
+                  "LL(1)",
+                  "FIRST",
+                  "FOLLOW"
+                ]
+              },
+              "d": {
+                "he": "כללי ε תקניים כל עוד FIRST(β) ∩ FOLLOW(A) = ∅.",
+                "en_terms": [
+                  "FIRST(β)",
+                  "FOLLOW(A)"
+                ]
+              }
+            }
+          },
+          "linked_concepts": [
+            "c.02-parsing-topdown.ll1-table"
+          ],
+          "linked_traps": [
+            "t.02-parsing-topdown.ll1-nullable-conflict"
+          ],
+          "exam_refs": [
+            {
+              "exam_id": "jct_5785_semA_moedA_en",
+              "question_num": "Q36",
+              "pdf_page": 16
+            },
+            {
+              "exam_id": "jct_5786_semA_moedA_he",
+              "question_num": "Q36",
+              "pdf_page": 15
+            }
+          ],
+          "xp_reward": 35,
+          "estimated_minutes": 4
+        },
+        {
+          "id": "ch.03-ll-parsing.empty-cells-exam",
+          "subtopic_id": "03-ll-parsing.parse-table-and-conflicts",
+          "order": 4,
+          "tier": "exam_level",
+          "interaction_type": "single_choice",
+          "prompt": {
+            "he": "בטבלת LL(1) של הדקדוק G_ex (שורות: S, A, B; עמודות: a, b, c, $), כמה תאים ריקים (Syntax Error) קיימים?",
+            "en_terms": [
+              "LL(1)",
+              "Syntax Error"
+            ],
+            "ltr_block": "S -> A B c ;  A -> a | ε ;  B -> b | ε"
+          },
+          "options": [
+            {
+              "id": "a",
+              "label": {
+                "he": "2 תאים",
+                "en_terms": []
+              }
+            },
+            {
+              "id": "b",
+              "label": {
+                "he": "6 תאים",
+                "en_terms": []
+              }
+            },
+            {
+              "id": "c",
+              "label": {
+                "he": "8 תאים",
+                "en_terms": []
+              }
+            },
+            {
+              "id": "d",
+              "label": {
+                "he": "4 תאים",
+                "en_terms": []
+              }
+            }
+          ],
+          "hints": [
+            {
+              "he": "סה\"כ תאים: 3 שורות × 4 עמודות = 12.",
+              "en_terms": []
+            },
+            {
+              "he": "ספור כמה תאים מלאים יש ב־S (3), ב־A (3), וב־B (2).",
+              "en_terms": []
+            }
+          ],
+          "solution_walkthrough": [
+            {
+              "he": "12 תאים סה\"כ פחות 8 מלאים (S: a,b,c; A: a,b,c; B: b,c) = 4 תאים ריקים.",
+              "en_terms": []
+            },
+            {
+              "he": "4 תאים ריקים (12 סה\"כ פחות 8 מלאים: S=3, A=3, B=2).",
+              "en_terms": []
+            }
+          ],
+          "grading": {
+            "engine": "choice_exact",
+            "correct_option_ids": [
+              "d"
+            ],
+            "distractor_explanations": {
+              "a": {
+                "he": "התעלם מהעמודה '$' שריקה בכל 3 השורות.",
+                "en_terms": []
+              },
+              "b": {
+                "he": "שכח לספור את תאי ה־ε של A או B.",
+                "en_terms": []
+              },
+              "c": {
+                "he": "8 הוא מספר התאים המלאים, לא הריקים.",
+                "en_terms": []
+              }
+            }
+          },
+          "linked_concepts": [
+            "c.02-parsing-topdown.ll1-table"
+          ],
+          "linked_traps": [],
+          "exam_refs": [
+            {
+              "exam_id": "jct_5786_semA_moedA_he",
+              "question_num": "Q3",
+              "pdf_page": 3
+            }
+          ],
+          "xp_reward": 45,
+          "estimated_minutes": 4
+        }
+      ],
+      "boss_gate": {
+        "min_score_percent": 75,
+        "required_tiers": [
+          "basic",
+          "edge_case",
+          "trap",
+          "exam_level"
+        ]
+      }
+    },
+    {
+      "subtopic_id": "03-ll-parsing.pda-and-error-recovery",
+      "unlock_requires": [
+        "03-ll-parsing.parse-table-and-conflicts"
+      ],
+      "teaching_module": [
+        {
+          "id": "tb.03-ll-parsing.pda-err-intro",
+          "order": 1,
+          "kind": "intuition",
+          "title_he": "ריצת LL(1) PDA והתאוששות בשיטת Acceptable-Set",
+          "title_en": "LL(1) PDA Loop & Acceptable-Set Error Recovery",
+          "content": {
+            "he": "במנתח Table-Driven, הלולאה בודקת את ראש המחסנית X ואת תו הקלט a: אם X=a=$ מקבלים; אם X=a עושים match; אם X משתנה שולפים M[X,a] ודוחפים בסדר הפוך; אם התא ריק מפעילים Error Recovery.",
+            "en_terms": [
+              "Table-Driven",
+              "Error Recovery"
+            ]
+          },
+          "linked_concepts": [
+            "c.02-parsing-topdown.ll1-table"
+          ],
+          "slide_refs": [
+            {
+              "file": "02-parsing-topdown.pdf",
+              "pdf_pages": [
+                48,
+                49,
+                61,
+                62,
+                63,
+                64,
+                65
+              ],
+              "section_title": "PDA & Acceptable-Set Error Handling"
+            }
+          ]
+        },
+        {
+          "id": "tb.03-ll-parsing.pda-err-def",
+          "order": 2,
+          "kind": "formal_definition",
+          "title_he": "תבנית ה־Acceptable-Set Recovery",
+          "title_en": "Formal Definition: Acceptable-Set Error Recovery",
+          "content": {
+            "he": "כדי להימנע מקריסה על השגיאה הראשונה, בונים קבוצת טרמינלים מסנכרנים (למשל ';' ו־'$') ומדלגים על קלט שגוי עד להגעה לטוקן מתאים.",
+            "en_terms": []
+          },
+          "en_definition_box": "Acceptable-Set Recovery (slides p.64-65): 1) Build set A of acceptable/synchronizing terminals (FOLLOW sets, delimiters like ';', '$'). 2) On error at token a, skip input until a ∈ A, then pop non-terminal X from stack if needed and resume parsing.",
+          "linked_concepts": [
+            "c.02-parsing-topdown.ll1-table"
+          ],
+          "slide_refs": [
+            {
+              "file": "02-parsing-topdown.pdf",
+              "pdf_pages": [
+                64,
+                65
+              ],
+              "section_title": "Acceptable-Set Method"
+            }
+          ]
+        },
+        {
+          "id": "tb.03-ll-parsing.pda-err-worked",
+          "order": 3,
+          "kind": "worked_example",
+          "title_he": "מעקב PDA מלא עם ענף ε",
+          "title_en": "Worked Trace: Expanding Nullable Non-terminal on PDA",
+          "content": {
+            "he": "במבחנים לעיתים שוכחים ש־A → ε פשוט שולף את A מהמחסנית בלי לדחוף שום סמל.",
+            "en_terms": []
+          },
+          "worked_steps": [
+            {
+              "step_num": 1,
+              "state_ltr": "stack: S$  | input: c$ | action: predict S->ABc",
+              "explanation": {
+                "he": "נכנסים מ־M[S, c] = 1.",
+                "en_terms": []
+              }
+            },
+            {
+              "step_num": 2,
+              "state_ltr": "stack: ABc$| input: c$ | action: predict A->ε (pop A)",
+              "explanation": {
+                "he": "ב־M[A, c] נמצא כלל 3 — A נשלף בלבד.",
+                "en_terms": []
+              }
+            },
+            {
+              "step_num": 3,
+              "state_ltr": "stack: Bc$ | input: c$ | action: predict B->ε (pop B), match(c), accept",
+              "explanation": {
+                "he": "גם B נשלף, ואז c מול c ⇒ accept.",
+                "en_terms": []
+              }
+            }
+          ],
+          "linked_concepts": [
+            "c.02-parsing-topdown.ll1-table"
+          ],
+          "slide_refs": [
+            {
+              "file": "02-parsing-topdown.pdf",
+              "pdf_pages": [
+                48,
+                49,
+                52
+              ],
+              "section_title": "PDA Stack Trace"
+            }
+          ]
+        }
+      ],
+      "challenges": [
+        {
+          "id": "ch.03-ll-parsing.pda-eps-basic",
+          "subtopic_id": "03-ll-parsing.pda-and-error-recovery",
+          "order": 1,
+          "tier": "basic",
+          "interaction_type": "trace_stepper",
+          "prompt": {
+            "he": "בצע מעקב LL(1) PDA על המילה \"c\" עבור G_ex: S -> A B c ; A -> a | ε ; B -> b | ε.",
+            "en_terms": [
+              "LL(1)",
+              "PDA"
+            ],
+            "ltr_block": "input: c$\nformat: stack='<top_left>' input='<rem>$' action='<predict/match/accept>'"
+          },
+          "hints": [
+            {
+              "he": "לאחר predict S->ABc, גם A וגם B מתרחבים ל־ε.",
+              "en_terms": []
+            },
+            {
+              "he": "כשהרחבת A→ε מתבצעת, לא דוחפים 'ε' למחסנית אלא רק שולפים את A.",
+              "en_terms": []
+            }
+          ],
+          "solution_walkthrough": [
+            {
+              "he": "S$ -> ABc$ -> Bc$ -> c$ -> $ (accept).",
+              "en_terms": []
+            }
+          ],
+          "grading": {
+            "engine": "trace_exact",
+            "expected_steps": [
+              {
+                "stack": "S$",
+                "input": "c$",
+                "action": "predict S->ABc"
+              },
+              {
+                "stack": "ABc$",
+                "input": "c$",
+                "action": "predict A->ε"
+              },
+              {
+                "stack": "Bc$",
+                "input": "c$",
+                "action": "predict B->ε"
+              },
+              {
+                "stack": "c$",
+                "input": "c$",
+                "action": "match(c)"
+              },
+              {
+                "stack": "$",
+                "input": "$",
+                "action": "accept"
+              }
+            ],
+            "ignore_whitespace": true
+          },
+          "linked_concepts": [
+            "c.02-parsing-topdown.ll1-table"
+          ],
+          "linked_traps": [
+            "t.02-parsing-topdown.wrong-pda-push-order"
+          ],
+          "exam_refs": [],
+          "xp_reward": 35,
+          "estimated_minutes": 4,
+          "given_artifact_ltr": "\nallowed actions: predict S->ABc | predict A->a | predict A->ε | predict B->b | predict B->ε | match(c) | accept | error"
+        },
+        {
+          "id": "ch.03-ll-parsing.pda-error-detect-edge",
+          "subtopic_id": "03-ll-parsing.pda-and-error-recovery",
+          "order": 2,
+          "tier": "edge_case",
+          "interaction_type": "single_choice",
+          "prompt": {
+            "he": "במעקב LL(1) על G_ex עם הקלט השגוי \"a b $\" (חסר c בסוף), באיזה שלב בדיוק מזוהה ה־Syntax Error?",
+            "en_terms": [
+              "LL(1)",
+              "Syntax Error"
+            ],
+            "ltr_block": "S -> A B c ;  A -> a | ε ;  B -> b | ε\nInput: a b $"
+          },
+          "options": [
+            {
+              "id": "a",
+              "label": {
+                "he": "בשום שלב: הקלט \"a b\" מתקבל בהצלחה.",
+                "en_terms": [
+                  "a b"
+                ]
+              }
+            },
+            {
+              "id": "b",
+              "label": {
+                "he": "כבר בצעד הראשון, בתא M[S, a] שהוא ריק.",
+                "en_terms": [
+                  "M",
+                  "S",
+                  "a"
+                ]
+              }
+            },
+            {
+              "id": "c",
+              "label": {
+                "he": "בתא M[B, b], כי אין כלל מתאים ל־B.",
+                "en_terms": [
+                  "M",
+                  "B",
+                  "b"
+                ]
+              }
+            },
+            {
+              "id": "d",
+              "label": {
+                "he": "ב־match(c, $), כש־'c' בראש המחסנית.",
+                "en_terms": [
+                  "match(c",
+                  "c"
+                ]
+              }
+            }
+          ],
+          "hints": [
+            {
+              "he": "הרץ צעד אחר צעד: match(a) מצליח, match(b) מצליח.",
+              "en_terms": []
+            },
+            {
+              "he": "מה נשאר במחסנית ומה נשאר בקלט?",
+              "en_terms": []
+            }
+          ],
+          "solution_walkthrough": [
+            {
+              "he": "לאחר match(a) ו־match(b) נשאר 'c$' במחסנית מול '$' בקלט — כאן מתרחשת שגיאת ה־match.",
+              "en_terms": []
+            },
+            {
+              "he": "כשבראש המחסנית עומד הטרמינל 'c' והתו הבא בקלט הוא '$' — אי התאמת match(c, $).",
+              "en_terms": []
+            }
+          ],
+          "grading": {
+            "engine": "choice_exact",
+            "correct_option_ids": [
+              "d"
+            ],
+            "distractor_explanations": {
+              "a": {
+                "he": "כל מילה בשפה חייבת להסתיים ב־'c'.",
+                "en_terms": []
+              },
+              "b": {
+                "he": "M[S, a] מלא ותקין (כלל 1).",
+                "en_terms": []
+              },
+              "c": {
+                "he": "M[B, b] מלא ותקין (כלל 4).",
+                "en_terms": []
+              }
+            }
+          },
+          "linked_concepts": [
+            "c.02-parsing-topdown.ll1-table"
+          ],
+          "linked_traps": [],
+          "exam_refs": [],
+          "xp_reward": 30,
+          "estimated_minutes": 4
+        },
+        {
+          "id": "ch.03-ll-parsing.acceptable-set-trap",
+          "subtopic_id": "03-ll-parsing.pda-and-error-recovery",
+          "order": 3,
+          "tier": "trap",
+          "interaction_type": "single_choice",
+          "prompt": {
+            "he": "מלכודת בהתאוששות משגיאה (Acceptable-Set): מדוע תמיד כוללים את '$' בקבוצת הסינכרון A?",
+            "en_terms": [
+              "Acceptable-Set"
+            ]
+          },
+          "options": [
+            {
+              "id": "a",
+              "label": {
+                "he": "כדי ש־'$' יופיע בכל קבוצות FIRST של הדקדוק.",
+                "en_terms": [
+                  "FIRST"
+                ]
+              }
+            },
+            {
+              "id": "b",
+              "label": {
+                "he": "כדי שדקדוק עם קונפליקט יהפוך ל־LL(1) בזמן ריצה.",
+                "en_terms": [
+                  "LL(1)"
+                ]
+              }
+            },
+            {
+              "id": "c",
+              "label": {
+                "he": "כדי שהדילוג על הקלט ייעצר לכל המאוחר בסופו.",
+                "en_terms": []
+              }
+            },
+            {
+              "id": "d",
+              "label": {
+                "he": "כדי שמילה שגויה תתקבל לאחר שהמנתח הגיע לסוף.",
+                "en_terms": []
+              }
+            }
+          ],
+          "hints": [
+            {
+              "he": "מה יקרה אם אף תו בקלט השגוי לא מופיע בקבוצת A?",
+              "en_terms": []
+            },
+            {
+              "he": "סוף הקלט חייב להיות תנאי עצירה מובטח.",
+              "en_terms": []
+            }
+          ],
+          "solution_walkthrough": [
+            {
+              "he": "הכללת '$' בקבוצת הסינכרון מבטיחה Termination (סיום מובטח) של שלב ההתאוששות.",
+              "en_terms": [
+                "Termination"
+              ]
+            },
+            {
+              "he": "כדי להבטיח שלולאת הדילוג על תווי הקלט השגויים תסתיים תמיד בסוף הקלט ולא תיתקע בלולאה אינסופית.",
+              "en_terms": []
+            }
+          ],
+          "grading": {
+            "engine": "choice_exact",
+            "correct_option_ids": [
+              "c"
+            ],
+            "distractor_explanations": {
+              "a": {
+                "he": "'$' לא שייך ל־FIRST.",
+                "en_terms": [
+                  "FIRST"
+                ]
+              },
+              "b": {
+                "he": "התאוששות משגיאות לא משנה את מחלקת הדקדוק.",
+                "en_terms": []
+              },
+              "d": {
+                "he": "המטרה היא לדווח על שגיאות נוספות ולהמשיך סריקה, לא לקבל קלט שגוי.",
+                "en_terms": []
+              }
+            }
+          },
+          "linked_concepts": [
+            "c.02-parsing-topdown.ll1-table"
+          ],
+          "linked_traps": [],
+          "exam_refs": [],
+          "xp_reward": 30,
+          "estimated_minutes": 3
+        },
+        {
+          "id": "ch.03-ll-parsing.pda-exam",
+          "subtopic_id": "03-ll-parsing.pda-and-error-recovery",
+          "order": 4,
+          "tier": "exam_level",
+          "interaction_type": "single_choice",
+          "prompt": {
+            "he": "כמה צעדי predict ו־match נדרשים סה\"כ ב־LL(1) PDA כדי לנתח בהצלחה את המילה \"b c\" בדקדוק G_ex (כולל accept)?",
+            "en_terms": [
+              "LL(1)",
+              "PDA"
+            ],
+            "ltr_block": "S -> A B c ;  A -> a | ε ;  B -> b | ε\nInput: b c $"
+          },
+          "options": [
+            {
+              "id": "a",
+              "label": {
+                "he": "6 צעדים",
+                "en_terms": []
+              }
+            },
+            {
+              "id": "b",
+              "label": {
+                "he": "4 צעדים",
+                "en_terms": []
+              }
+            },
+            {
+              "id": "c",
+              "label": {
+                "he": "7 צעדים",
+                "en_terms": []
+              }
+            },
+            {
+              "id": "d",
+              "label": {
+                "he": "5 צעדים",
+                "en_terms": []
+              }
+            }
+          ],
+          "hints": [
+            {
+              "he": "זכור לספור את predict(A->ε) ואת צעד accept.",
+              "en_terms": []
+            },
+            {
+              "he": "ב־\"bc\" יש 2 match, 3 predict, ו־1 accept.",
+              "en_terms": []
+            }
+          ],
+          "solution_walkthrough": [
+            {
+              "he": "3 פעולות predict + 2 פעולות match + פעולת accept אחת = 6 צעדים בדיוק.",
+              "en_terms": []
+            },
+            {
+              "he": "6 צעדים: predict(S->ABc), predict(A->ε), predict(B->b), match(b), match(c), accept.",
+              "en_terms": []
+            }
+          ],
+          "grading": {
+            "engine": "choice_exact",
+            "correct_option_ids": [
+              "a"
+            ],
+            "distractor_explanations": {
+              "b": {
+                "he": "מפספס את A->ε ואת accept.",
+                "en_terms": []
+              },
+              "c": {
+                "he": "מוסיף צעד מיותר (למשל B->ε שאינו מתבצע כאן).",
+                "en_terms": []
+              },
+              "d": {
+                "he": "שוכח את צעד accept או A->ε.",
+                "en_terms": []
+              }
+            }
+          },
+          "linked_concepts": [
+            "c.02-parsing-topdown.ll1-table"
+          ],
+          "linked_traps": [],
+          "exam_refs": [],
+          "xp_reward": 45,
+          "estimated_minutes": 5
+        }
+      ],
+      "boss_gate": {
+        "min_score_percent": 75,
+        "required_tiers": [
+          "basic",
+          "edge_case",
+          "trap",
+          "exam_level"
+        ]
+      }
+    }
+  ],
+  "topic_exam_simulation": [
+    {
+      "id": "ch.03-ll-parsing.sim-table-cyc",
+      "subtopic_id": "03-ll-parsing.parse-table-and-conflicts",
+      "order": 1,
+      "tier": "exam_level",
+      "interaction_type": "table_fill",
+      "prompt": {
+        "he": "בחינת סינתזה: מלא את טבלת LL(1) המלאה עבור הדקדוק הדו־שכבתי G_cyc. (השאר תאי שגיאה ריקים; בתא Conflict הזן את כל מספרי הכללים.)",
+        "en_terms": [
+          "LL(1)",
+          "Conflict"
+        ],
+        "ltr_block": "(1) S -> A d\n(2) A -> B C\n(3) B -> b\n(4) B -> ε\n(5) C -> c\n(6) C -> ε"
+      },
+      "hints": [
+        {
+          "he": "קבעו תחילה אילו משתנים הם Nullable.",
+          "en_terms": [
+            "Nullable"
+          ]
+        },
+        {
+          "he": "עבור כלל שצד ימין שלו Nullable, הוסיפו אותו גם בעמודות FOLLOW.",
+          "en_terms": [
+            "Nullable",
+            "FOLLOW"
+          ]
+        }
+      ],
+      "solution_walkthrough": [
+        {
+          "he": "אין אף התנגשות בטבלה — G_cyc הוא דקדוק LL(1) תקין!",
+          "en_terms": [
+            "LL(1)"
+          ]
+        }
+      ],
+      "grading": {
+        "engine": "parse_table_exact",
+        "table_kind": "LL1",
+        "rows": [
+          "S",
+          "A",
+          "B",
+          "C"
+        ],
+        "columns": [
+          "b",
+          "c",
+          "d",
+          "$"
+        ],
+        "expected_cells": {
+          "S::d": [
+            "1"
+          ],
+          "S::b": [
+            "1"
+          ],
+          "S::c": [
+            "1"
+          ],
+          "A::b": [
+            "2"
+          ],
+          "A::c": [
+            "2"
+          ],
+          "A::d": [
+            "2"
+          ],
+          "B::b": [
+            "3"
+          ],
+          "B::d": [
+            "4"
+          ],
+          "B::c": [
+            "4"
+          ],
+          "C::c": [
+            "5"
+          ],
+          "C::d": [
+            "6"
+          ]
+        }
+      },
+      "linked_concepts": [
+        "c.02-parsing-topdown.ll1-table",
+        "c.02-parsing-topdown.first-sets",
+        "c.02-parsing-topdown.follow-sets"
+      ],
+      "linked_traps": [
+        "t.02-parsing-topdown.epsilon-in-follow"
+      ],
+      "exam_refs": [
+        {
+          "exam_id": "jct_5786_semA_moedA_he",
+          "question_num": "Q1-Q3",
+          "pdf_page": 2
+        }
+      ],
+      "xp_reward": 65,
+      "estimated_minutes": 8
+    },
+    {
+      "id": "ch.03-ll-parsing.sim-ll1-vs-lr1",
+      "subtopic_id": "03-ll-parsing.parse-table-and-conflicts",
+      "order": 2,
+      "tier": "exam_level",
+      "interaction_type": "single_choice",
+      "prompt": {
+        "he": "במבחני 151131: אם דקדוק G מכיל חיתוך לא ריק FIRST(α) ∩ FOLLOW(A) ≠ ∅ כאשר α הוא אינו Nullable ו־A→ε הוא כלל אחר, האם הדקדוק LL(1)?",
+        "en_terms": [
+          "Nullable",
+          "LL(1)"
+        ]
+      },
+      "options": [
+        {
+          "id": "a",
+          "label": {
+            "he": "לא: A→ε ו־A→α יתנגשו באותו תא בטבלה.",
+            "en_terms": [
+              "A"
+            ]
+          }
+        },
+        {
+          "id": "b",
+          "label": {
+            "he": "כן: α אינו Nullable, ולכן אין בחירה בין שני הכללים.",
+            "en_terms": [
+              "Nullable"
+            ]
+          }
+        },
+        {
+          "id": "c",
+          "label": {
+            "he": "כן: ב־LL(1) מספיק ש־FIRST של שתי החלופות זרות.",
+            "en_terms": [
+              "LL(1)",
+              "FIRST"
+            ]
+          }
+        },
+        {
+          "id": "d",
+          "label": {
+            "he": "תלוי: חייבים לבנות אוטומט LR(1) כדי להכריע.",
+            "en_terms": [
+              "LR(1)"
+            ]
+          }
+        }
+      ],
+      "hints": [
+        {
+          "he": "בדוק לאילו עמודות נכנס A→ε.",
+          "en_terms": []
+        },
+        {
+          "he": "האם קיימת עמודה x המשותפת ל־FIRST(α) ול־FOLLOW(A)?",
+          "en_terms": []
+        }
+      ],
+      "solution_walkthrough": [
+        {
+          "he": "כלל A→ε דורש ש־FIRST של כל שאר החלופות של A יהיה זר ל־FOLLOW(A).",
+          "en_terms": [
+            "FOLLOW(A)"
+          ]
+        },
+        {
+          "he": "לא — הכלל A→ε נכנס לכל עמודות FOLLOW(A), והכלל A→α נכנס לעמודות FIRST(α), ולכן נוצר Conflict.",
+          "en_terms": [
+            "Conflict"
+          ]
+        }
+      ],
+      "grading": {
+        "engine": "choice_exact",
+        "correct_option_ids": [
+          "a"
+        ],
+        "distractor_explanations": {
+          "b": {
+            "he": "מספיק שהחלופה השנייה (A→ε) היא Nullable כדי ליצור Conflict.",
+            "en_terms": [
+              "Nullable",
+              "Conflict"
+            ]
+          },
+          "c": {
+            "he": "זו בדיוק המלכודת — חייבים גם בדיקת FIRST/FOLLOW.",
+            "en_terms": [
+              "FIRST/FOLLOW"
+            ]
+          },
+          "d": {
+            "he": "שייכות ל־LL(1) נקבעת ישירות מטבלת LL(1).",
+            "en_terms": [
+              "LL(1)"
+            ]
+          }
+        }
+      },
+      "linked_concepts": [
+        "c.02-parsing-topdown.ll1-table"
+      ],
+      "linked_traps": [
+        "t.02-parsing-topdown.ll1-nullable-conflict"
+      ],
+      "exam_refs": [
+        {
+          "exam_id": "jct_5785_semA_moedA_en",
+          "question_num": "Q36",
+          "pdf_page": 16
+        }
+      ],
+      "xp_reward": 45,
+      "estimated_minutes": 4
+    },
+    {
+      "id": "ch.03-ll-parsing.sim-err-time-complexity",
+      "subtopic_id": "03-ll-parsing.pda-and-error-recovery",
+      "order": 3,
+      "tier": "exam_level",
+      "interaction_type": "single_choice",
+      "prompt": {
+        "he": "מהי סיבוכיות הזמן של מנתח LL(1) Table-Driven על מילת קלט באורך n (בהנחת דקדוק קבוע)?",
+        "en_terms": [
+          "LL(1)",
+          "Table-Driven"
+        ]
+      },
+      "options": [
+        {
+          "id": "a",
+          "label": {
+            "he": "O(n^2), בגלל חיפוש ב־FOLLOW",
+            "en_terms": [
+              "O(n",
+              "FOLLOW"
+            ]
+          }
+        },
+        {
+          "id": "b",
+          "label": {
+            "he": "O(n)",
+            "en_terms": [
+              "O(n)"
+            ]
+          }
+        },
+        {
+          "id": "c",
+          "label": {
+            "he": "O(2^n), בגלל Backtracking",
+            "en_terms": [
+              "O(2",
+              "n)",
+              "Backtracking"
+            ]
+          }
+        },
+        {
+          "id": "d",
+          "label": {
+            "he": "O(n^3), כמו באלגוריתם CYK",
+            "en_terms": [
+              "O(n",
+              "CYK"
+            ]
+          }
+        }
+      ],
+      "hints": [
+        {
+          "he": "ל־LL(1) אין Backtracking כלל.",
+          "en_terms": [
+            "LL(1)",
+            "Backtracking"
+          ]
+        },
+        {
+          "he": "כל פנייה לטבלת M[X, a] מתבצעת ב־O(1).",
+          "en_terms": []
+        }
+      ],
+      "solution_walkthrough": [
+        {
+          "he": "LL(1) Table-Driven רץ בזמן לינארי O(n) ללא Backtracking.",
+          "en_terms": [
+            "LL(1)",
+            "Table-Driven",
+            "Backtracking"
+          ]
+        },
+        {
+          "he": "O(n) — כל צעד match צורך טוקן אחד וכל הרחבת predict מוגבלת בקבוע לינארי בגודל העץ.",
+          "en_terms": []
+        }
+      ],
+      "grading": {
+        "engine": "choice_exact",
+        "correct_option_ids": [
+          "b"
+        ],
+        "distractor_explanations": {
+          "a": {
+            "he": "קבוצות FOLLOW אינן מחושבות בזמן ריצה.",
+            "en_terms": [
+              "FOLLOW"
+            ]
+          },
+          "c": {
+            "he": "דקדוק LL(1) הוא דטרמיניסטי ללא Backtracking.",
+            "en_terms": [
+              "LL(1)",
+              "Backtracking"
+            ]
+          },
+          "d": {
+            "he": "O(n^3) שייך ל־CYK/Earley עבור CFG כללי.",
+            "en_terms": [
+              "CYK",
+              "Earley",
+              "CFG"
+            ]
+          }
+        }
+      },
+      "linked_concepts": [
+        "c.02-parsing-topdown.ll1-table"
+      ],
+      "linked_traps": [],
+      "exam_refs": [],
+      "xp_reward": 35,
+      "estimated_minutes": 3
+    }
+  ]
+}

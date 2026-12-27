@@ -1,0 +1,2054 @@
+{
+  "schema_version": "1.0.0",
+  "topic_id": "05-semantic-sdt",
+  "title_he": "ניתוח סמנטי: תרגום מונחה-תחביר (SDT) וטבלת סמלים (שבוע 7 בסילבוס 151131)",
+  "title_en": "Semantic Analysis: Syntax-Directed Translation & Symbol Table",
+  "ui_direction": "rtl",
+  "technical_terms_language": "en",
+  "intro_scene_3d": {
+    "zone_id": "zone_semantic_sanctum",
+    "ambient_theme": "emerald_glass_observatory",
+    "narrative_he": {
+      "he": "בשבוע 7 של קורס 151131 אנו משלימים את ה־Front-End בעזרת Semantic Analysis (ניתוח הקשרי): ננהל Scope-structured Symbol Table עם מחסנית היקפים ו־Shadowing, נגדיר תכונות Synthesized ו־Inherited במסגרת SDT, נבחין במדויק בין S-attributed ל־L-attributed (ומתי Marker שובר LL(1)/LR(1)), ונאכוף חוקי Type Checking, Nominal vs. Structural Equivalence, l-value/r-value ו־Subtyping. הערת מקור (missing_from_slides): כל הנושאים המרכזיים מכוסים במצגת 04-semantic.pdf (79 עמודים, אפס פערים מסומנים ב־coverage_matrix.json); עם זאת, אין במצגת אלגוריתם מפורש לבדיקת מחזוריות כללית ב־Dependency Graph של Attribute Grammars.",
+      "en_terms": [
+        "Front-End",
+        "Semantic Analysis",
+        "Scope-structured Symbol Table",
+        "Shadowing",
+        "Synthesized",
+        "Inherited",
+        "SDT",
+        "S-attributed",
+        "L-attributed",
+        "Marker",
+        "LL(1)",
+        "LR(1)",
+        "Type Checking",
+        "Nominal",
+        "Structural Equivalence",
+        "l-value",
+        "r-value",
+        "Subtyping",
+        "Dependency Graph",
+        "Attribute Grammars"
+      ]
+    }
+  },
+  "subtopic_modules": [
+    {
+      "subtopic_id": "05-semantic-sdt.symbol-table-scopes",
+      "unlock_requires": [],
+      "teaching_module": [
+        {
+          "id": "tb.05-semantic-sdt.scope-intuition",
+          "order": 1,
+          "kind": "intuition",
+          "title_he": "למה צריך טבלת סמלים מונחית-היקפים (Scopes)?",
+          "title_en": "Intuition: Contextual Analysis & Symbol Table",
+          "content": {
+            "he": "ניתוח תחבירי (CFG) הוא חסר-הקשר — הוא לא יודע אם משתנה הוכרז או מה הטיפוס שלו. טבלת הסמלים (Symbol Table) אוספת מידע על כל מזהה (identifier): kind, type, scope ומאפיינים נוספים, ומנוהלת לרוב כמחסנית היקפים (Scope stack) כדי לתמוך בקינון (nesting) וב־Shadowing.",
+            "en_terms": [
+              "CFG",
+              "Symbol Table",
+              "Scope stack",
+              "Shadowing"
+            ]
+          },
+          "linked_concepts": [
+            "c.04-semantic.symbol-table-scopes"
+          ],
+          "slide_refs": [
+            {
+              "file": "04-semantic.pdf",
+              "pdf_pages": [
+                6,
+                7,
+                8,
+                9,
+                12
+              ],
+              "section_title": "Contextual Analysis & Symbol Table"
+            }
+          ]
+        },
+        {
+          "id": "tb.05-semantic-sdt.scope-def",
+          "order": 2,
+          "kind": "formal_definition",
+          "title_he": "מבנה Scope-structured Symbol Table וייצוג Hash Table",
+          "title_en": "Formal Operations: enterScope, insert, lookup, exitScope",
+          "content": {
+            "he": "מימוש נאיבי בודק בכל חיפוש (Scope × Identifier) את כל ההיקפים מלמעלה למטה. מימוש יעיל מחזיק Hash Table לפי שם מזהה שבו כל רשומה מצביעה לשרשרת הגדרות מקוננות, ומחסנית Scope שמאפשרת להסיר רק את המזהים של ההיקף שנסגר בלי לפגוע בהגדרה החיצונית.",
+            "en_terms": [
+              "Hash Table",
+              "Scope"
+            ]
+          },
+          "en_definition_box": "enterScope(): push new scope frame. insert(id, info): add binding to top scope (error on duplicate in SAME scope; shadowing allowed across nested scopes). lookup(id): return innermost visible binding. exitScope(): pop ONLY bindings belonging to the closing scope, restoring any shadowed outer binding.",
+          "linked_concepts": [
+            "c.04-semantic.symbol-table-scopes"
+          ],
+          "slide_refs": [
+            {
+              "file": "04-semantic.pdf",
+              "pdf_pages": [
+                13,
+                14,
+                15,
+                16
+              ],
+              "section_title": "Scope Stack & Hash Table Symbol Table"
+            }
+          ]
+        },
+        {
+          "id": "tb.05-semantic-sdt.scope-worked",
+          "order": 3,
+          "kind": "worked_example",
+          "title_he": "דוגמה פתורה: Shadowing וניקוי תקין בסיום בלוק",
+          "title_en": "Worked Example: Nested Scope Push/Pop Trace",
+          "content": {
+            "he": "נעקוב אחר משתנה x שמוכרז כ־int ב־outer, מוצל (shadowed) כ־float ב־inner, ונבדק שוב לאחר סיום inner.",
+            "en_terms": [
+              "Shadowing"
+            ]
+          },
+          "worked_steps": [
+            {
+              "step_num": 1,
+              "state_ltr": "enterScope(outer) -> insert(x, int, scope=1) -> table[x] = [(int, s1)]",
+              "explanation": {
+                "he": "ההכרזה החיצונית נוספת לראש הרשימה עבור המזהה x.",
+                "en_terms": []
+              }
+            },
+            {
+              "step_num": 2,
+              "state_ltr": "enterScope(inner) -> insert(x, float, scope=2) -> table[x] = [(float, s2), (int, s1)]",
+              "explanation": {
+                "he": "ב־lookup(x) בתוך inner מקבלים float כי היא בראש השרשרת; ההגדרה החיצונית לא נמחקת.",
+                "en_terms": [
+                  "lookup(x)"
+                ]
+              }
+            },
+            {
+              "step_num": 3,
+              "state_ltr": "exitScope(inner) -> remove s2 entries only -> table[x] = [(int, s1)] ; lookup(x) = int",
+              "explanation": {
+                "he": "מלכודת נפוצה: מחיקת המפתח x לגמרי מ־table הייתה הורסת בטעות גם את (int, s1).",
+                "en_terms": []
+              }
+            }
+          ],
+          "linked_concepts": [
+            "c.04-semantic.symbol-table-scopes"
+          ],
+          "slide_refs": [
+            {
+              "file": "04-semantic.pdf",
+              "pdf_pages": [
+                13,
+                15,
+                16,
+                44
+              ],
+              "section_title": "Scope Info Cleanup & Scope Rules"
+            }
+          ]
+        }
+      ],
+      "challenges": [
+        {
+          "id": "ch.05-semantic-sdt.scope-lookup-basic",
+          "subtopic_id": "05-semantic-sdt.symbol-table-scopes",
+          "order": 1,
+          "tier": "basic",
+          "interaction_type": "set_builder",
+          "prompt": {
+            "he": "נתונות הפעולות הבאות על טבלת סמלים. מהו הטיפוס המוחזר עבור lookup(x) ו־lookup(y) מיד לאחר שורה 4?",
+            "en_terms": [
+              "lookup(x)",
+              "lookup(y)"
+            ],
+            "ltr_block": "1. enterScope(global); insert(x, int); insert(y, bool)\n2. enterScope(fn);     insert(x, float)\n3. enterScope(blk);    insert(z, char)\n4. exitScope(blk)\nformat: key='after_line_4', values as 'id:type'"
+          },
+          "hints": [
+            {
+              "he": "סגירת ההיקף blk מסירה רק את המזהים שהוגדרו ב־blk (כלומר z).",
+              "en_terms": []
+            },
+            {
+              "he": "x עדיין מוסתר על ידי ההגדרה ב־fn, ו־y מגיע מהיקף global.",
+              "en_terms": [
+                "global"
+              ]
+            }
+          ],
+          "solution_walkthrough": [
+            {
+              "he": "לאחר exitScope(blk) נותרים ההיקפים global ו־fn, לכן lookup(x)=float ו־lookup(y)=bool.",
+              "en_terms": [
+                "exitScope",
+                "lookup"
+              ]
+            }
+          ],
+          "grading": {
+            "engine": "set_map_exact",
+            "canonical_sets": {
+              "after_line_4": [
+                "x:float",
+                "y:bool"
+              ]
+            },
+            "order_sensitive": false,
+            "epsilon_symbol": "ε",
+            "eof_symbol": "$"
+          },
+          "linked_concepts": [
+            "c.04-semantic.symbol-table-scopes"
+          ],
+          "linked_traps": [],
+          "exam_refs": [],
+          "xp_reward": 25,
+          "estimated_minutes": 3,
+          "given_artifact_ltr": "answer keys: after_line_4"
+        },
+        {
+          "id": "ch.05-semantic-sdt.duplicate-vs-shadow-edge",
+          "subtopic_id": "05-semantic-sdt.symbol-table-scopes",
+          "order": 2,
+          "tier": "edge_case",
+          "interaction_type": "single_choice",
+          "prompt": {
+            "he": "מה ההבדל הסמנטי בין שני המקרים הבאים בשפה מונחית-Scope סטטי (Static Scoping)?",
+            "en_terms": [
+              "Scope",
+              "Static Scoping"
+            ],
+            "ltr_block": "Case A: { int x = 1; float x = 2.0; }\nCase B: { int x = 1; { float x = 2.0; } }"
+          },
+          "options": [
+            {
+              "id": "a",
+              "label": {
+                "he": "ב־A יש Shadowing חוקי; ב־B יש הגדרה כפולה ושגיאה.",
+                "en_terms": [
+                  "A",
+                  "Shadowing",
+                  "B"
+                ]
+              }
+            },
+            {
+              "id": "b",
+              "label": {
+                "he": "ב־A יש הגדרה כפולה ושגיאה; ב־B יש Shadowing חוקי.",
+                "en_terms": [
+                  "A",
+                  "B",
+                  "Shadowing"
+                ]
+              }
+            },
+            {
+              "id": "c",
+              "label": {
+                "he": "שניהם שגיאת Syntax, כי ה־CFG אוסר שם שחוזר פעמיים.",
+                "en_terms": [
+                  "Syntax",
+                  "CFG"
+                ]
+              }
+            },
+            {
+              "id": "d",
+              "label": {
+                "he": "שניהם חוקיים, כי לשתי ההגדרות של x יש טיפוס שונה.",
+                "en_terms": [
+                  "x"
+                ]
+              }
+            }
+          ],
+          "hints": [
+            {
+              "he": "בדוק אם לשתי ההכרזות של x יש אותו מספר עומק ב־Scope stack.",
+              "en_terms": [
+                "Scope stack"
+              ]
+            },
+            {
+              "he": "ה־Parser אינו אוכף כפילות שמות — זו אחריות Semantic Analysis.",
+              "en_terms": [
+                "Parser",
+                "Semantic Analysis"
+              ]
+            }
+          ],
+          "solution_walkthrough": [
+            {
+              "he": "באותו scope אסור להגדיר פעמיים את אותו שם (redeclaration); ב־scope פנימי חדש מותר להצליל (Shadowing).",
+              "en_terms": [
+                "scope",
+                "redeclaration",
+                "Shadowing"
+              ]
+            },
+            {
+              "he": "Case A היא שגיאת redeclaration (שתי הגדרות באותו scope); Case B היא Shadowing חוקי של x החיצוני.",
+              "en_terms": [
+                "redeclaration",
+                "scope",
+                "Shadowing"
+              ]
+            }
+          ],
+          "grading": {
+            "engine": "choice_exact",
+            "correct_option_ids": [
+              "b"
+            ],
+            "distractor_explanations": {
+              "a": {
+                "he": "הפוך את הכלל.",
+                "en_terms": []
+              },
+              "c": {
+                "he": "זו בדיקה סמנטית (Contextual), לא תחבירית.",
+                "en_terms": [
+                  "Contextual"
+                ]
+              },
+              "d": {
+                "he": "ברוב השפות הסטטיות אי אפשר להגדיר פעמיים אותו משתנה באותו scope אפילו עם טיפוס שונה.",
+                "en_terms": [
+                  "scope"
+                ]
+              }
+            }
+          },
+          "linked_concepts": [
+            "c.04-semantic.symbol-table-scopes"
+          ],
+          "linked_traps": [],
+          "exam_refs": [],
+          "xp_reward": 35,
+          "estimated_minutes": 4
+        },
+        {
+          "id": "ch.05-semantic-sdt.shadowing-cleanup-trap",
+          "subtopic_id": "05-semantic-sdt.symbol-table-scopes",
+          "order": 3,
+          "tier": "trap",
+          "interaction_type": "single_choice",
+          "prompt": {
+            "he": "מלכודת Shadowing Cleanup: בטבלת סמלים מבוססת Hash Table, כיצד חייבת לפעול exitScope() כשקיים משתנה מקומי x המצליל משתנה חיצוני x?",
+            "en_terms": [
+              "Shadowing",
+              "Hash Table",
+              "exitScope()"
+            ]
+          },
+          "options": [
+            {
+              "id": "a",
+              "label": {
+                "he": "להסיר את ה־x הפנימי ולהחזיר את ההגדרה החיצונית.",
+                "en_terms": [
+                  "x"
+                ]
+              }
+            },
+            {
+              "id": "b",
+              "label": {
+                "he": "למחוק מה־Hash Table את המפתח \"x\" על כל ההגדרות שלו.",
+                "en_terms": [
+                  "Hash Table",
+                  "x"
+                ]
+              }
+            },
+            {
+              "id": "c",
+              "label": {
+                "he": "להשאיר את ה־x הפנימי בטבלה עד לסוף ניתוח הקובץ.",
+                "en_terms": [
+                  "x"
+                ]
+              }
+            },
+            {
+              "id": "d",
+              "label": {
+                "he": "לאפס את ה־Hash Table ולבנות אותה מחדש מההתחלה.",
+                "en_terms": [
+                  "Hash Table"
+                ]
+              }
+            }
+          ],
+          "hints": [
+            {
+              "he": "חשוב מה יקרה בשורה שאחרי הבלוק הפנימי כשנעשה lookup(x).",
+              "en_terms": [
+                "lookup(x)"
+              ]
+            },
+            {
+              "he": "ב־04-semantic.pdf עמ' 16 כל היקף מחזיק רשימה של הרשומות שנוספו בו כדי להסיר אותן בדיוק.",
+              "en_terms": []
+            }
+          ],
+          "solution_walkthrough": [
+            {
+              "he": "מחיקה של רק ה־binding מה־scope שנסגר משמרת את המשתנה החיצוני x בלי דליפה של x המקומי.",
+              "en_terms": [
+                "binding",
+                "scope"
+              ]
+            },
+            {
+              "he": "לשלוף רק את הרשומה של x השייכת להיקף שנסגר ולהחזיר את המצביע ב־table[x] להגדרה החיצונית.",
+              "en_terms": []
+            }
+          ],
+          "grading": {
+            "engine": "choice_exact",
+            "correct_option_ids": [
+              "a"
+            ],
+            "distractor_explanations": {
+              "b": {
+                "he": "הורס בטעות את ההגדרה החיצונית x (באג קלאסי!).",
+                "en_terms": []
+              },
+              "c": {
+                "he": "מאפשר גישה בלתי חוקית למשתנה מקומי מחוץ להיקף שלו.",
+                "en_terms": []
+              },
+              "d": {
+                "he": "מוחק את כל המשתנים הגלובליים והעוטפים.",
+                "en_terms": []
+              }
+            }
+          },
+          "linked_concepts": [
+            "c.04-semantic.symbol-table-scopes"
+          ],
+          "linked_traps": [
+            "t.04-semantic.shadowing-cleanup"
+          ],
+          "exam_refs": [],
+          "xp_reward": 40,
+          "estimated_minutes": 4
+        },
+        {
+          "id": "ch.05-semantic-sdt.scope-trace-exam",
+          "subtopic_id": "05-semantic-sdt.symbol-table-scopes",
+          "order": 4,
+          "tier": "exam_level",
+          "interaction_type": "trace_stepper",
+          "prompt": {
+            "he": "עקוב אחר עומק המחסנית (stack) וה־binding העליון של x (input) בכל אחד מ־4 הצעדים בניתוח SemanticExam (בסגנון Fall 26 Q22).",
+            "en_terms": [
+              "stack",
+              "binding",
+              "input",
+              "SemanticExam"
+            ],
+            "ltr_block": "s1: enterScope(SemanticExam); insert(x, int)\ns2: enterScope(InnerProc);    insert(x, bool)\ns3: lookup(x)\ns4: exitScope(InnerProc)\nformat: stack='<scope_depth>' input='<top_binding>' action='<op>'"
+          },
+          "hints": [
+            {
+              "he": "עומק ההיקפים עולה מ־1 ל־2, ואז יורד חזרה ל־1 ב־exitScope.",
+              "en_terms": [
+                "exitScope"
+              ]
+            },
+            {
+              "he": "ב־s2 וב־s3 הרשומה העליונה היא bool; ב־s4 היא חוזרת להיות int.",
+              "en_terms": []
+            }
+          ],
+          "solution_walkthrough": [
+            {
+              "he": "1/int -> 2/bool -> lookup->bool -> 1/int.",
+              "en_terms": [
+                "lookup"
+              ]
+            }
+          ],
+          "grading": {
+            "engine": "trace_exact",
+            "expected_steps": [
+              {
+                "stack": "1",
+                "input": "x:int",
+                "action": "insert"
+              },
+              {
+                "stack": "2",
+                "input": "x:bool",
+                "action": "insert"
+              },
+              {
+                "stack": "2",
+                "input": "x:bool",
+                "action": "lookup"
+              },
+              {
+                "stack": "1",
+                "input": "x:int",
+                "action": "exitScope"
+              }
+            ],
+            "ignore_whitespace": true
+          },
+          "linked_concepts": [
+            "c.04-semantic.symbol-table-scopes"
+          ],
+          "linked_traps": [
+            "t.04-semantic.shadowing-cleanup"
+          ],
+          "exam_refs": [
+            {
+              "exam_id": "comp_en_fall26_moedB_0",
+              "question_num": "Q22",
+              "pdf_page": 10
+            }
+          ],
+          "xp_reward": 55,
+          "estimated_minutes": 6,
+          "given_artifact_ltr": "\nallowed actions: insert | lookup | exitScope"
+        }
+      ],
+      "boss_gate": {
+        "min_score_percent": 75,
+        "required_tiers": [
+          "basic",
+          "edge_case",
+          "trap",
+          "exam_level"
+        ]
+      }
+    },
+    {
+      "subtopic_id": "05-semantic-sdt.attributes-sdt",
+      "unlock_requires": [
+        "05-semantic-sdt.symbol-table-scopes"
+      ],
+      "teaching_module": [
+        {
+          "id": "tb.05-semantic-sdt.attr-intuition",
+          "order": 1,
+          "kind": "intuition",
+          "title_he": "אינטואיציה: תכונות Synthesized מול Inherited",
+          "title_en": "Intuition: Information Flow in Parse Trees",
+          "content": {
+            "he": "תכונת Synthesized זורמת מלמטה למעלה (מהילדים אל ההורה — כמו E.val). תכונת Inherited זורמת מלמעלה למטה או מצד לצד (מההורה או מאחים אל צומת ילד — כמו העברת טיפוס ההכרזה L.dt מה־T שמשמאל לרשימת המזהים).",
+            "en_terms": [
+              "Synthesized",
+              "Inherited"
+            ]
+          },
+          "linked_concepts": [
+            "c.04-semantic.synthesized-vs-inherited"
+          ],
+          "slide_refs": [
+            {
+              "file": "04-semantic.pdf",
+              "pdf_pages": [
+                19,
+                20,
+                22,
+                30,
+                31
+              ],
+              "section_title": "Attribute Grammars: Synthesized vs Inherited"
+            }
+          ]
+        },
+        {
+          "id": "tb.05-semantic-sdt.sl-def",
+          "order": 2,
+          "kind": "formal_definition",
+          "title_he": "הגדרות פורמליות: S-attributed, L-attributed ו־Marker Variables",
+          "title_en": "Formal Definitions: S-attributed, L-attributed & Markers",
+          "content": {
+            "he": "כל דקדוק S-attributed הוא גם L-attributed, אך לא להפך. כדי לבצע L-attributed בזמן ניתוח Bottom-Up (LR) מחדירים Marker Variable (כלל ε) באמצע כלל — אך זה עלול להפר LL(1) או LR(1) וליצור קונפליקטים!",
+            "en_terms": [
+              "S-attributed",
+              "L-attributed",
+              "Bottom-Up",
+              "LR",
+              "Marker Variable",
+              "LL(1)",
+              "LR(1)"
+            ]
+          },
+          "en_definition_box": "S-attributed: ALL attributes are synthesized (computable directly during LR Reduce). L-attributed: for every production A -> X1 X2 through Xk, each inherited attribute Xj.i depends ONLY on (1) A's inherited attributes, and (2) attributes of LEFT siblings X1..X(j-1) (NEVER right siblings X(j+1)..Xk!).",
+          "linked_concepts": [
+            "c.04-semantic.synthesized-vs-inherited",
+            "c.04-semantic.s-vs-l-attributed"
+          ],
+          "slide_refs": [
+            {
+              "file": "04-semantic.pdf",
+              "pdf_pages": [
+                32,
+                35,
+                38,
+                39,
+                40,
+                41,
+                42,
+                43
+              ],
+              "section_title": "S-attributed, L-attributed & Marker Variables"
+            }
+          ]
+        },
+        {
+          "id": "tb.05-semantic-sdt.sdt-worked",
+          "order": 3,
+          "kind": "worked_example",
+          "title_he": "דוגמה פתורה: הכרזת משתנים D → T L (04-semantic.pdf עמ' 25–38)",
+          "title_en": "Worked Example: Declaration Attribute Dependencies",
+          "content": {
+            "he": "נעקוב אחר חישוב ה־Topological Order עבור המשפט float a, b בדקדוק D → T L ; T → float ; L → L1 , id | id.",
+            "en_terms": [
+              "Topological Order"
+            ]
+          },
+          "worked_steps": [
+            {
+              "step_num": 1,
+              "state_ltr": "T.type = 'float'  (synthesized from terminal 'float')",
+              "explanation": {
+                "he": "התכונה T.type היא Synthesized.",
+                "en_terms": [
+                  "Synthesized"
+                ]
+              }
+            },
+            {
+              "step_num": 2,
+              "state_ltr": "L.dt = T.type  ==>  L1.dt = L.dt  (inherited from left sibling / parent)",
+              "explanation": {
+                "he": "תלות משמאל לימין בלבד — עומדת בתנאי L-attributed.",
+                "en_terms": [
+                  "L-attributed"
+                ]
+              }
+            },
+            {
+              "step_num": 3,
+              "state_ltr": "enter(id.name, L.dt) at L -> id and L -> L1 , id",
+              "explanation": {
+                "he": "כעת גם b וגם a מוכנסים לטבלת הסמלים עם טיפוס float.",
+                "en_terms": []
+              }
+            }
+          ],
+          "linked_concepts": [
+            "c.04-semantic.synthesized-vs-inherited",
+            "c.04-semantic.s-vs-l-attributed"
+          ],
+          "slide_refs": [
+            {
+              "file": "04-semantic.pdf",
+              "pdf_pages": [
+                25,
+                26,
+                27,
+                28,
+                38
+              ],
+              "section_title": "Topological Order & L-attributed Example"
+            }
+          ]
+        }
+      ],
+      "challenges": [
+        {
+          "id": "ch.05-semantic-sdt.synth-vs-inh-basic",
+          "subtopic_id": "05-semantic-sdt.attributes-sdt",
+          "order": 1,
+          "tier": "basic",
+          "interaction_type": "set_builder",
+          "prompt": {
+            "he": "בכלל ההכרזה D -> T L עם L.dt = T.type ; T.type = 'int', סווג את התכונות ל־synthesized ו־inherited.",
+            "en_terms": [
+              "synthesized",
+              "inherited"
+            ],
+            "ltr_block": "D -> T L   { L.dt = T.type }\nT -> int   { T.type = 'int' }\nformat: keys='synthesized', 'inherited'"
+          },
+          "hints": [
+            {
+              "he": "T.type מחושבת מצד ימין (מהטרמינל int) ומועברת מעלה ל־T.",
+              "en_terms": [
+                "T.type"
+              ]
+            },
+            {
+              "he": "L.dt תלויה באח שמאלי T של L.",
+              "en_terms": []
+            }
+          ],
+          "solution_walkthrough": [
+            {
+              "he": "T.type היא synthesized; L.dt היא inherited.",
+              "en_terms": [
+                "synthesized",
+                "inherited"
+              ]
+            }
+          ],
+          "grading": {
+            "engine": "set_map_exact",
+            "canonical_sets": {
+              "synthesized": [
+                "T.type"
+              ],
+              "inherited": [
+                "L.dt"
+              ]
+            },
+            "order_sensitive": false,
+            "epsilon_symbol": "ε",
+            "eof_symbol": "$"
+          },
+          "linked_concepts": [
+            "c.04-semantic.synthesized-vs-inherited"
+          ],
+          "linked_traps": [],
+          "exam_refs": [],
+          "xp_reward": 25,
+          "estimated_minutes": 3
+        },
+        {
+          "id": "ch.05-semantic-sdt.l-attributed-edge",
+          "subtopic_id": "05-semantic-sdt.attributes-sdt",
+          "order": 2,
+          "tier": "edge_case",
+          "interaction_type": "single_choice",
+          "prompt": {
+            "he": "בכלל A -> L M עם הפעולות הבאות, האם הדקדוק הוא L-attributed? האם הוא S-attributed?",
+            "en_terms": [
+              "L-attributed",
+              "S-attributed"
+            ],
+            "ltr_block": "A -> L M  { L.i = A.i ; M.i = L.s ; A.s = M.s }"
+          },
+          "options": [
+            {
+              "id": "a",
+              "label": {
+                "he": "L-attributed אך לא S-attributed.",
+                "en_terms": [
+                  "L-attributed",
+                  "S-attributed"
+                ]
+              }
+            },
+            {
+              "id": "b",
+              "label": {
+                "he": "S-attributed אך לא L-attributed.",
+                "en_terms": [
+                  "S-attributed",
+                  "L-attributed"
+                ]
+              }
+            },
+            {
+              "id": "c",
+              "label": {
+                "he": "לא S-attributed ולא L-attributed.",
+                "en_terms": [
+                  "S-attributed",
+                  "L-attributed"
+                ]
+              }
+            },
+            {
+              "id": "d",
+              "label": {
+                "he": "S-attributed וגם L-attributed.",
+                "en_terms": [
+                  "S-attributed",
+                  "L-attributed"
+                ]
+              }
+            }
+          ],
+          "hints": [
+            {
+              "he": "האם יש כאן תכונות Inherited? כן: L.i ו־M.i.",
+              "en_terms": [
+                "Inherited"
+              ]
+            },
+            {
+              "he": "האם M.i תלוי רק באח שמאלי (L) וב־A.i?",
+              "en_terms": []
+            }
+          ],
+          "solution_walkthrough": [
+            {
+              "he": "קיומן של תכונות Inherited פוסל S-attributed, אבל כל תלות היא מ־A.i או משמאל לימין — לכן L-attributed.",
+              "en_terms": [
+                "Inherited",
+                "S-attributed",
+                "L-attributed"
+              ]
+            },
+            {
+              "he": "L-attributed אך לא S-attributed (משתמש ב־Inherited מהורה ומאח שמאלי בלבד).",
+              "en_terms": [
+                "L-attributed",
+                "S-attributed",
+                "Inherited"
+              ]
+            }
+          ],
+          "grading": {
+            "engine": "choice_exact",
+            "correct_option_ids": [
+              "a"
+            ],
+            "distractor_explanations": {
+              "b": {
+                "he": "כל S-attributed הוא אוטומטית גם L-attributed.",
+                "en_terms": [
+                  "S-attributed",
+                  "L-attributed"
+                ]
+              },
+              "c": {
+                "he": "אין כאן שום תלות מימין לשמאל.",
+                "en_terms": []
+              },
+              "d": {
+                "he": "S-attributed אוסר תכונות Inherited.",
+                "en_terms": [
+                  "S-attributed",
+                  "Inherited"
+                ]
+              }
+            }
+          },
+          "linked_concepts": [
+            "c.04-semantic.synthesized-vs-inherited",
+            "c.04-semantic.s-vs-l-attributed"
+          ],
+          "linked_traps": [],
+          "exam_refs": [
+            {
+              "exam_id": "comp_en_fall26_moedB_0",
+              "question_num": "Q44",
+              "pdf_page": 16
+            }
+          ],
+          "xp_reward": 35,
+          "estimated_minutes": 4
+        },
+        {
+          "id": "ch.05-semantic-sdt.right-sibling-trap",
+          "subtopic_id": "05-semantic-sdt.attributes-sdt",
+          "order": 3,
+          "tier": "trap",
+          "interaction_type": "single_choice",
+          "prompt": {
+            "he": "מלכודת L-attributed: מדוע הכלל הבא שובר את הגדרת L-attributed?",
+            "en_terms": [
+              "L-attributed"
+            ],
+            "ltr_block": "A -> Q R  { Q.i = R.s ; R.i = A.i }"
+          },
+          "options": [
+            {
+              "id": "a",
+              "label": {
+                "he": "בצד ימין של הכלל יש שני לא־טרמינלים.",
+                "en_terms": []
+              }
+            },
+            {
+              "id": "b",
+              "label": {
+                "he": "התכונה המורשת Q.i תלויה באח ימני, R.s.",
+                "en_terms": [
+                  "Q",
+                  "i",
+                  "R",
+                  "s"
+                ]
+              }
+            },
+            {
+              "id": "c",
+              "label": {
+                "he": "התכונה המורשת R.i תלויה בתכונה של האב, A.i.",
+                "en_terms": [
+                  "R",
+                  "i",
+                  "A"
+                ]
+              }
+            },
+            {
+              "id": "d",
+              "label": {
+                "he": "הכלל אינו שובר: הוא אפילו S-attributed.",
+                "en_terms": [
+                  "S-attributed"
+                ]
+              }
+            }
+          ],
+          "hints": [
+            {
+              "he": "ב־L-attributed, לכל Xj בצד ימין מותר להיות תלוי רק ב־A.i וב־X1 עד X(j-1).",
+              "en_terms": [
+                "L-attributed"
+              ]
+            },
+            {
+              "he": "כאן Q נמצא משמאל ל־R אך תלוי ב־R.s.",
+              "en_terms": []
+            }
+          ],
+          "solution_walkthrough": [
+            {
+              "he": "Q.i = R.s יוצרת תלות מאח ימני לאח שמאלי, ולכן אי אפשר לחשב בזרימה משמאל לימין (לא L-attributed).",
+              "en_terms": [
+                "L-attributed"
+              ]
+            },
+            {
+              "he": "משום שהתכונה המורשת Q.i תלויה באח ימני (R.s), האסור ב־L-attributed.",
+              "en_terms": [
+                "L-attributed"
+              ]
+            }
+          ],
+          "grading": {
+            "engine": "choice_exact",
+            "correct_option_ids": [
+              "b"
+            ],
+            "distractor_explanations": {
+              "a": {
+                "he": "אורך צד ימין אינו מפר L-attributed.",
+                "en_terms": [
+                  "L-attributed"
+                ]
+              },
+              "c": {
+                "he": "תלות של ילד ב־inherited attribute של ההורה A מותרת לגמרי.",
+                "en_terms": [
+                  "inherited attribute"
+                ]
+              },
+              "d": {
+                "he": "קיימות תכונות Inherited ולכן לא S-attributed.",
+                "en_terms": [
+                  "Inherited",
+                  "S-attributed"
+                ]
+              }
+            }
+          },
+          "linked_concepts": [
+            "c.04-semantic.s-vs-l-attributed"
+          ],
+          "linked_traps": [
+            "t.04-semantic.right-sibling-l-attributed"
+          ],
+          "exam_refs": [],
+          "xp_reward": 40,
+          "estimated_minutes": 4
+        },
+        {
+          "id": "ch.05-semantic-sdt.marker-conflict-exam",
+          "subtopic_id": "05-semantic-sdt.attributes-sdt",
+          "order": 4,
+          "tier": "exam_level",
+          "interaction_type": "single_choice",
+          "prompt": {
+            "he": "מלכודת Marker Variables (04-semantic.pdf עמ' 41–43): מה עלול לקרות כשמוסיפים משתנה Marker עם כלל ε (כגון M -> ε) באמצע כלל דקדוק כדי לבצע פעולה סמנטית מוקדמת?",
+            "en_terms": [
+              "Marker Variables"
+            ],
+            "ltr_block": "D -> T M L\nM -> ε   { action() }"
+          },
+          "options": [
+            {
+              "id": "a",
+              "label": {
+                "he": "נוצר קונפליקט ב־LL(1) או ב־LR(1).",
+                "en_terms": [
+                  "LL(1)",
+                  "LR(1)"
+                ]
+              }
+            },
+            {
+              "id": "b",
+              "label": {
+                "he": "נוצרות תלויות מימין לשמאל בין התכונות.",
+                "en_terms": []
+              }
+            },
+            {
+              "id": "c",
+              "label": {
+                "he": "כלל ה־ε נמחק לפני ה־Parsing והפעולה אובדת.",
+                "en_terms": [
+                  "Parsing"
+                ]
+              }
+            },
+            {
+              "id": "d",
+              "label": {
+                "he": "הדקדוק הופך מיד ל־LR(0), ללא תלות בכללים.",
+                "en_terms": [
+                  "LR(0)"
+                ]
+              }
+            }
+          ],
+          "hints": [
+            {
+              "he": "ב־LR, אם יש שני כללים עם אותה התחלה ופעולות שונות באמצע (M1 -> ε, M2 -> ε), מה קורה ב־lookahead?",
+              "en_terms": [
+                "LR",
+                "lookahead"
+              ]
+            },
+            {
+              "he": "נוצרת התנגשות Reduce/Reduce או Shift/Reduce.",
+              "en_terms": [
+                "Reduce/Reduce",
+                "Shift/Reduce"
+              ]
+            }
+          ],
+          "solution_walkthrough": [
+            {
+              "he": "Embedded actions מתורגמים ל־M -> ε ועלולים להוסיף קונפליקטים למנתח LL(1) או LR(1).",
+              "en_terms": [
+                "Embedded actions",
+                "LL(1)",
+                "LR(1)"
+              ]
+            },
+            {
+              "he": "הוספת ה־Marker עלולה לשבור את תכונת LL(1) או LR(1) וליצור קונפליקטי Shift/Reduce או Reduce/Reduce.",
+              "en_terms": [
+                "Marker",
+                "LL(1)",
+                "LR(1)",
+                "Shift/Reduce",
+                "Reduce/Reduce"
+              ]
+            }
+          ],
+          "grading": {
+            "engine": "choice_exact",
+            "correct_option_ids": [
+              "a"
+            ],
+            "distractor_explanations": {
+              "b": {
+                "he": "ה־Marker אינו פותר תלות מאח ימני.",
+                "en_terms": [
+                  "Marker"
+                ]
+              },
+              "c": {
+                "he": "ה־Lexer בכלל לא מטפל בכללי דקדוק.",
+                "en_terms": [
+                  "Lexer"
+                ]
+              },
+              "d": {
+                "he": "להפך — כללי ε מוסיפים פריטי Reduce מיידיים ועלולים ליצור קונפליקטים.",
+                "en_terms": [
+                  "Reduce"
+                ]
+              }
+            }
+          },
+          "linked_concepts": [
+            "c.04-semantic.s-vs-l-attributed"
+          ],
+          "linked_traps": [
+            "t.04-semantic.marker-breaks-ll1"
+          ],
+          "exam_refs": [],
+          "xp_reward": 45,
+          "estimated_minutes": 5
+        }
+      ],
+      "boss_gate": {
+        "min_score_percent": 75,
+        "required_tiers": [
+          "basic",
+          "edge_case",
+          "trap",
+          "exam_level"
+        ]
+      }
+    },
+    {
+      "subtopic_id": "05-semantic-sdt.type-checking-subtyping",
+      "unlock_requires": [
+        "05-semantic-sdt.attributes-sdt"
+      ],
+      "teaching_module": [
+        {
+          "id": "tb.05-semantic-sdt.type-intuition",
+          "order": 1,
+          "kind": "intuition",
+          "title_he": "אינטואיציה: Type System, Coercion ו־Static Checking",
+          "title_en": "Intuition: Static Type Checking & Coercion",
+          "content": {
+            "he": "Static Type Checking הוא שמרני (conservative): כל תוכנית שמאושרת בזמן קומפילציה מובטחת מחופש משגיאות טיפוסים בזמן ריצה, במחיר של דחיית תוכניות מסוימות שלעולם לא היו נכשלות בפועל. Coercion היא המרה מרומזת שהמהדר מוסיף (כגון int ל־float).",
+            "en_terms": [
+              "Static Type Checking",
+              "Coercion"
+            ]
+          },
+          "linked_concepts": [
+            "c.04-semantic.type-equivalence"
+          ],
+          "slide_refs": [
+            {
+              "file": "04-semantic.pdf",
+              "pdf_pages": [
+                45,
+                46,
+                47,
+                48,
+                56,
+                65,
+                66
+              ],
+              "section_title": "Type Systems, Static Checking & Coercions"
+            }
+          ]
+        },
+        {
+          "id": "tb.05-semantic-sdt.equiv-def",
+          "order": 2,
+          "kind": "formal_definition",
+          "title_he": "Nominal מול Structural Equivalence, ו־l-value מול r-value",
+          "title_en": "Formal Rules: Equivalence, l-value/r-value & Subtyping",
+          "content": {
+            "he": "ב־Nominal Type System שני טיפוסים שווים רק אם יש להם אותו שם הכרזה; ב־Structural Type System הם שווים אם המבנה שלהם זהה (כולל רקורסיה). l-value מייצג כתובת/מיקום בזיכרון שניתן להשמה (dst), ו־r-value מייצג ערך (src).",
+            "en_terms": [
+              "Nominal Type System",
+              "Structural Type System",
+              "l-value",
+              "r-value"
+            ]
+          },
+          "en_definition_box": "Nominal: t1 == t2 iff identical declared type name. Structural: t1 == t2 iff identical unpacked type shape. Assignment dst := src requires l-value(dst) and r-value(src) (with deref when l-value is used as r-value). Subtyping: T <: S allows implicit Upcast from T to S.",
+          "linked_concepts": [
+            "c.04-semantic.type-equivalence",
+            "c.04-semantic.lvalue-rvalue-subtyping"
+          ],
+          "slide_refs": [
+            {
+              "file": "04-semantic.pdf",
+              "pdf_pages": [
+                62,
+                63,
+                64,
+                67,
+                68,
+                69,
+                72,
+                73,
+                76
+              ],
+              "section_title": "Nominal/Structural, l-value/r-value & Subtyping"
+            }
+          ]
+        },
+        {
+          "id": "tb.05-semantic-sdt.subtyping-worked",
+          "order": 3,
+          "kind": "worked_example",
+          "title_he": "דוגמה פתורה: השמת מערך x := A[A[1]] ו־Upcast",
+          "title_en": "Worked Example: l-value Dereference & Subtyping",
+          "content": {
+            "he": "נבדוק כיצד נדרשים l-value ו־r-value בביטוי x := A[A[1]] (04-semantic.pdf עמ' 70).",
+            "en_terms": [
+              "l-value",
+              "r-value"
+            ]
+          },
+          "worked_steps": [
+            {
+              "step_num": 1,
+              "state_ltr": "A[1] -> l-value of element 1 -> deref to r-value index",
+              "explanation": {
+                "he": "כתובת התא A[1] עוברת dereference כדי לשמש כאינדקס מספרי.",
+                "en_terms": [
+                  "dereference"
+                ]
+              }
+            },
+            {
+              "step_num": 2,
+              "state_ltr": "A[A[1]] -> l-value -> deref to r-value for RHS",
+              "explanation": {
+                "he": "גם האיבר החיצוני נדרש כערך (r-value) בצד ימין של ההשמה.",
+                "en_terms": [
+                  "r-value"
+                ]
+              }
+            },
+            {
+              "step_num": 3,
+              "state_ltr": "x := A[A[1]] -> LHS requires l-value (destination address)",
+              "explanation": {
+                "he": "x משמש ככתובת היעד (l-value); לעומת זאת 1 := x אינו חוקי כי 1 הוא r-value בלבד.",
+                "en_terms": [
+                  "l-value",
+                  "r-value"
+                ]
+              }
+            }
+          ],
+          "linked_concepts": [
+            "c.04-semantic.lvalue-rvalue-subtyping"
+          ],
+          "slide_refs": [
+            {
+              "file": "04-semantic.pdf",
+              "pdf_pages": [
+                69,
+                70,
+                71,
+                76
+              ],
+              "section_title": "l-value/r-value Matrix & Upcast"
+            }
+          ]
+        }
+      ],
+      "challenges": [
+        {
+          "id": "ch.05-semantic-sdt.typing-rule-basic",
+          "subtopic_id": "05-semantic-sdt.type-checking-subtyping",
+          "order": 1,
+          "tier": "basic",
+          "interaction_type": "single_choice",
+          "prompt": {
+            "he": "לפי חוקי ה־Type System הבסיסי (04-semantic.pdf עמ' 51–55), מהו הטיפוס של הביטוי (45 > 32) && !false?",
+            "en_terms": [
+              "Type System"
+            ],
+            "ltr_block": "(45 > 32) && !false"
+          },
+          "options": [
+            {
+              "id": "a",
+              "label": {
+                "he": "שגיאת Type Error",
+                "en_terms": [
+                  "Type Error"
+                ]
+              }
+            },
+            {
+              "id": "b",
+              "label": {
+                "he": "boolean",
+                "en_terms": [
+                  "boolean"
+                ]
+              }
+            },
+            {
+              "id": "c",
+              "label": {
+                "he": "int",
+                "en_terms": [
+                  "int"
+                ]
+              }
+            },
+            {
+              "id": "d",
+              "label": {
+                "he": "float",
+                "en_terms": [
+                  "float"
+                ]
+              }
+            }
+          ],
+          "hints": [
+            {
+              "he": "האופרטור > מקבל שני int ומחזיר boolean.",
+              "en_terms": [
+                "int",
+                "boolean"
+              ]
+            },
+            {
+              "he": "השלילה ! והחיבור הלוגי && פועלים על boolean ומחזירים boolean.",
+              "en_terms": [
+                "boolean"
+              ]
+            }
+          ],
+          "solution_walkthrough": [
+            {
+              "he": "טיפוס העלים מתפשט מלמטה למעלה ב־AST: int > int -> boolean, !boolean -> boolean, boolean && boolean -> boolean.",
+              "en_terms": [
+                "AST",
+                "int",
+                "boolean"
+              ]
+            },
+            {
+              "he": "boolean — כי 45 > 32 מחזיר boolean, ו־!false הוא boolean, ו־&& פועל על שני booleans.",
+              "en_terms": [
+                "boolean"
+              ]
+            }
+          ],
+          "grading": {
+            "engine": "choice_exact",
+            "correct_option_ids": [
+              "b"
+            ],
+            "distractor_explanations": {
+              "a": {
+                "he": "הביטוי תקין לגמרי.",
+                "en_terms": []
+              },
+              "c": {
+                "he": "אופרטור השוואה משנה את הטיפוס מ־int ל־boolean.",
+                "en_terms": [
+                  "int",
+                  "boolean"
+                ]
+              },
+              "d": {
+                "he": "אין כאן שום מספר ממשי.",
+                "en_terms": []
+              }
+            }
+          },
+          "linked_concepts": [
+            "c.04-semantic.type-equivalence"
+          ],
+          "linked_traps": [],
+          "exam_refs": [],
+          "xp_reward": 25,
+          "estimated_minutes": 3
+        },
+        {
+          "id": "ch.05-semantic-sdt.nominal-vs-structural-edge",
+          "subtopic_id": "05-semantic-sdt.type-checking-subtyping",
+          "order": 2,
+          "tier": "edge_case",
+          "interaction_type": "single_choice",
+          "prompt": {
+            "he": "נתונות הגדרות טיפוסים זהות במבנה (04-semantic.pdf עמ' 62–63). מה קובע כל אחד מהמערכים?",
+            "en_terms": [],
+            "ltr_block": "type t1 = RECORD c: int; p: POINTER TO t1; END;\ntype t2 = RECORD c: int; p: POINTER TO t2; END;"
+          },
+          "options": [
+            {
+              "id": "a",
+              "label": {
+                "he": "Nominal: שקולים. Structural: לא שקולים.",
+                "en_terms": [
+                  "Nominal",
+                  "Structural"
+                ]
+              }
+            },
+            {
+              "id": "b",
+              "label": {
+                "he": "Nominal: לא שקולים. Structural: שקולים.",
+                "en_terms": [
+                  "Nominal",
+                  "Structural"
+                ]
+              }
+            },
+            {
+              "id": "c",
+              "label": {
+                "he": "Nominal: שקולים. Structural: שקולים.",
+                "en_terms": [
+                  "Nominal",
+                  "Structural"
+                ]
+              }
+            },
+            {
+              "id": "d",
+              "label": {
+                "he": "Nominal: לא שקולים. Structural: לא שקולים.",
+                "en_terms": [
+                  "Nominal",
+                  "Structural"
+                ]
+              }
+            }
+          ],
+          "hints": [
+            {
+              "he": "Nominal בודק שוויון שמות הכרזה בלבד (t1 ≠ t2).",
+              "en_terms": [
+                "Nominal"
+              ]
+            },
+            {
+              "he": "Structural פורש את הצורה (כולל הפנייה עצמית) ומוצא זהות.",
+              "en_terms": [
+                "Structural"
+              ]
+            }
+          ],
+          "solution_walkthrough": [
+            {
+              "he": "t1 ו־t2 אינם שקולים ב־Nominal, אך שקולים ב־Structural.",
+              "en_terms": [
+                "Nominal",
+                "Structural"
+              ]
+            },
+            {
+              "he": "Nominal: לא שקולים (שמות שונים). Structural: שקולים (אותו מבנה שדות ורקורסיה).",
+              "en_terms": [
+                "Nominal",
+                "Structural"
+              ]
+            }
+          ],
+          "grading": {
+            "engine": "choice_exact",
+            "correct_option_ids": [
+              "b"
+            ],
+            "distractor_explanations": {
+              "a": {
+                "he": "הפוך את ההגדרות.",
+                "en_terms": []
+              },
+              "c": {
+                "he": "ב־Nominal שמות שונים אינם שקולים.",
+                "en_terms": [
+                  "Nominal"
+                ]
+              },
+              "d": {
+                "he": "ב־Structural שני המבנים הרקורסיביים איזומורפיים.",
+                "en_terms": [
+                  "Structural"
+                ]
+              }
+            }
+          },
+          "linked_concepts": [
+            "c.04-semantic.type-equivalence"
+          ],
+          "linked_traps": [],
+          "exam_refs": [],
+          "xp_reward": 35,
+          "estimated_minutes": 4
+        },
+        {
+          "id": "ch.05-semantic-sdt.lvalue-rvalue-trap",
+          "subtopic_id": "05-semantic-sdt.type-checking-subtyping",
+          "order": 3,
+          "tier": "trap",
+          "interaction_type": "single_choice",
+          "prompt": {
+            "he": "איזו מההשמות הבאות אינה תקינה מבחינת l-value / r-value?",
+            "en_terms": [
+              "l-value",
+              "r-value"
+            ],
+            "ltr_block": "1) x := A[1]\n2) A[A[1]] := y + 1\n3) (y + 1) := x\n4) x := y"
+          },
+          "options": [
+            {
+              "id": "a",
+              "label": {
+                "he": "(y + 1) := x",
+                "en_terms": [
+                  "y",
+                  "x"
+                ]
+              }
+            },
+            {
+              "id": "b",
+              "label": {
+                "he": "x := y",
+                "en_terms": [
+                  "x",
+                  "y"
+                ]
+              }
+            },
+            {
+              "id": "c",
+              "label": {
+                "he": "x := A[1]",
+                "en_terms": [
+                  "x",
+                  "A"
+                ]
+              }
+            },
+            {
+              "id": "d",
+              "label": {
+                "he": "A[A[1]] := y + 1",
+                "en_terms": [
+                  "A",
+                  "y"
+                ]
+              }
+            }
+          ],
+          "hints": [
+            {
+              "he": "צד שמאל של השמה (dst) חייב להיות מיקום בזיכרון (l-value).",
+              "en_terms": [
+                "l-value"
+              ]
+            },
+            {
+              "he": "תוצאת חיבור אריתמטי (y + 1) היא ערך זמני בלבד (r-value).",
+              "en_terms": [
+                "r-value"
+              ]
+            }
+          ],
+          "solution_walkthrough": [
+            {
+              "he": "לביטוי (y + 1) אין כתובת בזיכרון (אינו l-value), ולכן השמה אליו נפסלת.",
+              "en_terms": [
+                "l-value"
+              ]
+            },
+            {
+              "he": "3) (y + 1) := x — כי (y + 1) הוא r-value בלבד ולא l-value.",
+              "en_terms": [
+                "r-value",
+                "l-value"
+              ]
+            }
+          ],
+          "grading": {
+            "engine": "choice_exact",
+            "correct_option_ids": [
+              "a"
+            ],
+            "distractor_explanations": {
+              "b": {
+                "he": "השמה בין שני משתנים תואמי טיפוס תקינה לחלוטין.",
+                "en_terms": []
+              },
+              "c": {
+                "he": "איבר מערך עובר deref ומשמש כ־r-value תקין.",
+                "en_terms": [
+                  "deref",
+                  "r-value"
+                ]
+              },
+              "d": {
+                "he": "איבר מערך הוא l-value תקין בצד שמאל.",
+                "en_terms": [
+                  "l-value"
+                ]
+              }
+            }
+          },
+          "linked_concepts": [
+            "c.04-semantic.lvalue-rvalue-subtyping"
+          ],
+          "linked_traps": [],
+          "exam_refs": [],
+          "xp_reward": 35,
+          "estimated_minutes": 3
+        },
+        {
+          "id": "ch.05-semantic-sdt.subtyping-upcast-exam",
+          "subtopic_id": "05-semantic-sdt.type-checking-subtyping",
+          "order": 4,
+          "tier": "exam_level",
+          "interaction_type": "single_choice",
+          "prompt": {
+            "he": "אם מחלקה Dog היא Subtype של Animal (Dog <: Animal), איזה משפט נכון לגבי Upcast ו־Diamond Inheritance (04-semantic.pdf עמ' 72–76)?",
+            "en_terms": [
+              "Subtype",
+              "Upcast",
+              "Diamond Inheritance"
+            ]
+          },
+          "options": [
+            {
+              "id": "a",
+              "label": {
+                "he": "Upcast מותר רק עם Cast מפורש בקוד.",
+                "en_terms": [
+                  "Upcast",
+                  "Cast"
+                ]
+              }
+            },
+            {
+              "id": "b",
+              "label": {
+                "he": "יש Upcast מרומז מ־Animal ל־Dog.",
+                "en_terms": [
+                  "Upcast",
+                  "Animal",
+                  "Dog"
+                ]
+              }
+            },
+            {
+              "id": "c",
+              "label": {
+                "he": "Upcast אסור בשפה עם Static Typing.",
+                "en_terms": [
+                  "Upcast",
+                  "Static Typing"
+                ]
+              }
+            },
+            {
+              "id": "d",
+              "label": {
+                "he": "יש Upcast מרומז מ־Dog ל־Animal.",
+                "en_terms": [
+                  "Upcast",
+                  "Dog",
+                  "Animal"
+                ]
+              }
+            }
+          ],
+          "hints": [
+            {
+              "he": "כל Dog הוא גם Animal — לכן המעבר מהטיפוס הספציפי לכללי הוא בטוח.",
+              "en_terms": []
+            },
+            {
+              "he": "עיין ב־04-semantic.pdf עמ' 74–75.",
+              "en_terms": []
+            }
+          ],
+          "solution_walkthrough": [
+            {
+              "he": "המהדר מוסיף Upcast מרומז מ־Subtype ל־Supertype; pure abstract מקל על בעיית Diamond Inheritance.",
+              "en_terms": [
+                "Upcast",
+                "Subtype",
+                "Supertype",
+                "pure abstract",
+                "Diamond Inheritance"
+              ]
+            },
+            {
+              "he": "ניתן לבצע Upcast מרומז מ־Dog ל־Animal; Diamond Inheritance מקשה על הורשה מרובה ומוקלת על ידי ממשקים מופשטים (pure abstract).",
+              "en_terms": [
+                "Upcast",
+                "Diamond Inheritance",
+                "pure abstract"
+              ]
+            }
+          ],
+          "grading": {
+            "engine": "choice_exact",
+            "correct_option_ids": [
+              "d"
+            ],
+            "distractor_explanations": {
+              "a": {
+                "he": "Upcast הוא המרה מרומזת בטוחה שמתבצעת אוטומטית.",
+                "en_terms": [
+                  "Upcast"
+                ]
+              },
+              "b": {
+                "he": "זהו Downcast שאינו בטוח ללא בדיקת זמן ריצה.",
+                "en_terms": [
+                  "Downcast"
+                ]
+              },
+              "c": {
+                "he": "Static Typing מאפשר Upcast, וזה בסיס הפולימורפיזם.",
+                "en_terms": [
+                  "Static Typing",
+                  "Upcast"
+                ]
+              }
+            }
+          },
+          "linked_concepts": [
+            "c.04-semantic.lvalue-rvalue-subtyping"
+          ],
+          "linked_traps": [],
+          "exam_refs": [],
+          "xp_reward": 40,
+          "estimated_minutes": 4
+        }
+      ],
+      "boss_gate": {
+        "min_score_percent": 75,
+        "required_tiers": [
+          "basic",
+          "edge_case",
+          "trap",
+          "exam_level"
+        ]
+      }
+    }
+  ],
+  "topic_exam_simulation": [
+    {
+      "id": "ch.05-semantic-sdt.sim-sdt-eval-order",
+      "subtopic_id": "05-semantic-sdt.attributes-sdt",
+      "order": 1,
+      "tier": "exam_level",
+      "interaction_type": "set_builder",
+      "prompt": {
+        "he": "בחינת סינתזה: עבור עץ הגזירה של 'float a, b' בדקדוק D -> T L ; T -> float ; L -> L1 , id | id, אילו תכונות חייבות להיחשב לפני L1.dt?",
+        "en_terms": [],
+        "ltr_block": "Rules:\n1) T.type = 'float'\n2) L.dt   = T.type\n3) L1.dt  = L.dt\nformat: key='prereqs_of_L1_dt'"
+      },
+      "hints": [
+        {
+          "he": "L1.dt תלוי ב־L.dt.",
+          "en_terms": []
+        },
+        {
+          "he": "L.dt תלוי ב־T.type.",
+          "en_terms": [
+            "L.dt",
+            "T.type"
+          ]
+        }
+      ],
+      "solution_walkthrough": [
+        {
+          "he": "לפי Topological Order של גרף התלות, יש לחשב את T.type ואת L.dt לפני L1.dt.",
+          "en_terms": [
+            "Topological Order"
+          ]
+        }
+      ],
+      "grading": {
+        "engine": "set_map_exact",
+        "canonical_sets": {
+          "prereqs_of_L1_dt": [
+            "T.type",
+            "L.dt"
+          ]
+        },
+        "order_sensitive": false,
+        "epsilon_symbol": "ε",
+        "eof_symbol": "$"
+      },
+      "linked_concepts": [
+        "c.04-semantic.synthesized-vs-inherited",
+        "c.04-semantic.s-vs-l-attributed"
+      ],
+      "linked_traps": [],
+      "exam_refs": [
+        {
+          "exam_id": "comp_en_fall26_moedB_0",
+          "question_num": "Q44",
+          "pdf_page": 16
+        }
+      ],
+      "xp_reward": 55,
+      "estimated_minutes": 6,
+      "given_artifact_ltr": "answer keys: prereqs_of_L1_dt"
+    },
+    {
+      "id": "ch.05-semantic-sdt.sim-s-vs-l-parser",
+      "subtopic_id": "05-semantic-sdt.attributes-sdt",
+      "order": 2,
+      "tier": "exam_level",
+      "interaction_type": "single_choice",
+      "prompt": {
+        "he": "איזה שילוב של מחלקת Attribute Grammar ומנתח מאפשר הערכה ישירה בזמן ניתוח (on-the-fly) ללא Marker Variables וללא קונפליקטים נוספים?",
+        "en_terms": [
+          "Attribute Grammar",
+          "Marker Variables"
+        ]
+      },
+      "options": [
+        {
+          "id": "a",
+          "label": {
+            "he": "S-attributed ב־LR, או L-attributed ב־LL.",
+            "en_terms": [
+              "S-attributed",
+              "LR",
+              "L-attributed",
+              "LL"
+            ]
+          }
+        },
+        {
+          "id": "b",
+          "label": {
+            "he": "L-attributed ב־LR, ללא שום Marker Variable.",
+            "en_terms": [
+              "L-attributed",
+              "LR",
+              "Marker Variable"
+            ]
+          }
+        },
+        {
+          "id": "c",
+          "label": {
+            "he": "תלויות מעגליות במנתח LL(1) מבוסס טבלה.",
+            "en_terms": [
+              "LL(1)"
+            ]
+          }
+        },
+        {
+          "id": "d",
+          "label": {
+            "he": "תלות באח ימני ב־Recursive Descent.",
+            "en_terms": [
+              "Recursive Descent"
+            ]
+          }
+        }
+      ],
+      "hints": [
+        {
+          "he": "ב־Recursive Descent מעבירים תכונות Inherited כפרמטרים לפונקציות ומחזירים Synthesized כערך מוחזר.",
+          "en_terms": [
+            "Recursive Descent",
+            "Inherited",
+            "Synthesized"
+          ]
+        },
+        {
+          "he": "ב־LR כל התכונות ב־S-attributed מוכנות מיד ברגע ה־Reduce.",
+          "en_terms": [
+            "LR",
+            "S-attributed",
+            "Reduce"
+          ]
+        }
+      ],
+      "solution_walkthrough": [
+        {
+          "he": "S-attributed טבעי ל־LR (Bottom-Up), ו־L-attributed טבעי ל־Recursive Descent / LL (Top-Down).",
+          "en_terms": [
+            "S-attributed",
+            "LR",
+            "L-attributed",
+            "Recursive Descent",
+            "LL"
+          ]
+        },
+        {
+          "he": "S-attributed בניתוח Bottom-Up (LR) — ו־L-attributed בניתוח Top-Down (Recursive Descent / LL).",
+          "en_terms": [
+            "S-attributed",
+            "Bottom-Up",
+            "LR",
+            "L-attributed",
+            "Top-Down",
+            "Recursive Descent",
+            "LL"
+          ]
+        }
+      ],
+      "grading": {
+        "engine": "choice_exact",
+        "correct_option_ids": [
+          "a"
+        ],
+        "distractor_explanations": {
+          "b": {
+            "he": "ב־LR, תכונות Inherited באמצע כלל דורשות Marker Variables או עבודה על ה־AST.",
+            "en_terms": [
+              "LR",
+              "Inherited",
+              "Marker Variables",
+              "AST"
+            ]
+          },
+          "c": {
+            "he": "מעגל בתלות תכונות אינו ניתן לחישוב טופולוגי.",
+            "en_terms": []
+          },
+          "d": {
+            "he": "Recursive Descent קורא את הפונקציות משמאל לימין ולכן אינו יכול להשתמש באח ימני.",
+            "en_terms": [
+              "Recursive Descent"
+            ]
+          }
+        }
+      },
+      "linked_concepts": [
+        "c.04-semantic.s-vs-l-attributed",
+        "c.04-semantic.synthesized-vs-inherited"
+      ],
+      "linked_traps": [
+        "t.04-semantic.marker-breaks-ll1"
+      ],
+      "exam_refs": [],
+      "xp_reward": 50,
+      "estimated_minutes": 5
+    },
+    {
+      "id": "ch.05-semantic-sdt.sim-type-call-check",
+      "subtopic_id": "05-semantic-sdt.type-checking-subtyping",
+      "order": 3,
+      "tier": "exam_level",
+      "interaction_type": "single_choice",
+      "prompt": {
+        "he": "בסגנון Fall 26 Q30: כיצד המהדר מבצע Type Checking עבור קריאה InnerProc(x) בתוך פרוצדורה מקוננת?",
+        "en_terms": [
+          "Type Checking"
+        ],
+        "ltr_block": "InnerProc(x)"
+      },
+      "options": [
+        {
+          "id": "a",
+          "label": {
+            "he": "מאתר את שני השמות ב־Symbol Table ומשווה טיפוסים.",
+            "en_terms": [
+              "Symbol Table"
+            ]
+          }
+        },
+        {
+          "id": "b",
+          "label": {
+            "he": "מסתמך על בדיקה בזמן ריצה, כי הקריאה מקוננת.",
+            "en_terms": []
+          }
+        },
+        {
+          "id": "c",
+          "label": {
+            "he": "בודק את תאימות הטיפוסים כבר בשלב ה־Lexer.",
+            "en_terms": [
+              "Lexer"
+            ]
+          }
+        },
+        {
+          "id": "d",
+          "label": {
+            "he": "משווה את השם InnerProc לשם x ודורש אורך זהה.",
+            "en_terms": [
+              "InnerProc",
+              "x"
+            ]
+          }
+        }
+      ],
+      "hints": [
+        {
+          "he": "יש לזהות גם את החתימה של הפרוצדורה וגם את טיפוס המשתנה x.",
+          "en_terms": []
+        },
+        {
+          "he": "שני החיפושים נעשים מה־Scope הפנימי ביותר החוצה.",
+          "en_terms": [
+            "Scope"
+          ]
+        }
+      ],
+      "solution_walkthrough": [
+        {
+          "he": "הקומפיילר מחפש את הפרוצדורה ואת הארגומנט ב־Scope-structured Symbol Table ומאמת תאימות טיפוסים בין הארגומנט לפרמטר הפורמלי.",
+          "en_terms": [
+            "Scope-structured Symbol Table"
+          ]
+        },
+        {
+          "he": "מבצע lookup(InnerProc) ו־lookup(x) ב־Symbol Table לפי ההיקף הפנימי ביותר, ובודק שטיפוס הארגומנט x תואם (או ניתן ל־Coercion/Subtyping) לפרמטר הפורמלי.",
+          "en_terms": [
+            "lookup",
+            "Symbol Table",
+            "Coercion",
+            "Subtyping"
+          ]
+        }
+      ],
+      "grading": {
+        "engine": "choice_exact",
+        "correct_option_ids": [
+          "a"
+        ],
+        "distractor_explanations": {
+          "b": {
+            "he": "Static Scoping תומך באופן מלא בקריאות לפרוצדורות מקוננות.",
+            "en_terms": [
+              "Static Scoping"
+            ]
+          },
+          "c": {
+            "he": "ה־Lexer אינו מכיר טיפוסים או היקפים.",
+            "en_terms": [
+              "Lexer"
+            ]
+          },
+          "d": {
+            "he": "אורך שם אינו רלוונטי ל־Type Checking.",
+            "en_terms": [
+              "Type Checking"
+            ]
+          }
+        }
+      },
+      "linked_concepts": [
+        "c.04-semantic.symbol-table-scopes",
+        "c.04-semantic.lvalue-rvalue-subtyping"
+      ],
+      "linked_traps": [],
+      "exam_refs": [
+        {
+          "exam_id": "comp_en_fall26_moedB_0",
+          "question_num": "Q30",
+          "pdf_page": 12
+        },
+        {
+          "exam_id": "comp_he_fall26_moedB_0",
+          "question_num": "Q30",
+          "pdf_page": 12
+        }
+      ],
+      "xp_reward": 50,
+      "estimated_minutes": 5
+    }
+  ]
+}

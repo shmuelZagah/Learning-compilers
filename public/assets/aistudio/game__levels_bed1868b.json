@@ -1,0 +1,9039 @@
+{
+ "schema": "game-levels/1",
+ "renderers": [
+  "color",
+  "cutter",
+  "router",
+  "slots",
+  "steps",
+  "table"
+ ],
+ "levels": [
+  {
+   "id": "00-intro.pipeline-and-errors.L1",
+   "room": "00-intro.pipeline-and-errors",
+   "renderer": "router",
+   "difficulty": 1,
+   "title_he": "מסוע השלבים",
+   "goal_he": "כל תוצר יוצא מתחנה אחרת. שלחו כל ארגז לתחנה שמייצרת אותו.",
+   "bins": [
+    "Lexical",
+    "Syntax",
+    "Semantic",
+    "IR",
+    "CodeGen"
+   ],
+   "items": [
+    {
+     "label": "ID EQ ID MULT ID",
+     "bin": "Lexical",
+     "why_he": "Token Stream נוצר ב־Lexer."
+    },
+    {
+     "label": "עץ =(x, *(b,b))",
+     "bin": "Syntax",
+     "why_he": "AST נבנה ב־Parser."
+    },
+    {
+     "label": "MULT : type float",
+     "bin": "Semantic",
+     "why_he": "טיפוסים מתווספים בניתוח הסמנטי."
+    },
+    {
+     "label": "R1 = b * b",
+     "bin": "IR",
+     "why_he": "קוד תלת־כתובתי הוא IR."
+    },
+    {
+     "label": "mov eax, 2",
+     "bin": "CodeGen",
+     "why_he": "הוראת מכונה."
+    },
+    {
+     "label": "NUM(4)",
+     "bin": "Lexical",
+     "why_he": "Token מספרי."
+    }
+   ]
+  },
+  {
+   "id": "00-intro.pipeline-and-errors.L2",
+   "room": "00-intro.pipeline-and-errors",
+   "renderer": "router",
+   "difficulty": 2,
+   "title_he": "אזעקת שגיאות",
+   "goal_he": "שגיאה בדרך! נתבו כל אחת לשלב המוקדם ביותר שתופס אותה לפני שהאזעקה מצלצלת.",
+   "bins": [
+    "Lexical",
+    "Syntax",
+    "Semantic",
+    "Runtime"
+   ],
+   "items": [
+    {
+     "label": "pi = 3.141.562",
+     "bin": "Lexical",
+     "why_he": "אין Token חוקי כזה."
+    },
+    {
+     "label": "x = / oranges",
+     "bin": "Syntax",
+     "why_he": "חסר אופרנד שמאלי."
+    },
+    {
+     "label": "x = 4 * \"oranges\"",
+     "bin": "Semantic",
+     "why_he": "אי־התאמת טיפוסים."
+    },
+    {
+     "label": "y = 100 / read()",
+     "bin": "Runtime",
+     "why_he": "הערך ידוע רק בריצה."
+    },
+    {
+     "label": "pi = 3oranges",
+     "bin": "Lexical",
+     "why_he": "מזהה פגום."
+    },
+    {
+     "label": "x = 3 oranges",
+     "bin": "Syntax",
+     "why_he": "חסר אופרטור."
+    },
+    {
+     "label": "use of undeclared y",
+     "bin": "Semantic",
+     "why_he": "טבלת הסמלים מגלה זאת."
+    }
+   ]
+  },
+  {
+   "id": "00-intro.compiler-vs-interpreter.L1",
+   "room": "00-intro.compiler-vs-interpreter",
+   "renderer": "router",
+   "difficulty": 1,
+   "title_he": "שני מסלולים",
+   "goal_he": "נתבו כל משפט למכונה הנכונה: Compiler, Interpreter או שניהם.",
+   "bins": [
+    "Compiler",
+    "Interpreter",
+    "Both"
+   ],
+   "items": [
+    {
+     "label": "מפיק executable",
+     "bin": "Compiler",
+     "why_he": "התוצר הוא קובץ להרצה."
+    },
+    {
+     "label": "מבצע את התוכנית בעצמו",
+     "bin": "Interpreter",
+     "why_he": "אין שלב ביניים של קובץ."
+    },
+    {
+     "label": "מבצע Lexical Analysis",
+     "bin": "Both",
+     "why_he": "שניהם צריכים Front End."
+    },
+    {
+     "label": "צריך את הקלט כדי לעבד",
+     "bin": "Interpreter",
+     "why_he": "הוא מריץ תוך כדי."
+    },
+    {
+     "label": "בונה AST",
+     "bin": "Both",
+     "why_he": "ניתוח המקור משותף."
+    },
+    {
+     "label": "מקצה רגיסטרים לקובץ היעד",
+     "bin": "Compiler",
+     "why_he": "חלק מה־Back End."
+    }
+   ]
+  },
+  {
+   "id": "00-intro.compiler-vs-interpreter.L2",
+   "room": "00-intro.compiler-vs-interpreter",
+   "renderer": "router",
+   "difficulty": 2,
+   "title_he": "מה משתנה כשמשנים שורה",
+   "goal_he": "שינוי קטן בקוד המקור. מה חייבים לעשות בכל גישה?",
+   "bins": [
+    "Compiler",
+    "Interpreter",
+    "Both"
+   ],
+   "items": [
+    {
+     "label": "להדר מחדש לפני ההרצה",
+     "bin": "Compiler",
+     "why_he": "ה־executable הישן לא מכיר את השינוי."
+    },
+    {
+     "label": "להריץ שוב עם המקור החדש",
+     "bin": "Interpreter",
+     "why_he": "המקור הוא הקלט של המנוע."
+    },
+    {
+     "label": "לנתח את השורה מחדש",
+     "bin": "Both",
+     "why_he": "Front End רץ בשתי הגישות."
+    },
+    {
+     "label": "לשמור קובץ הרצה חדש",
+     "bin": "Compiler",
+     "why_he": "רק הידור מייצר קובץ."
+    }
+   ]
+  },
+  {
+   "id": "01-lexical.tokens-and-regex.L1",
+   "room": "01-lexical.tokens-and-regex",
+   "renderer": "cutter",
+   "difficulty": 1,
+   "title_he": "חותך הטוקנים",
+   "goal_he": "סמנו חתכים בזרם התווים ותנו לכל קטע את ה־Token שלו.",
+   "rules": [
+    {
+     "token": "IF",
+     "regex": "if"
+    },
+    {
+     "token": "ID",
+     "regex": "[a-z_][a-z0-9_]*"
+    },
+    {
+     "token": "NUM",
+     "regex": "[0-9]+"
+    },
+    {
+     "token": "ASSIGN",
+     "regex": "="
+    },
+    {
+     "token": "EQ",
+     "regex": "=="
+    },
+    {
+     "token": "PLUS",
+     "regex": "\\+"
+    },
+    {
+     "token": "INC",
+     "regex": "\\+\\+"
+    }
+   ],
+   "input": "x = 42 + y",
+   "solution": [
+    {
+     "start": 0,
+     "end": 1,
+     "lexeme": "x",
+     "token": "ID"
+    },
+    {
+     "start": 2,
+     "end": 3,
+     "lexeme": "=",
+     "token": "ASSIGN"
+    },
+    {
+     "start": 4,
+     "end": 6,
+     "lexeme": "42",
+     "token": "NUM"
+    },
+    {
+     "start": 7,
+     "end": 8,
+     "lexeme": "+",
+     "token": "PLUS"
+    },
+    {
+     "start": 9,
+     "end": 10,
+     "lexeme": "y",
+     "token": "ID"
+    }
+   ]
+  },
+  {
+   "id": "01-lexical.tokens-and-regex.L2",
+   "room": "01-lexical.tokens-and-regex",
+   "renderer": "cutter",
+   "difficulty": 2,
+   "title_he": "מלכודות המילים השמורות",
+   "goal_he": "אורך קודם, ואחר כך סדר הכללים.",
+   "rules": [
+    {
+     "token": "IF",
+     "regex": "if"
+    },
+    {
+     "token": "ID",
+     "regex": "[a-z_][a-z0-9_]*"
+    },
+    {
+     "token": "NUM",
+     "regex": "[0-9]+"
+    },
+    {
+     "token": "ASSIGN",
+     "regex": "="
+    },
+    {
+     "token": "EQ",
+     "regex": "=="
+    },
+    {
+     "token": "PLUS",
+     "regex": "\\+"
+    },
+    {
+     "token": "INC",
+     "regex": "\\+\\+"
+    }
+   ],
+   "input": "iffy == if ++ a1 + 7",
+   "solution": [
+    {
+     "start": 0,
+     "end": 4,
+     "lexeme": "iffy",
+     "token": "ID"
+    },
+    {
+     "start": 5,
+     "end": 7,
+     "lexeme": "==",
+     "token": "EQ"
+    },
+    {
+     "start": 8,
+     "end": 10,
+     "lexeme": "if",
+     "token": "IF"
+    },
+    {
+     "start": 11,
+     "end": 13,
+     "lexeme": "++",
+     "token": "INC"
+    },
+    {
+     "start": 14,
+     "end": 16,
+     "lexeme": "a1",
+     "token": "ID"
+    },
+    {
+     "start": 17,
+     "end": 18,
+     "lexeme": "+",
+     "token": "PLUS"
+    },
+    {
+     "start": 19,
+     "end": 20,
+     "lexeme": "7",
+     "token": "NUM"
+    }
+   ]
+  },
+  {
+   "id": "01-lexical.maximal-munch-flex.L1",
+   "room": "01-lexical.maximal-munch-flex",
+   "renderer": "cutter",
+   "difficulty": 1,
+   "title_he": "Maximal Munch",
+   "goal_he": "תמיד ההתאמה הארוכה ביותר.",
+   "rules": [
+    {
+     "token": "ARROW",
+     "regex": "->"
+    },
+    {
+     "token": "DEC",
+     "regex": "--"
+    },
+    {
+     "token": "MINUS_EQ",
+     "regex": "-="
+    },
+    {
+     "token": "MINUS",
+     "regex": "-"
+    },
+    {
+     "token": "GT",
+     "regex": ">"
+    },
+    {
+     "token": "ID",
+     "regex": "[a-z]+"
+    },
+    {
+     "token": "NUM",
+     "regex": "[0-9]+(\\.[0-9]+)?"
+    },
+    {
+     "token": "DOT",
+     "regex": "\\."
+    }
+   ],
+   "input": "a-->b-=1",
+   "solution": [
+    {
+     "start": 0,
+     "end": 1,
+     "lexeme": "a",
+     "token": "ID"
+    },
+    {
+     "start": 1,
+     "end": 3,
+     "lexeme": "--",
+     "token": "DEC"
+    },
+    {
+     "start": 3,
+     "end": 4,
+     "lexeme": ">",
+     "token": "GT"
+    },
+    {
+     "start": 4,
+     "end": 5,
+     "lexeme": "b",
+     "token": "ID"
+    },
+    {
+     "start": 5,
+     "end": 7,
+     "lexeme": "-=",
+     "token": "MINUS_EQ"
+    },
+    {
+     "start": 7,
+     "end": 8,
+     "lexeme": "1",
+     "token": "NUM"
+    }
+   ]
+  },
+  {
+   "id": "01-lexical.maximal-munch-flex.L2",
+   "room": "01-lexical.maximal-munch-flex",
+   "renderer": "cutter",
+   "difficulty": 2,
+   "title_he": "זרם משובש",
+   "goal_he": "יש תו לא חוקי ומספר שנקטע. מה ה־Lexer יפלוט?",
+   "rules": [
+    {
+     "token": "ARROW",
+     "regex": "->"
+    },
+    {
+     "token": "DEC",
+     "regex": "--"
+    },
+    {
+     "token": "MINUS_EQ",
+     "regex": "-="
+    },
+    {
+     "token": "MINUS",
+     "regex": "-"
+    },
+    {
+     "token": "GT",
+     "regex": ">"
+    },
+    {
+     "token": "ID",
+     "regex": "[a-z]+"
+    },
+    {
+     "token": "NUM",
+     "regex": "[0-9]+(\\.[0-9]+)?"
+    },
+    {
+     "token": "DOT",
+     "regex": "\\."
+    }
+   ],
+   "input": "x--1.5->y.?-3.",
+   "solution": [
+    {
+     "start": 0,
+     "end": 1,
+     "lexeme": "x",
+     "token": "ID"
+    },
+    {
+     "start": 1,
+     "end": 3,
+     "lexeme": "--",
+     "token": "DEC"
+    },
+    {
+     "start": 3,
+     "end": 6,
+     "lexeme": "1.5",
+     "token": "NUM"
+    },
+    {
+     "start": 6,
+     "end": 8,
+     "lexeme": "->",
+     "token": "ARROW"
+    },
+    {
+     "start": 8,
+     "end": 9,
+     "lexeme": "y",
+     "token": "ID"
+    },
+    {
+     "start": 9,
+     "end": 10,
+     "lexeme": ".",
+     "token": "DOT"
+    },
+    {
+     "start": 10,
+     "end": 11,
+     "lexeme": "?",
+     "token": "ERROR"
+    },
+    {
+     "start": 11,
+     "end": 12,
+     "lexeme": "-",
+     "token": "MINUS"
+    },
+    {
+     "start": 12,
+     "end": 13,
+     "lexeme": "3",
+     "token": "NUM"
+    },
+    {
+     "start": 13,
+     "end": 14,
+     "lexeme": ".",
+     "token": "DOT"
+    }
+   ]
+  },
+  {
+   "id": "01-lexical.regex-to-nfa-dfa.L1",
+   "room": "01-lexical.regex-to-nfa-dfa",
+   "renderer": "steps",
+   "difficulty": 1,
+   "title_he": "ab*",
+   "goal_he": "בנו DFA ב־Subset Construction. מקבל: מצב שמכיל את 3.",
+   "steps": [
+    {
+     "show": {
+      "NFA": [
+       "1 --a--> 2",
+       "2 --ε--> 3",
+       "3 --b--> 3"
+      ]
+     },
+     "ask_he": "אספו את ε-closure של מצב ההתחלה 1.",
+     "choices": [
+      "3",
+      "2",
+      "1"
+     ],
+     "answer": [
+      "1"
+     ],
+     "multi": true,
+     "why_he": "מצב ההתחלה של ה־DFA כולל כל מה שנגיש ב־ε."
+    },
+    {
+     "show": {
+      "NFA": [
+       "1 --a--> 2",
+       "2 --ε--> 3",
+       "3 --b--> 3"
+      ],
+      "מצב DFA נוכחי": [
+       "D0 = {1}"
+      ]
+     },
+     "ask_he": "קוראים את a. אילו מצבי NFA נאספים? (ייתכן שאף אחד)",
+     "choices": [
+      "3",
+      "1",
+      "2"
+     ],
+     "answer": [
+      "2",
+      "3"
+     ],
+     "multi": true,
+     "why_he": "move ואז ε-closure נותנים {2,3}."
+    },
+    {
+     "show": {
+      "NFA": [
+       "1 --a--> 2",
+       "2 --ε--> 3",
+       "3 --b--> 3"
+      ],
+      "מצב DFA נוכחי": [
+       "D0 = {1}"
+      ]
+     },
+     "ask_he": "קוראים את b. אילו מצבי NFA נאספים? (ייתכן שאף אחד)",
+     "choices": [
+      "3",
+      "2",
+      "1"
+     ],
+     "answer": [],
+     "multi": true,
+     "why_he": "move ואז ε-closure נותנים ∅."
+    },
+    {
+     "show": {
+      "NFA": [
+       "1 --a--> 2",
+       "2 --ε--> 3",
+       "3 --b--> 3"
+      ],
+      "מצב DFA נוכחי": [
+       "D1 = {2,3}"
+      ]
+     },
+     "ask_he": "קוראים את a. אילו מצבי NFA נאספים? (ייתכן שאף אחד)",
+     "choices": [
+      "1",
+      "3",
+      "2"
+     ],
+     "answer": [],
+     "multi": true,
+     "why_he": "move ואז ε-closure נותנים ∅."
+    },
+    {
+     "show": {
+      "NFA": [
+       "1 --a--> 2",
+       "2 --ε--> 3",
+       "3 --b--> 3"
+      ],
+      "מצב DFA נוכחי": [
+       "D1 = {2,3}"
+      ]
+     },
+     "ask_he": "קוראים את b. אילו מצבי NFA נאספים? (ייתכן שאף אחד)",
+     "choices": [
+      "1",
+      "3",
+      "2"
+     ],
+     "answer": [
+      "3"
+     ],
+     "multi": true,
+     "why_he": "move ואז ε-closure נותנים {3}."
+    },
+    {
+     "show": {
+      "NFA": [
+       "1 --a--> 2",
+       "2 --ε--> 3",
+       "3 --b--> 3"
+      ],
+      "מצב DFA נוכחי": [
+       "D2 = {3}"
+      ]
+     },
+     "ask_he": "קוראים את a. אילו מצבי NFA נאספים? (ייתכן שאף אחד)",
+     "choices": [
+      "1",
+      "3",
+      "2"
+     ],
+     "answer": [],
+     "multi": true,
+     "why_he": "move ואז ε-closure נותנים ∅."
+    },
+    {
+     "show": {
+      "NFA": [
+       "1 --a--> 2",
+       "2 --ε--> 3",
+       "3 --b--> 3"
+      ],
+      "מצב DFA נוכחי": [
+       "D2 = {3}"
+      ]
+     },
+     "ask_he": "קוראים את b. אילו מצבי NFA נאספים? (ייתכן שאף אחד)",
+     "choices": [
+      "3",
+      "2",
+      "1"
+     ],
+     "answer": [
+      "3"
+     ],
+     "multi": true,
+     "why_he": "move ואז ε-closure נותנים {3}."
+    }
+   ],
+   "dfa": {
+    "states": [
+     "{1}",
+     "{2,3}",
+     "{3}"
+    ],
+    "accepting": [
+     1,
+     2
+    ],
+    "transitions": [
+     [
+      0,
+      "a",
+      1
+     ],
+     [
+      0,
+      "b",
+      null
+     ],
+     [
+      1,
+      "a",
+      null
+     ],
+     [
+      1,
+      "b",
+      2
+     ],
+     [
+      2,
+      "a",
+      null
+     ],
+     [
+      2,
+      "b",
+      2
+     ]
+    ]
+   }
+  },
+  {
+   "id": "01-lexical.regex-to-nfa-dfa.L2",
+   "room": "01-lexical.regex-to-nfa-dfa",
+   "renderer": "steps",
+   "difficulty": 2,
+   "title_he": "a(b|c)*",
+   "goal_he": "בנו DFA ב־Subset Construction. מקבל: מצב שמכיל את 8.",
+   "steps": [
+    {
+     "show": {
+      "NFA": [
+       "1 --a--> 2",
+       "2 --ε--> 3",
+       "2 --ε--> 8",
+       "3 --ε--> 4",
+       "3 --ε--> 6",
+       "4 --b--> 5",
+       "6 --c--> 7",
+       "5 --ε--> 8",
+       "7 --ε--> 8",
+       "8 --ε--> 3"
+      ]
+     },
+     "ask_he": "אספו את ε-closure של מצב ההתחלה 1.",
+     "choices": [
+      "5",
+      "1",
+      "3",
+      "6",
+      "8",
+      "4",
+      "7",
+      "2"
+     ],
+     "answer": [
+      "1"
+     ],
+     "multi": true,
+     "why_he": "מצב ההתחלה של ה־DFA כולל כל מה שנגיש ב־ε."
+    },
+    {
+     "show": {
+      "NFA": [
+       "1 --a--> 2",
+       "2 --ε--> 3",
+       "2 --ε--> 8",
+       "3 --ε--> 4",
+       "3 --ε--> 6",
+       "4 --b--> 5",
+       "6 --c--> 7",
+       "5 --ε--> 8",
+       "7 --ε--> 8",
+       "8 --ε--> 3"
+      ],
+      "מצב DFA נוכחי": [
+       "D0 = {1}"
+      ]
+     },
+     "ask_he": "קוראים את a. אילו מצבי NFA נאספים? (ייתכן שאף אחד)",
+     "choices": [
+      "2",
+      "8",
+      "7",
+      "6",
+      "3",
+      "1",
+      "5",
+      "4"
+     ],
+     "answer": [
+      "2",
+      "3",
+      "4",
+      "6",
+      "8"
+     ],
+     "multi": true,
+     "why_he": "move ואז ε-closure נותנים {2,3,4,6,8}."
+    },
+    {
+     "show": {
+      "NFA": [
+       "1 --a--> 2",
+       "2 --ε--> 3",
+       "2 --ε--> 8",
+       "3 --ε--> 4",
+       "3 --ε--> 6",
+       "4 --b--> 5",
+       "6 --c--> 7",
+       "5 --ε--> 8",
+       "7 --ε--> 8",
+       "8 --ε--> 3"
+      ],
+      "מצב DFA נוכחי": [
+       "D0 = {1}"
+      ]
+     },
+     "ask_he": "קוראים את b. אילו מצבי NFA נאספים? (ייתכן שאף אחד)",
+     "choices": [
+      "1",
+      "8",
+      "6",
+      "4",
+      "7",
+      "2",
+      "3",
+      "5"
+     ],
+     "answer": [],
+     "multi": true,
+     "why_he": "move ואז ε-closure נותנים ∅."
+    },
+    {
+     "show": {
+      "NFA": [
+       "1 --a--> 2",
+       "2 --ε--> 3",
+       "2 --ε--> 8",
+       "3 --ε--> 4",
+       "3 --ε--> 6",
+       "4 --b--> 5",
+       "6 --c--> 7",
+       "5 --ε--> 8",
+       "7 --ε--> 8",
+       "8 --ε--> 3"
+      ],
+      "מצב DFA נוכחי": [
+       "D0 = {1}"
+      ]
+     },
+     "ask_he": "קוראים את c. אילו מצבי NFA נאספים? (ייתכן שאף אחד)",
+     "choices": [
+      "4",
+      "1",
+      "2",
+      "5",
+      "6",
+      "8",
+      "3",
+      "7"
+     ],
+     "answer": [],
+     "multi": true,
+     "why_he": "move ואז ε-closure נותנים ∅."
+    },
+    {
+     "show": {
+      "NFA": [
+       "1 --a--> 2",
+       "2 --ε--> 3",
+       "2 --ε--> 8",
+       "3 --ε--> 4",
+       "3 --ε--> 6",
+       "4 --b--> 5",
+       "6 --c--> 7",
+       "5 --ε--> 8",
+       "7 --ε--> 8",
+       "8 --ε--> 3"
+      ],
+      "מצב DFA נוכחי": [
+       "D1 = {2,3,4,6,8}"
+      ]
+     },
+     "ask_he": "קוראים את a. אילו מצבי NFA נאספים? (ייתכן שאף אחד)",
+     "choices": [
+      "6",
+      "2",
+      "8",
+      "7",
+      "1",
+      "3",
+      "5",
+      "4"
+     ],
+     "answer": [],
+     "multi": true,
+     "why_he": "move ואז ε-closure נותנים ∅."
+    },
+    {
+     "show": {
+      "NFA": [
+       "1 --a--> 2",
+       "2 --ε--> 3",
+       "2 --ε--> 8",
+       "3 --ε--> 4",
+       "3 --ε--> 6",
+       "4 --b--> 5",
+       "6 --c--> 7",
+       "5 --ε--> 8",
+       "7 --ε--> 8",
+       "8 --ε--> 3"
+      ],
+      "מצב DFA נוכחי": [
+       "D1 = {2,3,4,6,8}"
+      ]
+     },
+     "ask_he": "קוראים את b. אילו מצבי NFA נאספים? (ייתכן שאף אחד)",
+     "choices": [
+      "4",
+      "5",
+      "1",
+      "3",
+      "6",
+      "2",
+      "7",
+      "8"
+     ],
+     "answer": [
+      "3",
+      "4",
+      "5",
+      "6",
+      "8"
+     ],
+     "multi": true,
+     "why_he": "move ואז ε-closure נותנים {3,4,5,6,8}."
+    },
+    {
+     "show": {
+      "NFA": [
+       "1 --a--> 2",
+       "2 --ε--> 3",
+       "2 --ε--> 8",
+       "3 --ε--> 4",
+       "3 --ε--> 6",
+       "4 --b--> 5",
+       "6 --c--> 7",
+       "5 --ε--> 8",
+       "7 --ε--> 8",
+       "8 --ε--> 3"
+      ],
+      "מצב DFA נוכחי": [
+       "D1 = {2,3,4,6,8}"
+      ]
+     },
+     "ask_he": "קוראים את c. אילו מצבי NFA נאספים? (ייתכן שאף אחד)",
+     "choices": [
+      "1",
+      "8",
+      "4",
+      "5",
+      "6",
+      "2",
+      "3",
+      "7"
+     ],
+     "answer": [
+      "3",
+      "4",
+      "6",
+      "7",
+      "8"
+     ],
+     "multi": true,
+     "why_he": "move ואז ε-closure נותנים {3,4,6,7,8}."
+    },
+    {
+     "show": {
+      "NFA": [
+       "1 --a--> 2",
+       "2 --ε--> 3",
+       "2 --ε--> 8",
+       "3 --ε--> 4",
+       "3 --ε--> 6",
+       "4 --b--> 5",
+       "6 --c--> 7",
+       "5 --ε--> 8",
+       "7 --ε--> 8",
+       "8 --ε--> 3"
+      ],
+      "מצב DFA נוכחי": [
+       "D2 = {3,4,5,6,8}"
+      ]
+     },
+     "ask_he": "קוראים את a. אילו מצבי NFA נאספים? (ייתכן שאף אחד)",
+     "choices": [
+      "7",
+      "6",
+      "5",
+      "1",
+      "8",
+      "3",
+      "4",
+      "2"
+     ],
+     "answer": [],
+     "multi": true,
+     "why_he": "move ואז ε-closure נותנים ∅."
+    },
+    {
+     "show": {
+      "NFA": [
+       "1 --a--> 2",
+       "2 --ε--> 3",
+       "2 --ε--> 8",
+       "3 --ε--> 4",
+       "3 --ε--> 6",
+       "4 --b--> 5",
+       "6 --c--> 7",
+       "5 --ε--> 8",
+       "7 --ε--> 8",
+       "8 --ε--> 3"
+      ],
+      "מצב DFA נוכחי": [
+       "D2 = {3,4,5,6,8}"
+      ]
+     },
+     "ask_he": "קוראים את b. אילו מצבי NFA נאספים? (ייתכן שאף אחד)",
+     "choices": [
+      "6",
+      "4",
+      "7",
+      "3",
+      "5",
+      "8",
+      "2",
+      "1"
+     ],
+     "answer": [
+      "3",
+      "4",
+      "5",
+      "6",
+      "8"
+     ],
+     "multi": true,
+     "why_he": "move ואז ε-closure נותנים {3,4,5,6,8}."
+    },
+    {
+     "show": {
+      "NFA": [
+       "1 --a--> 2",
+       "2 --ε--> 3",
+       "2 --ε--> 8",
+       "3 --ε--> 4",
+       "3 --ε--> 6",
+       "4 --b--> 5",
+       "6 --c--> 7",
+       "5 --ε--> 8",
+       "7 --ε--> 8",
+       "8 --ε--> 3"
+      ],
+      "מצב DFA נוכחי": [
+       "D2 = {3,4,5,6,8}"
+      ]
+     },
+     "ask_he": "קוראים את c. אילו מצבי NFA נאספים? (ייתכן שאף אחד)",
+     "choices": [
+      "4",
+      "5",
+      "1",
+      "7",
+      "8",
+      "6",
+      "2",
+      "3"
+     ],
+     "answer": [
+      "3",
+      "4",
+      "6",
+      "7",
+      "8"
+     ],
+     "multi": true,
+     "why_he": "move ואז ε-closure נותנים {3,4,6,7,8}."
+    },
+    {
+     "show": {
+      "NFA": [
+       "1 --a--> 2",
+       "2 --ε--> 3",
+       "2 --ε--> 8",
+       "3 --ε--> 4",
+       "3 --ε--> 6",
+       "4 --b--> 5",
+       "6 --c--> 7",
+       "5 --ε--> 8",
+       "7 --ε--> 8",
+       "8 --ε--> 3"
+      ],
+      "מצב DFA נוכחי": [
+       "D3 = {3,4,6,7,8}"
+      ]
+     },
+     "ask_he": "קוראים את a. אילו מצבי NFA נאספים? (ייתכן שאף אחד)",
+     "choices": [
+      "4",
+      "6",
+      "3",
+      "8",
+      "1",
+      "5",
+      "7",
+      "2"
+     ],
+     "answer": [],
+     "multi": true,
+     "why_he": "move ואז ε-closure נותנים ∅."
+    },
+    {
+     "show": {
+      "NFA": [
+       "1 --a--> 2",
+       "2 --ε--> 3",
+       "2 --ε--> 8",
+       "3 --ε--> 4",
+       "3 --ε--> 6",
+       "4 --b--> 5",
+       "6 --c--> 7",
+       "5 --ε--> 8",
+       "7 --ε--> 8",
+       "8 --ε--> 3"
+      ],
+      "מצב DFA נוכחי": [
+       "D3 = {3,4,6,7,8}"
+      ]
+     },
+     "ask_he": "קוראים את b. אילו מצבי NFA נאספים? (ייתכן שאף אחד)",
+     "choices": [
+      "7",
+      "5",
+      "8",
+      "2",
+      "1",
+      "4",
+      "3",
+      "6"
+     ],
+     "answer": [
+      "3",
+      "4",
+      "5",
+      "6",
+      "8"
+     ],
+     "multi": true,
+     "why_he": "move ואז ε-closure נותנים {3,4,5,6,8}."
+    },
+    {
+     "show": {
+      "NFA": [
+       "1 --a--> 2",
+       "2 --ε--> 3",
+       "2 --ε--> 8",
+       "3 --ε--> 4",
+       "3 --ε--> 6",
+       "4 --b--> 5",
+       "6 --c--> 7",
+       "5 --ε--> 8",
+       "7 --ε--> 8",
+       "8 --ε--> 3"
+      ],
+      "מצב DFA נוכחי": [
+       "D3 = {3,4,6,7,8}"
+      ]
+     },
+     "ask_he": "קוראים את c. אילו מצבי NFA נאספים? (ייתכן שאף אחד)",
+     "choices": [
+      "6",
+      "7",
+      "3",
+      "5",
+      "1",
+      "4",
+      "2",
+      "8"
+     ],
+     "answer": [
+      "3",
+      "4",
+      "6",
+      "7",
+      "8"
+     ],
+     "multi": true,
+     "why_he": "move ואז ε-closure נותנים {3,4,6,7,8}."
+    }
+   ],
+   "dfa": {
+    "states": [
+     "{1}",
+     "{2,3,4,6,8}",
+     "{3,4,5,6,8}",
+     "{3,4,6,7,8}"
+    ],
+    "accepting": [
+     1,
+     2,
+     3
+    ],
+    "transitions": [
+     [
+      0,
+      "a",
+      1
+     ],
+     [
+      0,
+      "b",
+      null
+     ],
+     [
+      0,
+      "c",
+      null
+     ],
+     [
+      1,
+      "a",
+      null
+     ],
+     [
+      1,
+      "b",
+      2
+     ],
+     [
+      1,
+      "c",
+      3
+     ],
+     [
+      2,
+      "a",
+      null
+     ],
+     [
+      2,
+      "b",
+      2
+     ],
+     [
+      2,
+      "c",
+      3
+     ],
+     [
+      3,
+      "a",
+      null
+     ],
+     [
+      3,
+      "b",
+      2
+     ],
+     [
+      3,
+      "c",
+      3
+     ]
+    ]
+   }
+  },
+  {
+   "id": "02-recursive-descent.cfg-parse-tree-ast.L1",
+   "room": "02-recursive-descent.cfg-parse-tree-ast",
+   "renderer": "steps",
+   "difficulty": 1,
+   "title_he": "נפחיית העצים",
+   "goal_he": "בנו את ה־AST מלמטה למעלה.",
+   "steps": [
+    {
+     "show": {
+      "ביטוי": [
+       "2 + 3 * 4"
+      ],
+      "צמתים שכבר חושלו": []
+     },
+     "ask_he": "איזה צומת מחשלים עכשיו? (הבא בסדר החישוב, משמאל לימין)",
+     "choices": [
+      "*(3,4)",
+      "+(3,4)",
+      "+(2,*(3,4))",
+      "*(4,3)"
+     ],
+     "answer": [
+      "*(3,4)"
+     ],
+     "multi": false,
+     "why_he": "קדימות ואסוציאטיביות קובעות מה מחושב קודם; מה שמחושב אחרון הוא השורש."
+    },
+    {
+     "show": {
+      "ביטוי": [
+       "2 + 3 * 4"
+      ],
+      "צמתים שכבר חושלו": [
+       "*(3,4)"
+      ]
+     },
+     "ask_he": "איזה צומת מחשלים עכשיו? (הבא בסדר החישוב, משמאל לימין)",
+     "choices": [
+      "-(2,*(3,4))",
+      "+(*(3,4),2)",
+      "+(2,*(3,4))",
+      "*(2,*(3,4))"
+     ],
+     "answer": [
+      "+(2,*(3,4))"
+     ],
+     "multi": false,
+     "why_he": "קדימות ואסוציאטיביות קובעות מה מחושב קודם; מה שמחושב אחרון הוא השורש."
+    }
+   ],
+   "result": "+(2,*(3,4))"
+  },
+  {
+   "id": "02-recursive-descent.cfg-parse-tree-ast.L2",
+   "room": "02-recursive-descent.cfg-parse-tree-ast",
+   "renderer": "steps",
+   "difficulty": 2,
+   "title_he": "אסוציאטיביות שמאלית",
+   "goal_he": "בנו את ה־AST מלמטה למעלה.",
+   "steps": [
+    {
+     "show": {
+      "ביטוי": [
+       "10 - 3 - 2 * (1 + 4)"
+      ],
+      "צמתים שכבר חושלו": []
+     },
+     "ask_he": "איזה צומת מחשלים עכשיו? (הבא בסדר החישוב, משמאל לימין)",
+     "choices": [
+      "-(-(10,3),*(2,+(1,4)))",
+      "*(2,+(1,4))",
+      "-(10,3)",
+      "+(1,4)"
+     ],
+     "answer": [
+      "-(10,3)"
+     ],
+     "multi": false,
+     "why_he": "קדימות ואסוציאטיביות קובעות מה מחושב קודם; מה שמחושב אחרון הוא השורש."
+    },
+    {
+     "show": {
+      "ביטוי": [
+       "10 - 3 - 2 * (1 + 4)"
+      ],
+      "צמתים שכבר חושלו": [
+       "-(10,3)"
+      ]
+     },
+     "ask_he": "איזה צומת מחשלים עכשיו? (הבא בסדר החישוב, משמאל לימין)",
+     "choices": [
+      "*(2,+(1,4))",
+      "+(1,4)",
+      "-(-(10,3),*(2,+(1,4)))",
+      "+(4,1)"
+     ],
+     "answer": [
+      "+(1,4)"
+     ],
+     "multi": false,
+     "why_he": "קדימות ואסוציאטיביות קובעות מה מחושב קודם; מה שמחושב אחרון הוא השורש."
+    },
+    {
+     "show": {
+      "ביטוי": [
+       "10 - 3 - 2 * (1 + 4)"
+      ],
+      "צמתים שכבר חושלו": [
+       "-(10,3)",
+       "+(1,4)"
+      ]
+     },
+     "ask_he": "איזה צומת מחשלים עכשיו? (הבא בסדר החישוב, משמאל לימין)",
+     "choices": [
+      "-(-(10,3),*(2,+(1,4)))",
+      "+(2,+(1,4))",
+      "*(2,+(1,4))",
+      "*(+(1,4),2)"
+     ],
+     "answer": [
+      "*(2,+(1,4))"
+     ],
+     "multi": false,
+     "why_he": "קדימות ואסוציאטיביות קובעות מה מחושב קודם; מה שמחושב אחרון הוא השורש."
+    },
+    {
+     "show": {
+      "ביטוי": [
+       "10 - 3 - 2 * (1 + 4)"
+      ],
+      "צמתים שכבר חושלו": [
+       "-(10,3)",
+       "+(1,4)",
+       "*(2,+(1,4))"
+      ]
+     },
+     "ask_he": "איזה צומת מחשלים עכשיו? (הבא בסדר החישוב, משמאל לימין)",
+     "choices": [
+      "-(*(2,+(1,4)),-(10,3))",
+      "-(-(10,3),*(2,+(1,4)))",
+      "*(-(10,3),*(2,+(1,4)))",
+      "+(-(10,3),*(2,+(1,4)))"
+     ],
+     "answer": [
+      "-(-(10,3),*(2,+(1,4)))"
+     ],
+     "multi": false,
+     "why_he": "קדימות ואסוציאטיביות קובעות מה מחושב קודם; מה שמחושב אחרון הוא השורש."
+    }
+   ],
+   "result": "-(-(10,3),*(2,+(1,4)))"
+  },
+  {
+   "id": "02-recursive-descent.left-recursion-and-factoring.L1",
+   "room": "02-recursive-descent.left-recursion-and-factoring",
+   "renderer": "slots",
+   "difficulty": 1,
+   "title_he": "ניתוק הלולאה",
+   "goal_he": "הדקדוק גורם לרקורסיה אינסופית. חברו אותו מחדש.",
+   "show": {
+    "דקדוק מקורי": [
+     "E -> E + T | T"
+    ]
+   },
+   "lines": [
+    {
+     "prefix": "E ->",
+     "options": [
+      "E' T",
+      "T E'",
+      "E T",
+      "+ T E'"
+     ],
+     "answer": "T E'",
+     "why_he": "מתחילים ב־β, שאינו פותח ב־E."
+    },
+    {
+     "prefix": "E' ->",
+     "options": [
+      "+ T E' | ε",
+      "T + E' | ε",
+      "E' + T | ε",
+      "+ T E'"
+     ],
+     "answer": "+ T E' | ε",
+     "why_he": "ה־α חוזר ברקורסיה ימנית, ו־ε עוצר."
+    }
+   ],
+   "why_he": "A→Aα|β הופך ל־A→βA', A'→αA'|ε."
+  },
+  {
+   "id": "02-recursive-descent.left-recursion-and-factoring.L2",
+   "room": "02-recursive-descent.left-recursion-and-factoring",
+   "renderer": "slots",
+   "difficulty": 2,
+   "title_he": "Left Factoring",
+   "goal_he": "שתי חלופות מתחילות אותו דבר. דחו את ההחלטה.",
+   "show": {
+    "דקדוק מקורי": [
+     "S -> if E then S else S | if E then S | x"
+    ]
+   },
+   "lines": [
+    {
+     "prefix": "S ->",
+     "options": [
+      "if E then S S' | x",
+      "if E then S S'",
+      "S' else S | x",
+      "if S' | x"
+     ],
+     "answer": "if E then S S' | x",
+     "why_he": "מוציאים את התחילית המשותפת הארוכה ביותר."
+    },
+    {
+     "prefix": "S' ->",
+     "options": [
+      "S else | ε",
+      "else S",
+      "else S | ε",
+      "if E then | ε"
+     ],
+     "answer": "else S | ε",
+     "why_he": "הזנב השונה: else S או כלום."
+    }
+   ],
+   "why_he": "התחילית המשותפת יוצאת החוצה וההכרעה נדחית."
+  },
+  {
+   "id": "02-recursive-descent.backtracking-and-recursive-descent.L1",
+   "room": "02-recursive-descent.backtracking-and-recursive-descent",
+   "renderer": "steps",
+   "difficulty": 1,
+   "title_he": "ירידה ראשונה",
+   "goal_he": "אתם ה־Recursive Descent. כל קריאה פותחת חדר במורד המחסנית.",
+   "steps": [
+    {
+     "show": {
+      "קוד": [
+       "E -> T E'",
+       "E' -> + T E'",
+       "E' -> ε",
+       "T -> id",
+       "T -> ( E )"
+      ],
+      "Call Stack": [
+       "(ריק)"
+      ],
+      "קלט": [
+       "id + id $"
+      ]
+     },
+     "ask_he": "מה המנתח עושה עכשיו?",
+     "choices": [
+      "call E()",
+      "return",
+      "error",
+      "match(+)"
+     ],
+     "answer": [
+      "call E()"
+     ],
+     "multi": false,
+     "why_he": "כדי לגזור את E קוראים לפונקציה שלו."
+    },
+    {
+     "show": {
+      "קוד": [
+       "E -> T E'",
+       "E' -> + T E'",
+       "E' -> ε",
+       "T -> id",
+       "T -> ( E )"
+      ],
+      "Call Stack": [
+       "E()"
+      ],
+      "קלט": [
+       "id + id $"
+      ]
+     },
+     "ask_he": "מה המנתח עושה עכשיו?",
+     "choices": [
+      "call E'()",
+      "match(id)",
+      "call T()",
+      "match())"
+     ],
+     "answer": [
+      "call T()"
+     ],
+     "multi": false,
+     "why_he": "כדי לגזור את T קוראים לפונקציה שלו."
+    },
+    {
+     "show": {
+      "קוד": [
+       "E -> T E'",
+       "E' -> + T E'",
+       "E' -> ε",
+       "T -> id",
+       "T -> ( E )"
+      ],
+      "Call Stack": [
+       "E()",
+       "T()"
+      ],
+      "קלט": [
+       "id + id $"
+      ]
+     },
+     "ask_he": "מה המנתח עושה עכשיו?",
+     "choices": [
+      "match(id)",
+      "return",
+      "call T()",
+      "match(+)"
+     ],
+     "answer": [
+      "match(id)"
+     ],
+     "multi": false,
+     "why_he": "הטרמינל id תואם ל־lookahead ולכן צורכים אותו."
+    },
+    {
+     "show": {
+      "קוד": [
+       "E -> T E'",
+       "E' -> + T E'",
+       "E' -> ε",
+       "T -> id",
+       "T -> ( E )"
+      ],
+      "Call Stack": [
+       "E()",
+       "T()"
+      ],
+      "קלט": [
+       "+ id $"
+      ]
+     },
+     "ask_he": "מה המנתח עושה עכשיו?",
+     "choices": [
+      "return",
+      "call E'()",
+      "call T()",
+      "call E()"
+     ],
+     "answer": [
+      "return"
+     ],
+     "multi": false,
+     "why_he": "T סיים."
+    },
+    {
+     "show": {
+      "קוד": [
+       "E -> T E'",
+       "E' -> + T E'",
+       "E' -> ε",
+       "T -> id",
+       "T -> ( E )"
+      ],
+      "Call Stack": [
+       "E()"
+      ],
+      "קלט": [
+       "+ id $"
+      ]
+     },
+     "ask_he": "מה המנתח עושה עכשיו?",
+     "choices": [
+      "call E'()",
+      "match(id)",
+      "match(+)",
+      "match(()"
+     ],
+     "answer": [
+      "call E'()"
+     ],
+     "multi": false,
+     "why_he": "כדי לגזור את E' קוראים לפונקציה שלו."
+    },
+    {
+     "show": {
+      "קוד": [
+       "E -> T E'",
+       "E' -> + T E'",
+       "E' -> ε",
+       "T -> id",
+       "T -> ( E )"
+      ],
+      "Call Stack": [
+       "E()",
+       "E'()"
+      ],
+      "קלט": [
+       "+ id $"
+      ]
+     },
+     "ask_he": "מה המנתח עושה עכשיו?",
+     "choices": [
+      "call T()",
+      "match(id)",
+      "match(+)",
+      "call E'()"
+     ],
+     "answer": [
+      "match(+)"
+     ],
+     "multi": false,
+     "why_he": "הטרמינל + תואם ל־lookahead ולכן צורכים אותו."
+    },
+    {
+     "show": {
+      "קוד": [
+       "E -> T E'",
+       "E' -> + T E'",
+       "E' -> ε",
+       "T -> id",
+       "T -> ( E )"
+      ],
+      "Call Stack": [
+       "E()",
+       "E'()"
+      ],
+      "קלט": [
+       "id $"
+      ]
+     },
+     "ask_he": "מה המנתח עושה עכשיו?",
+     "choices": [
+      "call T()",
+      "error",
+      "call E()",
+      "return"
+     ],
+     "answer": [
+      "call T()"
+     ],
+     "multi": false,
+     "why_he": "כדי לגזור את T קוראים לפונקציה שלו."
+    },
+    {
+     "show": {
+      "קוד": [
+       "E -> T E'",
+       "E' -> + T E'",
+       "E' -> ε",
+       "T -> id",
+       "T -> ( E )"
+      ],
+      "Call Stack": [
+       "E()",
+       "E'()",
+       "T()"
+      ],
+      "קלט": [
+       "id $"
+      ]
+     },
+     "ask_he": "מה המנתח עושה עכשיו?",
+     "choices": [
+      "match(+)",
+      "match(id)",
+      "match())",
+      "call T()"
+     ],
+     "answer": [
+      "match(id)"
+     ],
+     "multi": false,
+     "why_he": "הטרמינל id תואם ל־lookahead ולכן צורכים אותו."
+    },
+    {
+     "show": {
+      "קוד": [
+       "E -> T E'",
+       "E' -> + T E'",
+       "E' -> ε",
+       "T -> id",
+       "T -> ( E )"
+      ],
+      "Call Stack": [
+       "E()",
+       "E'()",
+       "T()"
+      ],
+      "קלט": [
+       "$"
+      ]
+     },
+     "ask_he": "מה המנתח עושה עכשיו?",
+     "choices": [
+      "return",
+      "call E'()",
+      "match(id)",
+      "match(()"
+     ],
+     "answer": [
+      "return"
+     ],
+     "multi": false,
+     "why_he": "T סיים."
+    },
+    {
+     "show": {
+      "קוד": [
+       "E -> T E'",
+       "E' -> + T E'",
+       "E' -> ε",
+       "T -> id",
+       "T -> ( E )"
+      ],
+      "Call Stack": [
+       "E()",
+       "E'()"
+      ],
+      "קלט": [
+       "$"
+      ]
+     },
+     "ask_he": "מה המנתח עושה עכשיו?",
+     "choices": [
+      "call E'()",
+      "return",
+      "match(+)",
+      "error"
+     ],
+     "answer": [
+      "call E'()"
+     ],
+     "multi": false,
+     "why_he": "כדי לגזור את E' קוראים לפונקציה שלו."
+    },
+    {
+     "show": {
+      "קוד": [
+       "E -> T E'",
+       "E' -> + T E'",
+       "E' -> ε",
+       "T -> id",
+       "T -> ( E )"
+      ],
+      "Call Stack": [
+       "E()",
+       "E'()",
+       "E'()"
+      ],
+      "קלט": [
+       "$"
+      ]
+     },
+     "ask_he": "מה המנתח עושה עכשיו?",
+     "choices": [
+      "call E()",
+      "match(()",
+      "return",
+      "call T()"
+     ],
+     "answer": [
+      "return"
+     ],
+     "multi": false,
+     "why_he": "E' סיים (בחר ב־ε)."
+    },
+    {
+     "show": {
+      "קוד": [
+       "E -> T E'",
+       "E' -> + T E'",
+       "E' -> ε",
+       "T -> id",
+       "T -> ( E )"
+      ],
+      "Call Stack": [
+       "E()",
+       "E'()"
+      ],
+      "קלט": [
+       "$"
+      ]
+     },
+     "ask_he": "מה המנתח עושה עכשיו?",
+     "choices": [
+      "call T()",
+      "call E'()",
+      "error",
+      "return"
+     ],
+     "answer": [
+      "return"
+     ],
+     "multi": false,
+     "why_he": "E' סיים."
+    },
+    {
+     "show": {
+      "קוד": [
+       "E -> T E'",
+       "E' -> + T E'",
+       "E' -> ε",
+       "T -> id",
+       "T -> ( E )"
+      ],
+      "Call Stack": [
+       "E()"
+      ],
+      "קלט": [
+       "$"
+      ]
+     },
+     "ask_he": "מה המנתח עושה עכשיו?",
+     "choices": [
+      "match(+)",
+      "call T()",
+      "error",
+      "return"
+     ],
+     "answer": [
+      "return"
+     ],
+     "multi": false,
+     "why_he": "E סיים."
+    }
+   ]
+  },
+  {
+   "id": "02-recursive-descent.backtracking-and-recursive-descent.L2",
+   "room": "02-recursive-descent.backtracking-and-recursive-descent",
+   "renderer": "steps",
+   "difficulty": 2,
+   "title_he": "סוגריים",
+   "goal_he": "אתם ה־Recursive Descent. כל קריאה פותחת חדר במורד המחסנית.",
+   "steps": [
+    {
+     "show": {
+      "קוד": [
+       "E -> T E'",
+       "E' -> + T E'",
+       "E' -> ε",
+       "T -> id",
+       "T -> ( E )"
+      ],
+      "Call Stack": [
+       "(ריק)"
+      ],
+      "קלט": [
+       "( id + id ) $"
+      ]
+     },
+     "ask_he": "מה המנתח עושה עכשיו?",
+     "choices": [
+      "match(+)",
+      "call E()",
+      "match())",
+      "error"
+     ],
+     "answer": [
+      "call E()"
+     ],
+     "multi": false,
+     "why_he": "כדי לגזור את E קוראים לפונקציה שלו."
+    },
+    {
+     "show": {
+      "קוד": [
+       "E -> T E'",
+       "E' -> + T E'",
+       "E' -> ε",
+       "T -> id",
+       "T -> ( E )"
+      ],
+      "Call Stack": [
+       "E()"
+      ],
+      "קלט": [
+       "( id + id ) $"
+      ]
+     },
+     "ask_he": "מה המנתח עושה עכשיו?",
+     "choices": [
+      "return",
+      "call T()",
+      "match(id)",
+      "match(+)"
+     ],
+     "answer": [
+      "call T()"
+     ],
+     "multi": false,
+     "why_he": "כדי לגזור את T קוראים לפונקציה שלו."
+    },
+    {
+     "show": {
+      "קוד": [
+       "E -> T E'",
+       "E' -> + T E'",
+       "E' -> ε",
+       "T -> id",
+       "T -> ( E )"
+      ],
+      "Call Stack": [
+       "E()",
+       "T()"
+      ],
+      "קלט": [
+       "( id + id ) $"
+      ]
+     },
+     "ask_he": "מה המנתח עושה עכשיו?",
+     "choices": [
+      "error",
+      "match(+)",
+      "match(()",
+      "match(id)"
+     ],
+     "answer": [
+      "match(()"
+     ],
+     "multi": false,
+     "why_he": "הטרמינל ( תואם ל־lookahead ולכן צורכים אותו."
+    },
+    {
+     "show": {
+      "קוד": [
+       "E -> T E'",
+       "E' -> + T E'",
+       "E' -> ε",
+       "T -> id",
+       "T -> ( E )"
+      ],
+      "Call Stack": [
+       "E()",
+       "T()"
+      ],
+      "קלט": [
+       "id + id ) $"
+      ]
+     },
+     "ask_he": "מה המנתח עושה עכשיו?",
+     "choices": [
+      "match(+)",
+      "call E'()",
+      "call E()",
+      "error"
+     ],
+     "answer": [
+      "call E()"
+     ],
+     "multi": false,
+     "why_he": "כדי לגזור את E קוראים לפונקציה שלו."
+    },
+    {
+     "show": {
+      "קוד": [
+       "E -> T E'",
+       "E' -> + T E'",
+       "E' -> ε",
+       "T -> id",
+       "T -> ( E )"
+      ],
+      "Call Stack": [
+       "E()",
+       "T()",
+       "E()"
+      ],
+      "קלט": [
+       "id + id ) $"
+      ]
+     },
+     "ask_he": "מה המנתח עושה עכשיו?",
+     "choices": [
+      "call T()",
+      "match(id)",
+      "call E'()",
+      "return"
+     ],
+     "answer": [
+      "call T()"
+     ],
+     "multi": false,
+     "why_he": "כדי לגזור את T קוראים לפונקציה שלו."
+    },
+    {
+     "show": {
+      "קוד": [
+       "E -> T E'",
+       "E' -> + T E'",
+       "E' -> ε",
+       "T -> id",
+       "T -> ( E )"
+      ],
+      "Call Stack": [
+       "E()",
+       "T()",
+       "E()",
+       "T()"
+      ],
+      "קלט": [
+       "id + id ) $"
+      ]
+     },
+     "ask_he": "מה המנתח עושה עכשיו?",
+     "choices": [
+      "match(id)",
+      "error",
+      "return",
+      "match(()"
+     ],
+     "answer": [
+      "match(id)"
+     ],
+     "multi": false,
+     "why_he": "הטרמינל id תואם ל־lookahead ולכן צורכים אותו."
+    },
+    {
+     "show": {
+      "קוד": [
+       "E -> T E'",
+       "E' -> + T E'",
+       "E' -> ε",
+       "T -> id",
+       "T -> ( E )"
+      ],
+      "Call Stack": [
+       "E()",
+       "T()",
+       "E()",
+       "T()"
+      ],
+      "קלט": [
+       "+ id ) $"
+      ]
+     },
+     "ask_he": "מה המנתח עושה עכשיו?",
+     "choices": [
+      "return",
+      "match())",
+      "error",
+      "match(id)"
+     ],
+     "answer": [
+      "return"
+     ],
+     "multi": false,
+     "why_he": "T סיים."
+    },
+    {
+     "show": {
+      "קוד": [
+       "E -> T E'",
+       "E' -> + T E'",
+       "E' -> ε",
+       "T -> id",
+       "T -> ( E )"
+      ],
+      "Call Stack": [
+       "E()",
+       "T()",
+       "E()"
+      ],
+      "קלט": [
+       "+ id ) $"
+      ]
+     },
+     "ask_he": "מה המנתח עושה עכשיו?",
+     "choices": [
+      "call E()",
+      "match(id)",
+      "call T()",
+      "call E'()"
+     ],
+     "answer": [
+      "call E'()"
+     ],
+     "multi": false,
+     "why_he": "כדי לגזור את E' קוראים לפונקציה שלו."
+    },
+    {
+     "show": {
+      "קוד": [
+       "E -> T E'",
+       "E' -> + T E'",
+       "E' -> ε",
+       "T -> id",
+       "T -> ( E )"
+      ],
+      "Call Stack": [
+       "E()",
+       "T()",
+       "E()",
+       "E'()"
+      ],
+      "קלט": [
+       "+ id ) $"
+      ]
+     },
+     "ask_he": "מה המנתח עושה עכשיו?",
+     "choices": [
+      "call E'()",
+      "match(+)",
+      "match())",
+      "call E()"
+     ],
+     "answer": [
+      "match(+)"
+     ],
+     "multi": false,
+     "why_he": "הטרמינל + תואם ל־lookahead ולכן צורכים אותו."
+    },
+    {
+     "show": {
+      "קוד": [
+       "E -> T E'",
+       "E' -> + T E'",
+       "E' -> ε",
+       "T -> id",
+       "T -> ( E )"
+      ],
+      "Call Stack": [
+       "E()",
+       "T()",
+       "E()",
+       "E'()"
+      ],
+      "קלט": [
+       "id ) $"
+      ]
+     },
+     "ask_he": "מה המנתח עושה עכשיו?",
+     "choices": [
+      "return",
+      "call T()",
+      "match(id)",
+      "match())"
+     ],
+     "answer": [
+      "call T()"
+     ],
+     "multi": false,
+     "why_he": "כדי לגזור את T קוראים לפונקציה שלו."
+    },
+    {
+     "show": {
+      "קוד": [
+       "E -> T E'",
+       "E' -> + T E'",
+       "E' -> ε",
+       "T -> id",
+       "T -> ( E )"
+      ],
+      "Call Stack": [
+       "E()",
+       "T()",
+       "E()",
+       "E'()",
+       "T()"
+      ],
+      "קלט": [
+       "id ) $"
+      ]
+     },
+     "ask_he": "מה המנתח עושה עכשיו?",
+     "choices": [
+      "match(id)",
+      "return",
+      "match(+)",
+      "call T()"
+     ],
+     "answer": [
+      "match(id)"
+     ],
+     "multi": false,
+     "why_he": "הטרמינל id תואם ל־lookahead ולכן צורכים אותו."
+    },
+    {
+     "show": {
+      "קוד": [
+       "E -> T E'",
+       "E' -> + T E'",
+       "E' -> ε",
+       "T -> id",
+       "T -> ( E )"
+      ],
+      "Call Stack": [
+       "E()",
+       "T()",
+       "E()",
+       "E'()",
+       "T()"
+      ],
+      "קלט": [
+       ") $"
+      ]
+     },
+     "ask_he": "מה המנתח עושה עכשיו?",
+     "choices": [
+      "match(+)",
+      "match())",
+      "return",
+      "call E()"
+     ],
+     "answer": [
+      "return"
+     ],
+     "multi": false,
+     "why_he": "T סיים."
+    },
+    {
+     "show": {
+      "קוד": [
+       "E -> T E'",
+       "E' -> + T E'",
+       "E' -> ε",
+       "T -> id",
+       "T -> ( E )"
+      ],
+      "Call Stack": [
+       "E()",
+       "T()",
+       "E()",
+       "E'()"
+      ],
+      "קלט": [
+       ") $"
+      ]
+     },
+     "ask_he": "מה המנתח עושה עכשיו?",
+     "choices": [
+      "match())",
+      "match(id)",
+      "call E'()",
+      "error"
+     ],
+     "answer": [
+      "call E'()"
+     ],
+     "multi": false,
+     "why_he": "כדי לגזור את E' קוראים לפונקציה שלו."
+    },
+    {
+     "show": {
+      "קוד": [
+       "E -> T E'",
+       "E' -> + T E'",
+       "E' -> ε",
+       "T -> id",
+       "T -> ( E )"
+      ],
+      "Call Stack": [
+       "E()",
+       "T()",
+       "E()",
+       "E'()",
+       "E'()"
+      ],
+      "קלט": [
+       ") $"
+      ]
+     },
+     "ask_he": "מה המנתח עושה עכשיו?",
+     "choices": [
+      "match(id)",
+      "call E'()",
+      "return",
+      "match(()"
+     ],
+     "answer": [
+      "return"
+     ],
+     "multi": false,
+     "why_he": "E' סיים (בחר ב־ε)."
+    },
+    {
+     "show": {
+      "קוד": [
+       "E -> T E'",
+       "E' -> + T E'",
+       "E' -> ε",
+       "T -> id",
+       "T -> ( E )"
+      ],
+      "Call Stack": [
+       "E()",
+       "T()",
+       "E()",
+       "E'()"
+      ],
+      "קלט": [
+       ") $"
+      ]
+     },
+     "ask_he": "מה המנתח עושה עכשיו?",
+     "choices": [
+      "match(()",
+      "match(+)",
+      "call E()",
+      "return"
+     ],
+     "answer": [
+      "return"
+     ],
+     "multi": false,
+     "why_he": "E' סיים."
+    },
+    {
+     "show": {
+      "קוד": [
+       "E -> T E'",
+       "E' -> + T E'",
+       "E' -> ε",
+       "T -> id",
+       "T -> ( E )"
+      ],
+      "Call Stack": [
+       "E()",
+       "T()",
+       "E()"
+      ],
+      "קלט": [
+       ") $"
+      ]
+     },
+     "ask_he": "מה המנתח עושה עכשיו?",
+     "choices": [
+      "match(id)",
+      "match(+)",
+      "match())",
+      "return"
+     ],
+     "answer": [
+      "return"
+     ],
+     "multi": false,
+     "why_he": "E סיים."
+    },
+    {
+     "show": {
+      "קוד": [
+       "E -> T E'",
+       "E' -> + T E'",
+       "E' -> ε",
+       "T -> id",
+       "T -> ( E )"
+      ],
+      "Call Stack": [
+       "E()",
+       "T()"
+      ],
+      "קלט": [
+       ") $"
+      ]
+     },
+     "ask_he": "מה המנתח עושה עכשיו?",
+     "choices": [
+      "match(id)",
+      "error",
+      "match())",
+      "call T()"
+     ],
+     "answer": [
+      "match())"
+     ],
+     "multi": false,
+     "why_he": "הטרמינל ) תואם ל־lookahead ולכן צורכים אותו."
+    },
+    {
+     "show": {
+      "קוד": [
+       "E -> T E'",
+       "E' -> + T E'",
+       "E' -> ε",
+       "T -> id",
+       "T -> ( E )"
+      ],
+      "Call Stack": [
+       "E()",
+       "T()"
+      ],
+      "קלט": [
+       "$"
+      ]
+     },
+     "ask_he": "מה המנתח עושה עכשיו?",
+     "choices": [
+      "match(id)",
+      "return",
+      "match(+)",
+      "call E'()"
+     ],
+     "answer": [
+      "return"
+     ],
+     "multi": false,
+     "why_he": "T סיים."
+    },
+    {
+     "show": {
+      "קוד": [
+       "E -> T E'",
+       "E' -> + T E'",
+       "E' -> ε",
+       "T -> id",
+       "T -> ( E )"
+      ],
+      "Call Stack": [
+       "E()"
+      ],
+      "קלט": [
+       "$"
+      ]
+     },
+     "ask_he": "מה המנתח עושה עכשיו?",
+     "choices": [
+      "return",
+      "match(+)",
+      "call E'()",
+      "match(id)"
+     ],
+     "answer": [
+      "call E'()"
+     ],
+     "multi": false,
+     "why_he": "כדי לגזור את E' קוראים לפונקציה שלו."
+    },
+    {
+     "show": {
+      "קוד": [
+       "E -> T E'",
+       "E' -> + T E'",
+       "E' -> ε",
+       "T -> id",
+       "T -> ( E )"
+      ],
+      "Call Stack": [
+       "E()",
+       "E'()"
+      ],
+      "קלט": [
+       "$"
+      ]
+     },
+     "ask_he": "מה המנתח עושה עכשיו?",
+     "choices": [
+      "match(()",
+      "match(id)",
+      "return",
+      "call E()"
+     ],
+     "answer": [
+      "return"
+     ],
+     "multi": false,
+     "why_he": "E' סיים (בחר ב־ε)."
+    },
+    {
+     "show": {
+      "קוד": [
+       "E -> T E'",
+       "E' -> + T E'",
+       "E' -> ε",
+       "T -> id",
+       "T -> ( E )"
+      ],
+      "Call Stack": [
+       "E()"
+      ],
+      "קלט": [
+       "$"
+      ]
+     },
+     "ask_he": "מה המנתח עושה עכשיו?",
+     "choices": [
+      "call E'()",
+      "error",
+      "return",
+      "call E()"
+     ],
+     "answer": [
+      "return"
+     ],
+     "multi": false,
+     "why_he": "E סיים."
+    }
+   ]
+  },
+  {
+   "id": "03-ll-parsing.nullable-first-follow.L1",
+   "room": "03-ll-parsing.nullable-first-follow",
+   "renderer": "table",
+   "difficulty": 1,
+   "title_he": "מעבדת הקבוצות",
+   "goal_he": "מלאו את Nullable, FIRST ו־FOLLOW עד Fixpoint.",
+   "show": {
+    "דקדוק": [
+     "S -> A d",
+     "A -> B C",
+     "B -> b",
+     "B -> ε",
+     "C -> c",
+     "C -> ε"
+    ]
+   },
+   "columns": [
+    "Nullable",
+    "FIRST",
+    "FOLLOW"
+   ],
+   "rows": [
+    "S",
+    "A",
+    "B",
+    "C"
+   ],
+   "chips": [
+    "d",
+    "b",
+    "c",
+    "ε",
+    "$",
+    "YES",
+    "NO"
+   ],
+   "answer": {
+    "S": {
+     "Nullable": [
+      "NO"
+     ],
+     "FIRST": [
+      "b",
+      "c",
+      "d"
+     ],
+     "FOLLOW": [
+      "$"
+     ]
+    },
+    "A": {
+     "Nullable": [
+      "YES"
+     ],
+     "FIRST": [
+      "b",
+      "c",
+      "ε"
+     ],
+     "FOLLOW": [
+      "d"
+     ]
+    },
+    "B": {
+     "Nullable": [
+      "YES"
+     ],
+     "FIRST": [
+      "b",
+      "ε"
+     ],
+     "FOLLOW": [
+      "c",
+      "d"
+     ]
+    },
+    "C": {
+     "Nullable": [
+      "YES"
+     ],
+     "FIRST": [
+      "c",
+      "ε"
+     ],
+     "FOLLOW": [
+      "d"
+     ]
+    }
+   },
+   "why_he": "חוזרים על הכללים עד שאף קבוצה לא משתנה."
+  },
+  {
+   "id": "03-ll-parsing.nullable-first-follow.L2",
+   "room": "03-ll-parsing.nullable-first-follow",
+   "renderer": "table",
+   "difficulty": 2,
+   "title_he": "שרשרת ε",
+   "goal_he": "מלאו את Nullable, FIRST ו־FOLLOW עד Fixpoint.",
+   "show": {
+    "דקדוק": [
+     "S -> A B C",
+     "A -> a A",
+     "A -> b",
+     "B -> c B",
+     "B -> ε",
+     "C -> d C",
+     "C -> e"
+    ]
+   },
+   "columns": [
+    "Nullable",
+    "FIRST",
+    "FOLLOW"
+   ],
+   "rows": [
+    "S",
+    "A",
+    "B",
+    "C"
+   ],
+   "chips": [
+    "a",
+    "b",
+    "c",
+    "d",
+    "e",
+    "ε",
+    "$",
+    "YES",
+    "NO"
+   ],
+   "answer": {
+    "S": {
+     "Nullable": [
+      "NO"
+     ],
+     "FIRST": [
+      "a",
+      "b"
+     ],
+     "FOLLOW": [
+      "$"
+     ]
+    },
+    "A": {
+     "Nullable": [
+      "NO"
+     ],
+     "FIRST": [
+      "a",
+      "b"
+     ],
+     "FOLLOW": [
+      "c",
+      "d",
+      "e"
+     ]
+    },
+    "B": {
+     "Nullable": [
+      "YES"
+     ],
+     "FIRST": [
+      "c",
+      "ε"
+     ],
+     "FOLLOW": [
+      "d",
+      "e"
+     ]
+    },
+    "C": {
+     "Nullable": [
+      "NO"
+     ],
+     "FIRST": [
+      "d",
+      "e"
+     ],
+     "FOLLOW": [
+      "$"
+     ]
+    }
+   },
+   "why_he": "חוזרים על הכללים עד שאף קבוצה לא משתנה."
+  },
+  {
+   "id": "03-ll-parsing.parse-table-and-conflicts.L1",
+   "room": "03-ll-parsing.parse-table-and-conflicts",
+   "renderer": "table",
+   "difficulty": 1,
+   "title_he": "יציקת הטבלה",
+   "goal_he": "הציבו את מספרי הכללים. תא עם שני כללים הוא Conflict.",
+   "show": {
+    "כללים": [
+     "(1) S -> a A b",
+     "(2) A -> c A",
+     "(3) A -> ε"
+    ]
+   },
+   "columns": [
+    "a",
+    "b",
+    "c",
+    "$"
+   ],
+   "rows": [
+    "S",
+    "A"
+   ],
+   "chips": [
+    "1",
+    "2",
+    "3"
+   ],
+   "answer": {
+    "S": {
+     "a": [
+      "1"
+     ],
+     "b": [],
+     "c": [],
+     "$": []
+    },
+    "A": {
+     "a": [],
+     "b": [
+      "3"
+     ],
+     "c": [
+      "2"
+     ],
+     "$": []
+    }
+   },
+   "why_he": "כלל נכנס לעמודות FIRST של צד ימין, ואם הוא Nullable גם לעמודות FOLLOW."
+  },
+  {
+   "id": "03-ll-parsing.parse-table-and-conflicts.L2",
+   "room": "03-ll-parsing.parse-table-and-conflicts",
+   "renderer": "table",
+   "difficulty": 2,
+   "title_he": "קונפליקט בתא",
+   "goal_he": "הציבו את מספרי הכללים. תא עם שני כללים הוא Conflict.",
+   "show": {
+    "כללים": [
+     "(1) S -> A a b",
+     "(2) A -> a",
+     "(3) A -> ε"
+    ]
+   },
+   "columns": [
+    "a",
+    "b",
+    "$"
+   ],
+   "rows": [
+    "S",
+    "A"
+   ],
+   "chips": [
+    "1",
+    "2",
+    "3"
+   ],
+   "answer": {
+    "S": {
+     "a": [
+      "1"
+     ],
+     "b": [],
+     "$": []
+    },
+    "A": {
+     "a": [
+      "2",
+      "3"
+     ],
+     "b": [],
+     "$": []
+    }
+   },
+   "why_he": "כלל נכנס לעמודות FIRST של צד ימין, ואם הוא Nullable גם לעמודות FOLLOW."
+  },
+  {
+   "id": "03-ll-parsing.pda-and-error-recovery.L1",
+   "room": "03-ll-parsing.pda-and-error-recovery",
+   "renderer": "steps",
+   "difficulty": 1,
+   "title_he": "מכונת הניבוי",
+   "goal_he": "הפעילו את ה־PDA.",
+   "steps": [
+    {
+     "show": {
+      "כללים": [
+       "S -> a S b",
+       "S -> c"
+      ],
+      "Stack (ראש משמאל)": [
+       "S $"
+      ],
+      "קלט": [
+       "a a c b b $"
+      ]
+     },
+     "ask_he": "איזו ידית מושכים?",
+     "choices": [
+      "match a",
+      "accept",
+      "match b",
+      "predict S -> a S b"
+     ],
+     "answer": [
+      "predict S -> a S b"
+     ],
+     "multi": false,
+     "why_he": "ראש המחסנית וה־lookahead קובעים מהלך יחיד."
+    },
+    {
+     "show": {
+      "כללים": [
+       "S -> a S b",
+       "S -> c"
+      ],
+      "Stack (ראש משמאל)": [
+       "a S b $"
+      ],
+      "קלט": [
+       "a a c b b $"
+      ]
+     },
+     "ask_he": "איזו ידית מושכים?",
+     "choices": [
+      "accept",
+      "match a",
+      "error",
+      "predict S -> c"
+     ],
+     "answer": [
+      "match a"
+     ],
+     "multi": false,
+     "why_he": "ראש המחסנית וה־lookahead קובעים מהלך יחיד."
+    },
+    {
+     "show": {
+      "כללים": [
+       "S -> a S b",
+       "S -> c"
+      ],
+      "Stack (ראש משמאל)": [
+       "S b $"
+      ],
+      "קלט": [
+       "a c b b $"
+      ]
+     },
+     "ask_he": "איזו ידית מושכים?",
+     "choices": [
+      "match c",
+      "match a",
+      "match b",
+      "predict S -> a S b"
+     ],
+     "answer": [
+      "predict S -> a S b"
+     ],
+     "multi": false,
+     "why_he": "ראש המחסנית וה־lookahead קובעים מהלך יחיד."
+    },
+    {
+     "show": {
+      "כללים": [
+       "S -> a S b",
+       "S -> c"
+      ],
+      "Stack (ראש משמאל)": [
+       "a S b b $"
+      ],
+      "קלט": [
+       "a c b b $"
+      ]
+     },
+     "ask_he": "איזו ידית מושכים?",
+     "choices": [
+      "match a",
+      "accept",
+      "match c",
+      "predict S -> c"
+     ],
+     "answer": [
+      "match a"
+     ],
+     "multi": false,
+     "why_he": "ראש המחסנית וה־lookahead קובעים מהלך יחיד."
+    },
+    {
+     "show": {
+      "כללים": [
+       "S -> a S b",
+       "S -> c"
+      ],
+      "Stack (ראש משמאל)": [
+       "S b b $"
+      ],
+      "קלט": [
+       "c b b $"
+      ]
+     },
+     "ask_he": "איזו ידית מושכים?",
+     "choices": [
+      "match c",
+      "match b",
+      "accept",
+      "predict S -> c"
+     ],
+     "answer": [
+      "predict S -> c"
+     ],
+     "multi": false,
+     "why_he": "ראש המחסנית וה־lookahead קובעים מהלך יחיד."
+    },
+    {
+     "show": {
+      "כללים": [
+       "S -> a S b",
+       "S -> c"
+      ],
+      "Stack (ראש משמאל)": [
+       "c b b $"
+      ],
+      "קלט": [
+       "c b b $"
+      ]
+     },
+     "ask_he": "איזו ידית מושכים?",
+     "choices": [
+      "accept",
+      "match c",
+      "match b",
+      "error"
+     ],
+     "answer": [
+      "match c"
+     ],
+     "multi": false,
+     "why_he": "ראש המחסנית וה־lookahead קובעים מהלך יחיד."
+    },
+    {
+     "show": {
+      "כללים": [
+       "S -> a S b",
+       "S -> c"
+      ],
+      "Stack (ראש משמאל)": [
+       "b b $"
+      ],
+      "קלט": [
+       "b b $"
+      ]
+     },
+     "ask_he": "איזו ידית מושכים?",
+     "choices": [
+      "match b",
+      "predict S -> c",
+      "accept",
+      "match a"
+     ],
+     "answer": [
+      "match b"
+     ],
+     "multi": false,
+     "why_he": "ראש המחסנית וה־lookahead קובעים מהלך יחיד."
+    },
+    {
+     "show": {
+      "כללים": [
+       "S -> a S b",
+       "S -> c"
+      ],
+      "Stack (ראש משמאל)": [
+       "b $"
+      ],
+      "קלט": [
+       "b $"
+      ]
+     },
+     "ask_he": "איזו ידית מושכים?",
+     "choices": [
+      "predict S -> c",
+      "match b",
+      "match c",
+      "predict S -> a S b"
+     ],
+     "answer": [
+      "match b"
+     ],
+     "multi": false,
+     "why_he": "ראש המחסנית וה־lookahead קובעים מהלך יחיד."
+    },
+    {
+     "show": {
+      "כללים": [
+       "S -> a S b",
+       "S -> c"
+      ],
+      "Stack (ראש משמאל)": [
+       "$"
+      ],
+      "קלט": [
+       "$"
+      ]
+     },
+     "ask_he": "איזו ידית מושכים?",
+     "choices": [
+      "predict S -> c",
+      "error",
+      "predict S -> a S b",
+      "accept"
+     ],
+     "answer": [
+      "accept"
+     ],
+     "multi": false,
+     "why_he": "ראש המחסנית וה־lookahead קובעים מהלך יחיד."
+    }
+   ],
+   "accepted": true
+  },
+  {
+   "id": "03-ll-parsing.pda-and-error-recovery.L2",
+   "room": "03-ll-parsing.pda-and-error-recovery",
+   "renderer": "steps",
+   "difficulty": 2,
+   "title_he": "קלט פגום",
+   "goal_he": "הפעילו את ה־PDA.",
+   "steps": [
+    {
+     "show": {
+      "כללים": [
+       "S -> A B C",
+       "A -> a A",
+       "A -> b",
+       "B -> c B",
+       "B -> ε",
+       "C -> d C",
+       "C -> e"
+      ],
+      "Stack (ראש משמאל)": [
+       "S $"
+      ],
+      "קלט": [
+       "a a b c d d $"
+      ]
+     },
+     "ask_he": "איזו ידית מושכים?",
+     "choices": [
+      "predict A -> b",
+      "predict C -> e",
+      "predict A -> a A",
+      "predict S -> A B C"
+     ],
+     "answer": [
+      "predict S -> A B C"
+     ],
+     "multi": false,
+     "why_he": "ראש המחסנית וה־lookahead קובעים מהלך יחיד."
+    },
+    {
+     "show": {
+      "כללים": [
+       "S -> A B C",
+       "A -> a A",
+       "A -> b",
+       "B -> c B",
+       "B -> ε",
+       "C -> d C",
+       "C -> e"
+      ],
+      "Stack (ראש משמאל)": [
+       "A B C $"
+      ],
+      "קלט": [
+       "a a b c d d $"
+      ]
+     },
+     "ask_he": "איזו ידית מושכים?",
+     "choices": [
+      "predict A -> a A",
+      "match b",
+      "predict A -> b",
+      "predict C -> d C"
+     ],
+     "answer": [
+      "predict A -> a A"
+     ],
+     "multi": false,
+     "why_he": "ראש המחסנית וה־lookahead קובעים מהלך יחיד."
+    },
+    {
+     "show": {
+      "כללים": [
+       "S -> A B C",
+       "A -> a A",
+       "A -> b",
+       "B -> c B",
+       "B -> ε",
+       "C -> d C",
+       "C -> e"
+      ],
+      "Stack (ראש משמאל)": [
+       "a A B C $"
+      ],
+      "קלט": [
+       "a a b c d d $"
+      ]
+     },
+     "ask_he": "איזו ידית מושכים?",
+     "choices": [
+      "match d",
+      "match a",
+      "predict B -> ε",
+      "match b"
+     ],
+     "answer": [
+      "match a"
+     ],
+     "multi": false,
+     "why_he": "ראש המחסנית וה־lookahead קובעים מהלך יחיד."
+    },
+    {
+     "show": {
+      "כללים": [
+       "S -> A B C",
+       "A -> a A",
+       "A -> b",
+       "B -> c B",
+       "B -> ε",
+       "C -> d C",
+       "C -> e"
+      ],
+      "Stack (ראש משמאל)": [
+       "A B C $"
+      ],
+      "קלט": [
+       "a b c d d $"
+      ]
+     },
+     "ask_he": "איזו ידית מושכים?",
+     "choices": [
+      "predict A -> a A",
+      "match d",
+      "predict C -> e",
+      "accept"
+     ],
+     "answer": [
+      "predict A -> a A"
+     ],
+     "multi": false,
+     "why_he": "ראש המחסנית וה־lookahead קובעים מהלך יחיד."
+    },
+    {
+     "show": {
+      "כללים": [
+       "S -> A B C",
+       "A -> a A",
+       "A -> b",
+       "B -> c B",
+       "B -> ε",
+       "C -> d C",
+       "C -> e"
+      ],
+      "Stack (ראש משמאל)": [
+       "a A B C $"
+      ],
+      "קלט": [
+       "a b c d d $"
+      ]
+     },
+     "ask_he": "איזו ידית מושכים?",
+     "choices": [
+      "match a",
+      "error",
+      "match b",
+      "predict A -> a A"
+     ],
+     "answer": [
+      "match a"
+     ],
+     "multi": false,
+     "why_he": "ראש המחסנית וה־lookahead קובעים מהלך יחיד."
+    },
+    {
+     "show": {
+      "כללים": [
+       "S -> A B C",
+       "A -> a A",
+       "A -> b",
+       "B -> c B",
+       "B -> ε",
+       "C -> d C",
+       "C -> e"
+      ],
+      "Stack (ראש משמאל)": [
+       "A B C $"
+      ],
+      "קלט": [
+       "b c d d $"
+      ]
+     },
+     "ask_he": "איזו ידית מושכים?",
+     "choices": [
+      "predict B -> c B",
+      "predict A -> b",
+      "match d",
+      "predict B -> ε"
+     ],
+     "answer": [
+      "predict A -> b"
+     ],
+     "multi": false,
+     "why_he": "ראש המחסנית וה־lookahead קובעים מהלך יחיד."
+    },
+    {
+     "show": {
+      "כללים": [
+       "S -> A B C",
+       "A -> a A",
+       "A -> b",
+       "B -> c B",
+       "B -> ε",
+       "C -> d C",
+       "C -> e"
+      ],
+      "Stack (ראש משמאל)": [
+       "b B C $"
+      ],
+      "קלט": [
+       "b c d d $"
+      ]
+     },
+     "ask_he": "איזו ידית מושכים?",
+     "choices": [
+      "match e",
+      "match b",
+      "predict C -> e",
+      "predict A -> b"
+     ],
+     "answer": [
+      "match b"
+     ],
+     "multi": false,
+     "why_he": "ראש המחסנית וה־lookahead קובעים מהלך יחיד."
+    },
+    {
+     "show": {
+      "כללים": [
+       "S -> A B C",
+       "A -> a A",
+       "A -> b",
+       "B -> c B",
+       "B -> ε",
+       "C -> d C",
+       "C -> e"
+      ],
+      "Stack (ראש משמאל)": [
+       "B C $"
+      ],
+      "קלט": [
+       "c d d $"
+      ]
+     },
+     "ask_he": "איזו ידית מושכים?",
+     "choices": [
+      "predict A -> b",
+      "match e",
+      "predict B -> c B",
+      "match b"
+     ],
+     "answer": [
+      "predict B -> c B"
+     ],
+     "multi": false,
+     "why_he": "ראש המחסנית וה־lookahead קובעים מהלך יחיד."
+    },
+    {
+     "show": {
+      "כללים": [
+       "S -> A B C",
+       "A -> a A",
+       "A -> b",
+       "B -> c B",
+       "B -> ε",
+       "C -> d C",
+       "C -> e"
+      ],
+      "Stack (ראש משמאל)": [
+       "c B C $"
+      ],
+      "קלט": [
+       "c d d $"
+      ]
+     },
+     "ask_he": "איזו ידית מושכים?",
+     "choices": [
+      "match d",
+      "match c",
+      "predict B -> c B",
+      "predict B -> ε"
+     ],
+     "answer": [
+      "match c"
+     ],
+     "multi": false,
+     "why_he": "ראש המחסנית וה־lookahead קובעים מהלך יחיד."
+    },
+    {
+     "show": {
+      "כללים": [
+       "S -> A B C",
+       "A -> a A",
+       "A -> b",
+       "B -> c B",
+       "B -> ε",
+       "C -> d C",
+       "C -> e"
+      ],
+      "Stack (ראש משמאל)": [
+       "B C $"
+      ],
+      "קלט": [
+       "d d $"
+      ]
+     },
+     "ask_he": "איזו ידית מושכים?",
+     "choices": [
+      "match e",
+      "predict B -> ε",
+      "predict A -> a A",
+      "predict A -> b"
+     ],
+     "answer": [
+      "predict B -> ε"
+     ],
+     "multi": false,
+     "why_he": "ראש המחסנית וה־lookahead קובעים מהלך יחיד."
+    },
+    {
+     "show": {
+      "כללים": [
+       "S -> A B C",
+       "A -> a A",
+       "A -> b",
+       "B -> c B",
+       "B -> ε",
+       "C -> d C",
+       "C -> e"
+      ],
+      "Stack (ראש משמאל)": [
+       "C $"
+      ],
+      "קלט": [
+       "d d $"
+      ]
+     },
+     "ask_he": "איזו ידית מושכים?",
+     "choices": [
+      "match b",
+      "match d",
+      "predict C -> d C",
+      "predict A -> b"
+     ],
+     "answer": [
+      "predict C -> d C"
+     ],
+     "multi": false,
+     "why_he": "ראש המחסנית וה־lookahead קובעים מהלך יחיד."
+    },
+    {
+     "show": {
+      "כללים": [
+       "S -> A B C",
+       "A -> a A",
+       "A -> b",
+       "B -> c B",
+       "B -> ε",
+       "C -> d C",
+       "C -> e"
+      ],
+      "Stack (ראש משמאל)": [
+       "d C $"
+      ],
+      "קלט": [
+       "d d $"
+      ]
+     },
+     "ask_he": "איזו ידית מושכים?",
+     "choices": [
+      "predict C -> e",
+      "error",
+      "match d",
+      "predict B -> c B"
+     ],
+     "answer": [
+      "match d"
+     ],
+     "multi": false,
+     "why_he": "ראש המחסנית וה־lookahead קובעים מהלך יחיד."
+    },
+    {
+     "show": {
+      "כללים": [
+       "S -> A B C",
+       "A -> a A",
+       "A -> b",
+       "B -> c B",
+       "B -> ε",
+       "C -> d C",
+       "C -> e"
+      ],
+      "Stack (ראש משמאל)": [
+       "C $"
+      ],
+      "קלט": [
+       "d $"
+      ]
+     },
+     "ask_he": "איזו ידית מושכים?",
+     "choices": [
+      "match e",
+      "match a",
+      "match b",
+      "predict C -> d C"
+     ],
+     "answer": [
+      "predict C -> d C"
+     ],
+     "multi": false,
+     "why_he": "ראש המחסנית וה־lookahead קובעים מהלך יחיד."
+    },
+    {
+     "show": {
+      "כללים": [
+       "S -> A B C",
+       "A -> a A",
+       "A -> b",
+       "B -> c B",
+       "B -> ε",
+       "C -> d C",
+       "C -> e"
+      ],
+      "Stack (ראש משמאל)": [
+       "d C $"
+      ],
+      "קלט": [
+       "d $"
+      ]
+     },
+     "ask_he": "איזו ידית מושכים?",
+     "choices": [
+      "match e",
+      "predict B -> ε",
+      "accept",
+      "match d"
+     ],
+     "answer": [
+      "match d"
+     ],
+     "multi": false,
+     "why_he": "ראש המחסנית וה־lookahead קובעים מהלך יחיד."
+    },
+    {
+     "show": {
+      "כללים": [
+       "S -> A B C",
+       "A -> a A",
+       "A -> b",
+       "B -> c B",
+       "B -> ε",
+       "C -> d C",
+       "C -> e"
+      ],
+      "Stack (ראש משמאל)": [
+       "C $"
+      ],
+      "קלט": [
+       "$"
+      ]
+     },
+     "ask_he": "איזו ידית מושכים?",
+     "choices": [
+      "predict B -> ε",
+      "error",
+      "accept",
+      "predict A -> b"
+     ],
+     "answer": [
+      "error"
+     ],
+     "multi": false,
+     "why_he": "ראש המחסנית וה־lookahead קובעים מהלך יחיד."
+    }
+   ],
+   "accepted": false
+  },
+  {
+   "id": "04-lr-parsing.lr0-closure-goto.L1",
+   "room": "04-lr-parsing.lr0-closure-goto",
+   "renderer": "steps",
+   "difficulty": 1,
+   "title_he": "אספן הפריטים",
+   "goal_he": "אספו את כל קבוצות הפריטים של LR(0).",
+   "steps": [
+    {
+     "show": {
+      "דקדוק": [
+       "S' -> S",
+       "S -> a S b",
+       "S -> c"
+      ]
+     },
+     "ask_he": "אספו את Closure(S' -> • S).",
+     "choices": [
+      "S' -> S •",
+      "S -> a S b •",
+      "S -> c •",
+      "S -> • c",
+      "S -> • a S b",
+      "S -> a • S b",
+      "S -> a S • b",
+      "S' -> • S"
+     ],
+     "answer": [
+      "S' -> • S",
+      "S -> • a S b",
+      "S -> • c"
+     ],
+     "multi": true,
+     "why_he": "נקודה לפני משתנה מוסיפה את כל הכללים שלו."
+    },
+    {
+     "show": {
+      "דקדוק": [
+       "S' -> S",
+       "S -> a S b",
+       "S -> c"
+      ],
+      "I0": [
+       "S' -> • S",
+       "S -> • a S b",
+       "S -> • c"
+      ]
+     },
+     "ask_he": "אילו פריטים נמצאים ב־GOTO(I0, S)?",
+     "choices": [
+      "S' -> • S",
+      "S -> a • S b",
+      "S -> a S b •",
+      "S -> a S • b",
+      "S -> • c",
+      "S -> c •",
+      "S' -> S •",
+      "S -> • a S b"
+     ],
+     "answer": [
+      "S' -> S •"
+     ],
+     "multi": true,
+     "why_he": "מזיזים את הנקודה מעבר ל־S ואז Closure. התוצאה היא I1."
+    },
+    {
+     "show": {
+      "דקדוק": [
+       "S' -> S",
+       "S -> a S b",
+       "S -> c"
+      ],
+      "I0": [
+       "S' -> • S",
+       "S -> • a S b",
+       "S -> • c"
+      ]
+     },
+     "ask_he": "אילו פריטים נמצאים ב־GOTO(I0, a)?",
+     "choices": [
+      "S' -> S •",
+      "S -> a • S b",
+      "S -> c •",
+      "S' -> • S",
+      "S -> a S • b",
+      "S -> • c",
+      "S -> a S b •",
+      "S -> • a S b"
+     ],
+     "answer": [
+      "S -> a • S b",
+      "S -> • a S b",
+      "S -> • c"
+     ],
+     "multi": true,
+     "why_he": "מזיזים את הנקודה מעבר ל־a ואז Closure. התוצאה היא I2."
+    },
+    {
+     "show": {
+      "דקדוק": [
+       "S' -> S",
+       "S -> a S b",
+       "S -> c"
+      ],
+      "I0": [
+       "S' -> • S",
+       "S -> • a S b",
+       "S -> • c"
+      ]
+     },
+     "ask_he": "אילו פריטים נמצאים ב־GOTO(I0, c)?",
+     "choices": [
+      "S -> a S b •",
+      "S -> • a S b",
+      "S' -> S •",
+      "S -> c •",
+      "S' -> • S",
+      "S -> • c",
+      "S -> a S • b",
+      "S -> a • S b"
+     ],
+     "answer": [
+      "S -> c •"
+     ],
+     "multi": true,
+     "why_he": "מזיזים את הנקודה מעבר ל־c ואז Closure. התוצאה היא I3."
+    },
+    {
+     "show": {
+      "דקדוק": [
+       "S' -> S",
+       "S -> a S b",
+       "S -> c"
+      ],
+      "I2": [
+       "S -> a • S b",
+       "S -> • a S b",
+       "S -> • c"
+      ]
+     },
+     "ask_he": "אילו פריטים נמצאים ב־GOTO(I2, S)?",
+     "choices": [
+      "S -> a S b •",
+      "S' -> • S",
+      "S -> a S • b",
+      "S -> • c",
+      "S -> c •",
+      "S' -> S •",
+      "S -> a • S b",
+      "S -> • a S b"
+     ],
+     "answer": [
+      "S -> a S • b"
+     ],
+     "multi": true,
+     "why_he": "מזיזים את הנקודה מעבר ל־S ואז Closure. התוצאה היא I4."
+    },
+    {
+     "show": {
+      "דקדוק": [
+       "S' -> S",
+       "S -> a S b",
+       "S -> c"
+      ],
+      "I4": [
+       "S -> a S • b"
+      ]
+     },
+     "ask_he": "אילו פריטים נמצאים ב־GOTO(I4, b)?",
+     "choices": [
+      "S -> a S b •",
+      "S -> a S • b",
+      "S -> • a S b",
+      "S -> c •",
+      "S' -> S •",
+      "S' -> • S",
+      "S -> a • S b",
+      "S -> • c"
+     ],
+     "answer": [
+      "S -> a S b •"
+     ],
+     "multi": true,
+     "why_he": "מזיזים את הנקודה מעבר ל־b ואז Closure. התוצאה היא I5."
+    }
+   ],
+   "state_count": 6
+  },
+  {
+   "id": "04-lr-parsing.lr0-closure-goto.L2",
+   "room": "04-lr-parsing.lr0-closure-goto",
+   "renderer": "steps",
+   "difficulty": 2,
+   "title_he": "ביטויים",
+   "goal_he": "אספו את כל קבוצות הפריטים של LR(0).",
+   "steps": [
+    {
+     "show": {
+      "דקדוק": [
+       "E' -> E",
+       "E -> E + T",
+       "E -> T",
+       "T -> id"
+      ]
+     },
+     "ask_he": "אספו את Closure(E' -> • E).",
+     "choices": [
+      "E' -> E •",
+      "E -> E • + T",
+      "T -> • id",
+      "E -> E + T •",
+      "E -> • T",
+      "T -> id •",
+      "E -> • E + T",
+      "E -> T •",
+      "E -> E + • T",
+      "E' -> • E"
+     ],
+     "answer": [
+      "E' -> • E",
+      "E -> • E + T",
+      "E -> • T",
+      "T -> • id"
+     ],
+     "multi": true,
+     "why_he": "נקודה לפני משתנה מוסיפה את כל הכללים שלו."
+    },
+    {
+     "show": {
+      "דקדוק": [
+       "E' -> E",
+       "E -> E + T",
+       "E -> T",
+       "T -> id"
+      ],
+      "I0": [
+       "E' -> • E",
+       "E -> • E + T",
+       "E -> • T",
+       "T -> • id"
+      ]
+     },
+     "ask_he": "אילו פריטים נמצאים ב־GOTO(I0, E)?",
+     "choices": [
+      "T -> • id",
+      "E -> E + • T",
+      "E' -> • E",
+      "E' -> E •",
+      "E -> E + T •",
+      "E -> • T",
+      "E -> E • + T",
+      "E -> • E + T",
+      "T -> id •",
+      "E -> T •"
+     ],
+     "answer": [
+      "E' -> E •",
+      "E -> E • + T"
+     ],
+     "multi": true,
+     "why_he": "מזיזים את הנקודה מעבר ל־E ואז Closure. התוצאה היא I1."
+    },
+    {
+     "show": {
+      "דקדוק": [
+       "E' -> E",
+       "E -> E + T",
+       "E -> T",
+       "T -> id"
+      ],
+      "I0": [
+       "E' -> • E",
+       "E -> • E + T",
+       "E -> • T",
+       "T -> • id"
+      ]
+     },
+     "ask_he": "אילו פריטים נמצאים ב־GOTO(I0, T)?",
+     "choices": [
+      "E' -> E •",
+      "E -> E • + T",
+      "E -> • T",
+      "E -> • E + T",
+      "E -> E + T •",
+      "T -> • id",
+      "E' -> • E",
+      "E -> T •",
+      "T -> id •",
+      "E -> E + • T"
+     ],
+     "answer": [
+      "E -> T •"
+     ],
+     "multi": true,
+     "why_he": "מזיזים את הנקודה מעבר ל־T ואז Closure. התוצאה היא I2."
+    },
+    {
+     "show": {
+      "דקדוק": [
+       "E' -> E",
+       "E -> E + T",
+       "E -> T",
+       "T -> id"
+      ],
+      "I0": [
+       "E' -> • E",
+       "E -> • E + T",
+       "E -> • T",
+       "T -> • id"
+      ]
+     },
+     "ask_he": "אילו פריטים נמצאים ב־GOTO(I0, id)?",
+     "choices": [
+      "E -> E + • T",
+      "E -> • T",
+      "E -> E • + T",
+      "E -> T •",
+      "E -> E + T •",
+      "E' -> E •",
+      "T -> id •",
+      "T -> • id",
+      "E' -> • E",
+      "E -> • E + T"
+     ],
+     "answer": [
+      "T -> id •"
+     ],
+     "multi": true,
+     "why_he": "מזיזים את הנקודה מעבר ל־id ואז Closure. התוצאה היא I3."
+    },
+    {
+     "show": {
+      "דקדוק": [
+       "E' -> E",
+       "E -> E + T",
+       "E -> T",
+       "T -> id"
+      ],
+      "I1": [
+       "E' -> E •",
+       "E -> E • + T"
+      ]
+     },
+     "ask_he": "אילו פריטים נמצאים ב־GOTO(I1, +)?",
+     "choices": [
+      "E -> E + T •",
+      "E -> • E + T",
+      "T -> • id",
+      "E' -> E •",
+      "E' -> • E",
+      "E -> • T",
+      "E -> E • + T",
+      "E -> T •",
+      "E -> E + • T",
+      "T -> id •"
+     ],
+     "answer": [
+      "E -> E + • T",
+      "T -> • id"
+     ],
+     "multi": true,
+     "why_he": "מזיזים את הנקודה מעבר ל־+ ואז Closure. התוצאה היא I4."
+    },
+    {
+     "show": {
+      "דקדוק": [
+       "E' -> E",
+       "E -> E + T",
+       "E -> T",
+       "T -> id"
+      ],
+      "I4": [
+       "E -> E + • T",
+       "T -> • id"
+      ]
+     },
+     "ask_he": "אילו פריטים נמצאים ב־GOTO(I4, T)?",
+     "choices": [
+      "E -> T •",
+      "E' -> • E",
+      "E -> E + T •",
+      "T -> id •",
+      "E -> • E + T",
+      "E -> • T",
+      "T -> • id",
+      "E -> E + • T",
+      "E -> E • + T",
+      "E' -> E •"
+     ],
+     "answer": [
+      "E -> E + T •"
+     ],
+     "multi": true,
+     "why_he": "מזיזים את הנקודה מעבר ל־T ואז Closure. התוצאה היא I5."
+    }
+   ],
+   "state_count": 6
+  },
+  {
+   "id": "04-lr-parsing.slr-tables-and-trace.L1",
+   "room": "04-lr-parsing.slr-tables-and-trace",
+   "renderer": "steps",
+   "difficulty": 1,
+   "title_he": "ידיות Shift ו־Reduce",
+   "goal_he": "הרכיבו את העץ מלמטה.",
+   "steps": [
+    {
+     "show": {
+      "כללים": [
+       "(0) S' -> S",
+       "(1) S -> a S b",
+       "(2) S -> c"
+      ],
+      "טבלת SLR": [
+       "state | a | b | c | $ | S",
+       "0 | s2 | . | s3 | . | 1",
+       "1 | . | . | . | acc | .",
+       "2 | s2 | . | s3 | . | 4",
+       "3 | . | r2 | . | r2 | .",
+       "4 | . | s5 | . | . | .",
+       "5 | . | r1 | . | r1 | ."
+      ],
+      "Stack": [
+       "0"
+      ],
+      "יער": [
+       "(ריק)"
+      ],
+      "קלט": [
+       "a a c b b $"
+      ]
+     },
+     "ask_he": "Shift, Reduce או Accept?",
+     "choices": [
+      "s2",
+      "acc",
+      "r2",
+      "s5"
+     ],
+     "answer": [
+      "s2"
+     ],
+     "multi": false,
+     "why_he": "המצב בראש המחסנית והאסימון הבא קובעים את התא בטבלה."
+    },
+    {
+     "show": {
+      "כללים": [
+       "(0) S' -> S",
+       "(1) S -> a S b",
+       "(2) S -> c"
+      ],
+      "טבלת SLR": [
+       "state | a | b | c | $ | S",
+       "0 | s2 | . | s3 | . | 1",
+       "1 | . | . | . | acc | .",
+       "2 | s2 | . | s3 | . | 4",
+       "3 | . | r2 | . | r2 | .",
+       "4 | . | s5 | . | . | .",
+       "5 | . | r1 | . | r1 | ."
+      ],
+      "Stack": [
+       "0 2"
+      ],
+      "יער": [
+       "a"
+      ],
+      "קלט": [
+       "a c b b $"
+      ]
+     },
+     "ask_he": "Shift, Reduce או Accept?",
+     "choices": [
+      "r2",
+      "acc",
+      "s2",
+      "error"
+     ],
+     "answer": [
+      "s2"
+     ],
+     "multi": false,
+     "why_he": "המצב בראש המחסנית והאסימון הבא קובעים את התא בטבלה."
+    },
+    {
+     "show": {
+      "כללים": [
+       "(0) S' -> S",
+       "(1) S -> a S b",
+       "(2) S -> c"
+      ],
+      "טבלת SLR": [
+       "state | a | b | c | $ | S",
+       "0 | s2 | . | s3 | . | 1",
+       "1 | . | . | . | acc | .",
+       "2 | s2 | . | s3 | . | 4",
+       "3 | . | r2 | . | r2 | .",
+       "4 | . | s5 | . | . | .",
+       "5 | . | r1 | . | r1 | ."
+      ],
+      "Stack": [
+       "0 2 2"
+      ],
+      "יער": [
+       "a a"
+      ],
+      "קלט": [
+       "c b b $"
+      ]
+     },
+     "ask_he": "Shift, Reduce או Accept?",
+     "choices": [
+      "s3",
+      "error",
+      "r2",
+      "acc"
+     ],
+     "answer": [
+      "s3"
+     ],
+     "multi": false,
+     "why_he": "המצב בראש המחסנית והאסימון הבא קובעים את התא בטבלה."
+    },
+    {
+     "show": {
+      "כללים": [
+       "(0) S' -> S",
+       "(1) S -> a S b",
+       "(2) S -> c"
+      ],
+      "טבלת SLR": [
+       "state | a | b | c | $ | S",
+       "0 | s2 | . | s3 | . | 1",
+       "1 | . | . | . | acc | .",
+       "2 | s2 | . | s3 | . | 4",
+       "3 | . | r2 | . | r2 | .",
+       "4 | . | s5 | . | . | .",
+       "5 | . | r1 | . | r1 | ."
+      ],
+      "Stack": [
+       "0 2 2 3"
+      ],
+      "יער": [
+       "a a c"
+      ],
+      "קלט": [
+       "b b $"
+      ]
+     },
+     "ask_he": "Shift, Reduce או Accept?",
+     "choices": [
+      "acc",
+      "r1",
+      "r2",
+      "s3"
+     ],
+     "answer": [
+      "r2"
+     ],
+     "multi": false,
+     "why_he": "המצב בראש המחסנית והאסימון הבא קובעים את התא בטבלה."
+    },
+    {
+     "show": {
+      "כללים": [
+       "(0) S' -> S",
+       "(1) S -> a S b",
+       "(2) S -> c"
+      ],
+      "טבלת SLR": [
+       "state | a | b | c | $ | S",
+       "0 | s2 | . | s3 | . | 1",
+       "1 | . | . | . | acc | .",
+       "2 | s2 | . | s3 | . | 4",
+       "3 | . | r2 | . | r2 | .",
+       "4 | . | s5 | . | . | .",
+       "5 | . | r1 | . | r1 | ."
+      ],
+      "Stack": [
+       "0 2 2 4"
+      ],
+      "יער": [
+       "a a S"
+      ],
+      "קלט": [
+       "b b $"
+      ]
+     },
+     "ask_he": "Shift, Reduce או Accept?",
+     "choices": [
+      "r2",
+      "acc",
+      "s5",
+      "s2"
+     ],
+     "answer": [
+      "s5"
+     ],
+     "multi": false,
+     "why_he": "המצב בראש המחסנית והאסימון הבא קובעים את התא בטבלה."
+    },
+    {
+     "show": {
+      "כללים": [
+       "(0) S' -> S",
+       "(1) S -> a S b",
+       "(2) S -> c"
+      ],
+      "טבלת SLR": [
+       "state | a | b | c | $ | S",
+       "0 | s2 | . | s3 | . | 1",
+       "1 | . | . | . | acc | .",
+       "2 | s2 | . | s3 | . | 4",
+       "3 | . | r2 | . | r2 | .",
+       "4 | . | s5 | . | . | .",
+       "5 | . | r1 | . | r1 | ."
+      ],
+      "Stack": [
+       "0 2 2 4 5"
+      ],
+      "יער": [
+       "a a S b"
+      ],
+      "קלט": [
+       "b $"
+      ]
+     },
+     "ask_he": "Shift, Reduce או Accept?",
+     "choices": [
+      "s3",
+      "r2",
+      "r1",
+      "s5"
+     ],
+     "answer": [
+      "r1"
+     ],
+     "multi": false,
+     "why_he": "המצב בראש המחסנית והאסימון הבא קובעים את התא בטבלה."
+    },
+    {
+     "show": {
+      "כללים": [
+       "(0) S' -> S",
+       "(1) S -> a S b",
+       "(2) S -> c"
+      ],
+      "טבלת SLR": [
+       "state | a | b | c | $ | S",
+       "0 | s2 | . | s3 | . | 1",
+       "1 | . | . | . | acc | .",
+       "2 | s2 | . | s3 | . | 4",
+       "3 | . | r2 | . | r2 | .",
+       "4 | . | s5 | . | . | .",
+       "5 | . | r1 | . | r1 | ."
+      ],
+      "Stack": [
+       "0 2 4"
+      ],
+      "יער": [
+       "a S"
+      ],
+      "קלט": [
+       "b $"
+      ]
+     },
+     "ask_he": "Shift, Reduce או Accept?",
+     "choices": [
+      "s5",
+      "r2",
+      "error",
+      "r1"
+     ],
+     "answer": [
+      "s5"
+     ],
+     "multi": false,
+     "why_he": "המצב בראש המחסנית והאסימון הבא קובעים את התא בטבלה."
+    },
+    {
+     "show": {
+      "כללים": [
+       "(0) S' -> S",
+       "(1) S -> a S b",
+       "(2) S -> c"
+      ],
+      "טבלת SLR": [
+       "state | a | b | c | $ | S",
+       "0 | s2 | . | s3 | . | 1",
+       "1 | . | . | . | acc | .",
+       "2 | s2 | . | s3 | . | 4",
+       "3 | . | r2 | . | r2 | .",
+       "4 | . | s5 | . | . | .",
+       "5 | . | r1 | . | r1 | ."
+      ],
+      "Stack": [
+       "0 2 4 5"
+      ],
+      "יער": [
+       "a S b"
+      ],
+      "קלט": [
+       "$"
+      ]
+     },
+     "ask_he": "Shift, Reduce או Accept?",
+     "choices": [
+      "r1",
+      "s2",
+      "s3",
+      "r2"
+     ],
+     "answer": [
+      "r1"
+     ],
+     "multi": false,
+     "why_he": "המצב בראש המחסנית והאסימון הבא קובעים את התא בטבלה."
+    },
+    {
+     "show": {
+      "כללים": [
+       "(0) S' -> S",
+       "(1) S -> a S b",
+       "(2) S -> c"
+      ],
+      "טבלת SLR": [
+       "state | a | b | c | $ | S",
+       "0 | s2 | . | s3 | . | 1",
+       "1 | . | . | . | acc | .",
+       "2 | s2 | . | s3 | . | 4",
+       "3 | . | r2 | . | r2 | .",
+       "4 | . | s5 | . | . | .",
+       "5 | . | r1 | . | r1 | ."
+      ],
+      "Stack": [
+       "0 1"
+      ],
+      "יער": [
+       "S"
+      ],
+      "קלט": [
+       "$"
+      ]
+     },
+     "ask_he": "Shift, Reduce או Accept?",
+     "choices": [
+      "r1",
+      "s2",
+      "s3",
+      "acc"
+     ],
+     "answer": [
+      "acc"
+     ],
+     "multi": false,
+     "why_he": "המצב בראש המחסנית והאסימון הבא קובעים את התא בטבלה."
+    }
+   ]
+  },
+  {
+   "id": "04-lr-parsing.slr-tables-and-trace.L2",
+   "room": "04-lr-parsing.slr-tables-and-trace",
+   "renderer": "steps",
+   "difficulty": 2,
+   "title_he": "קדימויות בדקדוק",
+   "goal_he": "הרכיבו את העץ מלמטה.",
+   "steps": [
+    {
+     "show": {
+      "כללים": [
+       "(0) E' -> E",
+       "(1) E -> E + T",
+       "(2) E -> T",
+       "(3) T -> T * F",
+       "(4) T -> F",
+       "(5) F -> id"
+      ],
+      "טבלת SLR": [
+       "state | + | * | id | $ | E | T | F",
+       "0 | . | . | s4 | . | 1 | 2 | 3",
+       "1 | s5 | . | . | acc | . | . | .",
+       "2 | r2 | s6 | . | r2 | . | . | .",
+       "3 | r4 | r4 | . | r4 | . | . | .",
+       "4 | r5 | r5 | . | r5 | . | . | .",
+       "5 | . | . | s4 | . | . | 7 | 3",
+       "6 | . | . | s4 | . | . | . | 8",
+       "7 | r1 | s6 | . | r1 | . | . | .",
+       "8 | r3 | r3 | . | r3 | . | . | ."
+      ],
+      "Stack": [
+       "0"
+      ],
+      "יער": [
+       "(ריק)"
+      ],
+      "קלט": [
+       "id + id * id $"
+      ]
+     },
+     "ask_he": "Shift, Reduce או Accept?",
+     "choices": [
+      "r3",
+      "s4",
+      "r1",
+      "r4"
+     ],
+     "answer": [
+      "s4"
+     ],
+     "multi": false,
+     "why_he": "המצב בראש המחסנית והאסימון הבא קובעים את התא בטבלה."
+    },
+    {
+     "show": {
+      "כללים": [
+       "(0) E' -> E",
+       "(1) E -> E + T",
+       "(2) E -> T",
+       "(3) T -> T * F",
+       "(4) T -> F",
+       "(5) F -> id"
+      ],
+      "טבלת SLR": [
+       "state | + | * | id | $ | E | T | F",
+       "0 | . | . | s4 | . | 1 | 2 | 3",
+       "1 | s5 | . | . | acc | . | . | .",
+       "2 | r2 | s6 | . | r2 | . | . | .",
+       "3 | r4 | r4 | . | r4 | . | . | .",
+       "4 | r5 | r5 | . | r5 | . | . | .",
+       "5 | . | . | s4 | . | . | 7 | 3",
+       "6 | . | . | s4 | . | . | . | 8",
+       "7 | r1 | s6 | . | r1 | . | . | .",
+       "8 | r3 | r3 | . | r3 | . | . | ."
+      ],
+      "Stack": [
+       "0 4"
+      ],
+      "יער": [
+       "id"
+      ],
+      "קלט": [
+       "+ id * id $"
+      ]
+     },
+     "ask_he": "Shift, Reduce או Accept?",
+     "choices": [
+      "s6",
+      "acc",
+      "s4",
+      "r5"
+     ],
+     "answer": [
+      "r5"
+     ],
+     "multi": false,
+     "why_he": "המצב בראש המחסנית והאסימון הבא קובעים את התא בטבלה."
+    },
+    {
+     "show": {
+      "כללים": [
+       "(0) E' -> E",
+       "(1) E -> E + T",
+       "(2) E -> T",
+       "(3) T -> T * F",
+       "(4) T -> F",
+       "(5) F -> id"
+      ],
+      "טבלת SLR": [
+       "state | + | * | id | $ | E | T | F",
+       "0 | . | . | s4 | . | 1 | 2 | 3",
+       "1 | s5 | . | . | acc | . | . | .",
+       "2 | r2 | s6 | . | r2 | . | . | .",
+       "3 | r4 | r4 | . | r4 | . | . | .",
+       "4 | r5 | r5 | . | r5 | . | . | .",
+       "5 | . | . | s4 | . | . | 7 | 3",
+       "6 | . | . | s4 | . | . | . | 8",
+       "7 | r1 | s6 | . | r1 | . | . | .",
+       "8 | r3 | r3 | . | r3 | . | . | ."
+      ],
+      "Stack": [
+       "0 3"
+      ],
+      "יער": [
+       "F"
+      ],
+      "קלט": [
+       "+ id * id $"
+      ]
+     },
+     "ask_he": "Shift, Reduce או Accept?",
+     "choices": [
+      "r4",
+      "s4",
+      "r5",
+      "r3"
+     ],
+     "answer": [
+      "r4"
+     ],
+     "multi": false,
+     "why_he": "המצב בראש המחסנית והאסימון הבא קובעים את התא בטבלה."
+    },
+    {
+     "show": {
+      "כללים": [
+       "(0) E' -> E",
+       "(1) E -> E + T",
+       "(2) E -> T",
+       "(3) T -> T * F",
+       "(4) T -> F",
+       "(5) F -> id"
+      ],
+      "טבלת SLR": [
+       "state | + | * | id | $ | E | T | F",
+       "0 | . | . | s4 | . | 1 | 2 | 3",
+       "1 | s5 | . | . | acc | . | . | .",
+       "2 | r2 | s6 | . | r2 | . | . | .",
+       "3 | r4 | r4 | . | r4 | . | . | .",
+       "4 | r5 | r5 | . | r5 | . | . | .",
+       "5 | . | . | s4 | . | . | 7 | 3",
+       "6 | . | . | s4 | . | . | . | 8",
+       "7 | r1 | s6 | . | r1 | . | . | .",
+       "8 | r3 | r3 | . | r3 | . | . | ."
+      ],
+      "Stack": [
+       "0 2"
+      ],
+      "יער": [
+       "T"
+      ],
+      "קלט": [
+       "+ id * id $"
+      ]
+     },
+     "ask_he": "Shift, Reduce או Accept?",
+     "choices": [
+      "r4",
+      "acc",
+      "r2",
+      "s5"
+     ],
+     "answer": [
+      "r2"
+     ],
+     "multi": false,
+     "why_he": "המצב בראש המחסנית והאסימון הבא קובעים את התא בטבלה."
+    },
+    {
+     "show": {
+      "כללים": [
+       "(0) E' -> E",
+       "(1) E -> E + T",
+       "(2) E -> T",
+       "(3) T -> T * F",
+       "(4) T -> F",
+       "(5) F -> id"
+      ],
+      "טבלת SLR": [
+       "state | + | * | id | $ | E | T | F",
+       "0 | . | . | s4 | . | 1 | 2 | 3",
+       "1 | s5 | . | . | acc | . | . | .",
+       "2 | r2 | s6 | . | r2 | . | . | .",
+       "3 | r4 | r4 | . | r4 | . | . | .",
+       "4 | r5 | r5 | . | r5 | . | . | .",
+       "5 | . | . | s4 | . | . | 7 | 3",
+       "6 | . | . | s4 | . | . | . | 8",
+       "7 | r1 | s6 | . | r1 | . | . | .",
+       "8 | r3 | r3 | . | r3 | . | . | ."
+      ],
+      "Stack": [
+       "0 1"
+      ],
+      "יער": [
+       "E"
+      ],
+      "קלט": [
+       "+ id * id $"
+      ]
+     },
+     "ask_he": "Shift, Reduce או Accept?",
+     "choices": [
+      "s4",
+      "s5",
+      "r2",
+      "r5"
+     ],
+     "answer": [
+      "s5"
+     ],
+     "multi": false,
+     "why_he": "המצב בראש המחסנית והאסימון הבא קובעים את התא בטבלה."
+    },
+    {
+     "show": {
+      "כללים": [
+       "(0) E' -> E",
+       "(1) E -> E + T",
+       "(2) E -> T",
+       "(3) T -> T * F",
+       "(4) T -> F",
+       "(5) F -> id"
+      ],
+      "טבלת SLR": [
+       "state | + | * | id | $ | E | T | F",
+       "0 | . | . | s4 | . | 1 | 2 | 3",
+       "1 | s5 | . | . | acc | . | . | .",
+       "2 | r2 | s6 | . | r2 | . | . | .",
+       "3 | r4 | r4 | . | r4 | . | . | .",
+       "4 | r5 | r5 | . | r5 | . | . | .",
+       "5 | . | . | s4 | . | . | 7 | 3",
+       "6 | . | . | s4 | . | . | . | 8",
+       "7 | r1 | s6 | . | r1 | . | . | .",
+       "8 | r3 | r3 | . | r3 | . | . | ."
+      ],
+      "Stack": [
+       "0 1 5"
+      ],
+      "יער": [
+       "E +"
+      ],
+      "קלט": [
+       "id * id $"
+      ]
+     },
+     "ask_he": "Shift, Reduce או Accept?",
+     "choices": [
+      "r2",
+      "s4",
+      "r3",
+      "s5"
+     ],
+     "answer": [
+      "s4"
+     ],
+     "multi": false,
+     "why_he": "המצב בראש המחסנית והאסימון הבא קובעים את התא בטבלה."
+    },
+    {
+     "show": {
+      "כללים": [
+       "(0) E' -> E",
+       "(1) E -> E + T",
+       "(2) E -> T",
+       "(3) T -> T * F",
+       "(4) T -> F",
+       "(5) F -> id"
+      ],
+      "טבלת SLR": [
+       "state | + | * | id | $ | E | T | F",
+       "0 | . | . | s4 | . | 1 | 2 | 3",
+       "1 | s5 | . | . | acc | . | . | .",
+       "2 | r2 | s6 | . | r2 | . | . | .",
+       "3 | r4 | r4 | . | r4 | . | . | .",
+       "4 | r5 | r5 | . | r5 | . | . | .",
+       "5 | . | . | s4 | . | . | 7 | 3",
+       "6 | . | . | s4 | . | . | . | 8",
+       "7 | r1 | s6 | . | r1 | . | . | .",
+       "8 | r3 | r3 | . | r3 | . | . | ."
+      ],
+      "Stack": [
+       "0 1 5 4"
+      ],
+      "יער": [
+       "E + id"
+      ],
+      "קלט": [
+       "* id $"
+      ]
+     },
+     "ask_he": "Shift, Reduce או Accept?",
+     "choices": [
+      "s5",
+      "s4",
+      "r5",
+      "r4"
+     ],
+     "answer": [
+      "r5"
+     ],
+     "multi": false,
+     "why_he": "המצב בראש המחסנית והאסימון הבא קובעים את התא בטבלה."
+    },
+    {
+     "show": {
+      "כללים": [
+       "(0) E' -> E",
+       "(1) E -> E + T",
+       "(2) E -> T",
+       "(3) T -> T * F",
+       "(4) T -> F",
+       "(5) F -> id"
+      ],
+      "טבלת SLR": [
+       "state | + | * | id | $ | E | T | F",
+       "0 | . | . | s4 | . | 1 | 2 | 3",
+       "1 | s5 | . | . | acc | . | . | .",
+       "2 | r2 | s6 | . | r2 | . | . | .",
+       "3 | r4 | r4 | . | r4 | . | . | .",
+       "4 | r5 | r5 | . | r5 | . | . | .",
+       "5 | . | . | s4 | . | . | 7 | 3",
+       "6 | . | . | s4 | . | . | . | 8",
+       "7 | r1 | s6 | . | r1 | . | . | .",
+       "8 | r3 | r3 | . | r3 | . | . | ."
+      ],
+      "Stack": [
+       "0 1 5 3"
+      ],
+      "יער": [
+       "E + F"
+      ],
+      "קלט": [
+       "* id $"
+      ]
+     },
+     "ask_he": "Shift, Reduce או Accept?",
+     "choices": [
+      "s5",
+      "r1",
+      "acc",
+      "r4"
+     ],
+     "answer": [
+      "r4"
+     ],
+     "multi": false,
+     "why_he": "המצב בראש המחסנית והאסימון הבא קובעים את התא בטבלה."
+    },
+    {
+     "show": {
+      "כללים": [
+       "(0) E' -> E",
+       "(1) E -> E + T",
+       "(2) E -> T",
+       "(3) T -> T * F",
+       "(4) T -> F",
+       "(5) F -> id"
+      ],
+      "טבלת SLR": [
+       "state | + | * | id | $ | E | T | F",
+       "0 | . | . | s4 | . | 1 | 2 | 3",
+       "1 | s5 | . | . | acc | . | . | .",
+       "2 | r2 | s6 | . | r2 | . | . | .",
+       "3 | r4 | r4 | . | r4 | . | . | .",
+       "4 | r5 | r5 | . | r5 | . | . | .",
+       "5 | . | . | s4 | . | . | 7 | 3",
+       "6 | . | . | s4 | . | . | . | 8",
+       "7 | r1 | s6 | . | r1 | . | . | .",
+       "8 | r3 | r3 | . | r3 | . | . | ."
+      ],
+      "Stack": [
+       "0 1 5 7"
+      ],
+      "יער": [
+       "E + T"
+      ],
+      "קלט": [
+       "* id $"
+      ]
+     },
+     "ask_he": "Shift, Reduce או Accept?",
+     "choices": [
+      "s6",
+      "s4",
+      "r3",
+      "r1"
+     ],
+     "answer": [
+      "s6"
+     ],
+     "multi": false,
+     "why_he": "המצב בראש המחסנית והאסימון הבא קובעים את התא בטבלה."
+    },
+    {
+     "show": {
+      "כללים": [
+       "(0) E' -> E",
+       "(1) E -> E + T",
+       "(2) E -> T",
+       "(3) T -> T * F",
+       "(4) T -> F",
+       "(5) F -> id"
+      ],
+      "טבלת SLR": [
+       "state | + | * | id | $ | E | T | F",
+       "0 | . | . | s4 | . | 1 | 2 | 3",
+       "1 | s5 | . | . | acc | . | . | .",
+       "2 | r2 | s6 | . | r2 | . | . | .",
+       "3 | r4 | r4 | . | r4 | . | . | .",
+       "4 | r5 | r5 | . | r5 | . | . | .",
+       "5 | . | . | s4 | . | . | 7 | 3",
+       "6 | . | . | s4 | . | . | . | 8",
+       "7 | r1 | s6 | . | r1 | . | . | .",
+       "8 | r3 | r3 | . | r3 | . | . | ."
+      ],
+      "Stack": [
+       "0 1 5 7 6"
+      ],
+      "יער": [
+       "E + T *"
+      ],
+      "קלט": [
+       "id $"
+      ]
+     },
+     "ask_he": "Shift, Reduce או Accept?",
+     "choices": [
+      "r1",
+      "r3",
+      "s6",
+      "s4"
+     ],
+     "answer": [
+      "s4"
+     ],
+     "multi": false,
+     "why_he": "המצב בראש המחסנית והאסימון הבא קובעים את התא בטבלה."
+    },
+    {
+     "show": {
+      "כללים": [
+       "(0) E' -> E",
+       "(1) E -> E + T",
+       "(2) E -> T",
+       "(3) T -> T * F",
+       "(4) T -> F",
+       "(5) F -> id"
+      ],
+      "טבלת SLR": [
+       "state | + | * | id | $ | E | T | F",
+       "0 | . | . | s4 | . | 1 | 2 | 3",
+       "1 | s5 | . | . | acc | . | . | .",
+       "2 | r2 | s6 | . | r2 | . | . | .",
+       "3 | r4 | r4 | . | r4 | . | . | .",
+       "4 | r5 | r5 | . | r5 | . | . | .",
+       "5 | . | . | s4 | . | . | 7 | 3",
+       "6 | . | . | s4 | . | . | . | 8",
+       "7 | r1 | s6 | . | r1 | . | . | .",
+       "8 | r3 | r3 | . | r3 | . | . | ."
+      ],
+      "Stack": [
+       "0 1 5 7 6 4"
+      ],
+      "יער": [
+       "E + T * id"
+      ],
+      "קלט": [
+       "$"
+      ]
+     },
+     "ask_he": "Shift, Reduce או Accept?",
+     "choices": [
+      "r5",
+      "r3",
+      "s6",
+      "s5"
+     ],
+     "answer": [
+      "r5"
+     ],
+     "multi": false,
+     "why_he": "המצב בראש המחסנית והאסימון הבא קובעים את התא בטבלה."
+    },
+    {
+     "show": {
+      "כללים": [
+       "(0) E' -> E",
+       "(1) E -> E + T",
+       "(2) E -> T",
+       "(3) T -> T * F",
+       "(4) T -> F",
+       "(5) F -> id"
+      ],
+      "טבלת SLR": [
+       "state | + | * | id | $ | E | T | F",
+       "0 | . | . | s4 | . | 1 | 2 | 3",
+       "1 | s5 | . | . | acc | . | . | .",
+       "2 | r2 | s6 | . | r2 | . | . | .",
+       "3 | r4 | r4 | . | r4 | . | . | .",
+       "4 | r5 | r5 | . | r5 | . | . | .",
+       "5 | . | . | s4 | . | . | 7 | 3",
+       "6 | . | . | s4 | . | . | . | 8",
+       "7 | r1 | s6 | . | r1 | . | . | .",
+       "8 | r3 | r3 | . | r3 | . | . | ."
+      ],
+      "Stack": [
+       "0 1 5 7 6 8"
+      ],
+      "יער": [
+       "E + T * F"
+      ],
+      "קלט": [
+       "$"
+      ]
+     },
+     "ask_he": "Shift, Reduce או Accept?",
+     "choices": [
+      "s4",
+      "r5",
+      "r3",
+      "r1"
+     ],
+     "answer": [
+      "r3"
+     ],
+     "multi": false,
+     "why_he": "המצב בראש המחסנית והאסימון הבא קובעים את התא בטבלה."
+    },
+    {
+     "show": {
+      "כללים": [
+       "(0) E' -> E",
+       "(1) E -> E + T",
+       "(2) E -> T",
+       "(3) T -> T * F",
+       "(4) T -> F",
+       "(5) F -> id"
+      ],
+      "טבלת SLR": [
+       "state | + | * | id | $ | E | T | F",
+       "0 | . | . | s4 | . | 1 | 2 | 3",
+       "1 | s5 | . | . | acc | . | . | .",
+       "2 | r2 | s6 | . | r2 | . | . | .",
+       "3 | r4 | r4 | . | r4 | . | . | .",
+       "4 | r5 | r5 | . | r5 | . | . | .",
+       "5 | . | . | s4 | . | . | 7 | 3",
+       "6 | . | . | s4 | . | . | . | 8",
+       "7 | r1 | s6 | . | r1 | . | . | .",
+       "8 | r3 | r3 | . | r3 | . | . | ."
+      ],
+      "Stack": [
+       "0 1 5 7"
+      ],
+      "יער": [
+       "E + T"
+      ],
+      "קלט": [
+       "$"
+      ]
+     },
+     "ask_he": "Shift, Reduce או Accept?",
+     "choices": [
+      "r1",
+      "s6",
+      "r2",
+      "error"
+     ],
+     "answer": [
+      "r1"
+     ],
+     "multi": false,
+     "why_he": "המצב בראש המחסנית והאסימון הבא קובעים את התא בטבלה."
+    },
+    {
+     "show": {
+      "כללים": [
+       "(0) E' -> E",
+       "(1) E -> E + T",
+       "(2) E -> T",
+       "(3) T -> T * F",
+       "(4) T -> F",
+       "(5) F -> id"
+      ],
+      "טבלת SLR": [
+       "state | + | * | id | $ | E | T | F",
+       "0 | . | . | s4 | . | 1 | 2 | 3",
+       "1 | s5 | . | . | acc | . | . | .",
+       "2 | r2 | s6 | . | r2 | . | . | .",
+       "3 | r4 | r4 | . | r4 | . | . | .",
+       "4 | r5 | r5 | . | r5 | . | . | .",
+       "5 | . | . | s4 | . | . | 7 | 3",
+       "6 | . | . | s4 | . | . | . | 8",
+       "7 | r1 | s6 | . | r1 | . | . | .",
+       "8 | r3 | r3 | . | r3 | . | . | ."
+      ],
+      "Stack": [
+       "0 1"
+      ],
+      "יער": [
+       "E"
+      ],
+      "קלט": [
+       "$"
+      ]
+     },
+     "ask_he": "Shift, Reduce או Accept?",
+     "choices": [
+      "acc",
+      "r1",
+      "error",
+      "r3"
+     ],
+     "answer": [
+      "acc"
+     ],
+     "multi": false,
+     "why_he": "המצב בראש המחסנית והאסימון הבא קובעים את התא בטבלה."
+    }
+   ]
+  },
+  {
+   "id": "04-lr-parsing.lr1-lalr-hierarchy.L1",
+   "room": "04-lr-parsing.lr1-lalr-hierarchy",
+   "renderer": "steps",
+   "difficulty": 1,
+   "title_he": "מיזוג בטוח",
+   "goal_he": "ל־LR(1) יש 10 מצבים. ל־LALR(1) יהיו 7. מזגו בזהירות.",
+   "steps": [
+    {
+     "show": {
+      "I3": [
+       "C -> • c C , c/d",
+       "C -> c • C , c/d",
+       "C -> • d , c/d"
+      ],
+      "I6": [
+       "C -> • c C , $",
+       "C -> c • C , $",
+       "C -> • d , $"
+      ]
+     },
+     "ask_he": "ממזגים את שני המצבים (אותו Core). מה מקבלים?",
+     "choices": [
+      "נוצר Shift/Reduce conflict",
+      "נוצר Reduce/Reduce conflict",
+      "ממזגים בלי קונפליקט",
+      "אסור למזג, ה־Core שונה"
+     ],
+     "answer": [
+      "ממזגים בלי קונפליקט"
+     ],
+     "multi": false,
+     "why_he": "אחרי איחוד ה־lookaheads בודקים אם לאותו אסימון יש שני Reduce."
+    },
+    {
+     "show": {
+      "I4": [
+       "C -> d • , c/d"
+      ],
+      "I7": [
+       "C -> d • , $"
+      ]
+     },
+     "ask_he": "ממזגים את שני המצבים (אותו Core). מה מקבלים?",
+     "choices": [
+      "אסור למזג, ה־Core שונה",
+      "ממזגים בלי קונפליקט",
+      "נוצר Shift/Reduce conflict",
+      "נוצר Reduce/Reduce conflict"
+     ],
+     "answer": [
+      "ממזגים בלי קונפליקט"
+     ],
+     "multi": false,
+     "why_he": "אחרי איחוד ה־lookaheads בודקים אם לאותו אסימון יש שני Reduce."
+    },
+    {
+     "show": {
+      "I8": [
+       "C -> c C • , c/d"
+      ],
+      "I9": [
+       "C -> c C • , $"
+      ]
+     },
+     "ask_he": "ממזגים את שני המצבים (אותו Core). מה מקבלים?",
+     "choices": [
+      "נוצר Shift/Reduce conflict",
+      "ממזגים בלי קונפליקט",
+      "אסור למזג, ה־Core שונה",
+      "נוצר Reduce/Reduce conflict"
+     ],
+     "answer": [
+      "ממזגים בלי קונפליקט"
+     ],
+     "multi": false,
+     "why_he": "אחרי איחוד ה־lookaheads בודקים אם לאותו אסימון יש שני Reduce."
+    }
+   ],
+   "lr1_states": 10,
+   "lalr_states": 7,
+   "lalr_conflict": false
+  },
+  {
+   "id": "04-lr-parsing.lr1-lalr-hierarchy.L2",
+   "room": "04-lr-parsing.lr1-lalr-hierarchy",
+   "renderer": "steps",
+   "difficulty": 2,
+   "title_he": "מיזוג מסוכן",
+   "goal_he": "ל־LR(1) יש 14 מצבים. ל־LALR(1) יהיו 13. מזגו בזהירות.",
+   "steps": [
+    {
+     "show": {
+      "I6": [
+       "A -> c • , d",
+       "B -> c • , e"
+      ],
+      "I9": [
+       "A -> c • , e",
+       "B -> c • , d"
+      ]
+     },
+     "ask_he": "ממזגים את שני המצבים (אותו Core). מה מקבלים?",
+     "choices": [
+      "ממזגים בלי קונפליקט",
+      "נוצר Reduce/Reduce conflict",
+      "נוצר Shift/Reduce conflict",
+      "אסור למזג, ה־Core שונה"
+     ],
+     "answer": [
+      "נוצר Reduce/Reduce conflict"
+     ],
+     "multi": false,
+     "why_he": "אחרי איחוד ה־lookaheads בודקים אם לאותו אסימון יש שני Reduce."
+    }
+   ],
+   "lr1_states": 14,
+   "lalr_states": 13,
+   "lalr_conflict": true
+  },
+  {
+   "id": "05-semantic-sdt.symbol-table-scopes.L1",
+   "room": "05-semantic-sdt.symbol-table-scopes",
+   "renderer": "steps",
+   "difficulty": 1,
+   "title_he": "כספת המתחמים",
+   "goal_he": "נהלו את טבלת הסמלים.",
+   "steps": [
+    {
+     "show": {
+      "תוכנית": [
+       "» x int"
+      ],
+      "Scope Stack (פנימי למעלה)": [
+       "(ריק)"
+      ]
+     },
+     "ask_he": "הצהרה: int x. מה עושה המהדר?",
+     "choices": [
+      "מעדכן את ה־entry הקיים במתחם חיצוני",
+      "insert למתחם הנוכחי",
+      "שגיאת Double Declaration"
+     ],
+     "answer": [
+      "insert למתחם הנוכחי"
+     ],
+     "multi": false,
+     "why_he": "הכפילות נבדקת רק במתחם הנוכחי; Shadowing מותר."
+    },
+    {
+     "show": {
+      "תוכנית": [
+       "int x;",
+       "» y bool"
+      ],
+      "Scope Stack (פנימי למעלה)": [
+       "x:int"
+      ]
+     },
+     "ask_he": "הצהרה: bool y. מה עושה המהדר?",
+     "choices": [
+      "insert למתחם הנוכחי",
+      "שגיאת Double Declaration",
+      "מעדכן את ה־entry הקיים במתחם חיצוני"
+     ],
+     "answer": [
+      "insert למתחם הנוכחי"
+     ],
+     "multi": false,
+     "why_he": "הכפילות נבדקת רק במתחם הנוכחי; Shadowing מותר."
+    },
+    {
+     "show": {
+      "תוכנית": [
+       "int x;",
+       "bool y;",
+       "{",
+       "  » x float"
+      ],
+      "Scope Stack (פנימי למעלה)": [
+       "(ריק)",
+       "x:int, y:bool"
+      ]
+     },
+     "ask_he": "הצהרה: float x. מה עושה המהדר?",
+     "choices": [
+      "מעדכן את ה־entry הקיים במתחם חיצוני",
+      "שגיאת Double Declaration",
+      "insert למתחם הנוכחי"
+     ],
+     "answer": [
+      "insert למתחם הנוכחי"
+     ],
+     "multi": false,
+     "why_he": "הכפילות נבדקת רק במתחם הנוכחי; Shadowing מותר."
+    },
+    {
+     "show": {
+      "תוכנית": [
+       "int x;",
+       "bool y;",
+       "{",
+       "  float x;",
+       "  » x"
+      ],
+      "Scope Stack (פנימי למעלה)": [
+       "x:float",
+       "x:int, y:bool"
+      ]
+     },
+     "ask_he": "lookup(\"x\"): איזה טיפוס מוחזר?",
+     "choices": [
+      "int",
+      "float",
+      "Undeclared Identifier",
+      "bool"
+     ],
+     "answer": [
+      "float"
+     ],
+     "multi": false,
+     "why_he": "מחפשים מהמתחם הפנימי החוצה."
+    },
+    {
+     "show": {
+      "תוכנית": [
+       "int x;",
+       "bool y;",
+       "{",
+       "  float x;",
+       "  use x;",
+       "  » y"
+      ],
+      "Scope Stack (פנימי למעלה)": [
+       "x:float",
+       "x:int, y:bool"
+      ]
+     },
+     "ask_he": "lookup(\"y\"): איזה טיפוס מוחזר?",
+     "choices": [
+      "int",
+      "bool",
+      "float",
+      "Undeclared Identifier"
+     ],
+     "answer": [
+      "bool"
+     ],
+     "multi": false,
+     "why_he": "מחפשים מהמתחם הפנימי החוצה."
+    },
+    {
+     "show": {
+      "תוכנית": [
+       "int x;",
+       "bool y;",
+       "{",
+       "  float x;",
+       "  use x;",
+       "  use y;",
+       "}",
+       "» x"
+      ],
+      "Scope Stack (פנימי למעלה)": [
+       "x:int, y:bool"
+      ]
+     },
+     "ask_he": "lookup(\"x\"): איזה טיפוס מוחזר?",
+     "choices": [
+      "int",
+      "float",
+      "Undeclared Identifier",
+      "bool"
+     ],
+     "answer": [
+      "int"
+     ],
+     "multi": false,
+     "why_he": "מחפשים מהמתחם הפנימי החוצה."
+    }
+   ]
+  },
+  {
+   "id": "05-semantic-sdt.symbol-table-scopes.L2",
+   "room": "05-semantic-sdt.symbol-table-scopes",
+   "renderer": "steps",
+   "difficulty": 2,
+   "title_he": "שמות כפולים",
+   "goal_he": "נהלו את טבלת הסמלים.",
+   "steps": [
+    {
+     "show": {
+      "תוכנית": [
+       "» a int"
+      ],
+      "Scope Stack (פנימי למעלה)": [
+       "(ריק)"
+      ]
+     },
+     "ask_he": "הצהרה: int a. מה עושה המהדר?",
+     "choices": [
+      "מעדכן את ה־entry הקיים במתחם חיצוני",
+      "שגיאת Double Declaration",
+      "insert למתחם הנוכחי"
+     ],
+     "answer": [
+      "insert למתחם הנוכחי"
+     ],
+     "multi": false,
+     "why_he": "הכפילות נבדקת רק במתחם הנוכחי; Shadowing מותר."
+    },
+    {
+     "show": {
+      "תוכנית": [
+       "int a;",
+       "{",
+       "  » a float"
+      ],
+      "Scope Stack (פנימי למעלה)": [
+       "(ריק)",
+       "a:int"
+      ]
+     },
+     "ask_he": "הצהרה: float a. מה עושה המהדר?",
+     "choices": [
+      "שגיאת Double Declaration",
+      "מעדכן את ה־entry הקיים במתחם חיצוני",
+      "insert למתחם הנוכחי"
+     ],
+     "answer": [
+      "insert למתחם הנוכחי"
+     ],
+     "multi": false,
+     "why_he": "הכפילות נבדקת רק במתחם הנוכחי; Shadowing מותר."
+    },
+    {
+     "show": {
+      "תוכנית": [
+       "int a;",
+       "{",
+       "  float a;",
+       "  {",
+       "    » b bool"
+      ],
+      "Scope Stack (פנימי למעלה)": [
+       "(ריק)",
+       "a:float",
+       "a:int"
+      ]
+     },
+     "ask_he": "הצהרה: bool b. מה עושה המהדר?",
+     "choices": [
+      "שגיאת Double Declaration",
+      "מעדכן את ה־entry הקיים במתחם חיצוני",
+      "insert למתחם הנוכחי"
+     ],
+     "answer": [
+      "insert למתחם הנוכחי"
+     ],
+     "multi": false,
+     "why_he": "הכפילות נבדקת רק במתחם הנוכחי; Shadowing מותר."
+    },
+    {
+     "show": {
+      "תוכנית": [
+       "int a;",
+       "{",
+       "  float a;",
+       "  {",
+       "    bool b;",
+       "    » b int"
+      ],
+      "Scope Stack (פנימי למעלה)": [
+       "b:bool",
+       "a:float",
+       "a:int"
+      ]
+     },
+     "ask_he": "הצהרה: int b. מה עושה המהדר?",
+     "choices": [
+      "מעדכן את ה־entry הקיים במתחם חיצוני",
+      "insert למתחם הנוכחי",
+      "שגיאת Double Declaration"
+     ],
+     "answer": [
+      "שגיאת Double Declaration"
+     ],
+     "multi": false,
+     "why_he": "הכפילות נבדקת רק במתחם הנוכחי; Shadowing מותר."
+    },
+    {
+     "show": {
+      "תוכנית": [
+       "int a;",
+       "{",
+       "  float a;",
+       "  {",
+       "    bool b;",
+       "    int b;",
+       "    » a"
+      ],
+      "Scope Stack (פנימי למעלה)": [
+       "b:bool",
+       "a:float",
+       "a:int"
+      ]
+     },
+     "ask_he": "lookup(\"a\"): איזה טיפוס מוחזר?",
+     "choices": [
+      "Undeclared Identifier",
+      "int",
+      "bool",
+      "float"
+     ],
+     "answer": [
+      "float"
+     ],
+     "multi": false,
+     "why_he": "מחפשים מהמתחם הפנימי החוצה."
+    },
+    {
+     "show": {
+      "תוכנית": [
+       "int a;",
+       "{",
+       "  float a;",
+       "  {",
+       "    bool b;",
+       "    int b;",
+       "    use a;",
+       "  }",
+       "  » b"
+      ],
+      "Scope Stack (פנימי למעלה)": [
+       "a:float",
+       "a:int"
+      ]
+     },
+     "ask_he": "lookup(\"b\"): איזה טיפוס מוחזר?",
+     "choices": [
+      "Undeclared Identifier",
+      "bool",
+      "int",
+      "float"
+     ],
+     "answer": [
+      "Undeclared Identifier"
+     ],
+     "multi": false,
+     "why_he": "מחפשים מהמתחם הפנימי החוצה."
+    },
+    {
+     "show": {
+      "תוכנית": [
+       "int a;",
+       "{",
+       "  float a;",
+       "  {",
+       "    bool b;",
+       "    int b;",
+       "    use a;",
+       "  }",
+       "  use b;",
+       "}",
+       "» a"
+      ],
+      "Scope Stack (פנימי למעלה)": [
+       "a:int"
+      ]
+     },
+     "ask_he": "lookup(\"a\"): איזה טיפוס מוחזר?",
+     "choices": [
+      "Undeclared Identifier",
+      "int",
+      "bool",
+      "float"
+     ],
+     "answer": [
+      "int"
+     ],
+     "multi": false,
+     "why_he": "מחפשים מהמתחם הפנימי החוצה."
+    },
+    {
+     "show": {
+      "תוכנית": [
+       "int a;",
+       "{",
+       "  float a;",
+       "  {",
+       "    bool b;",
+       "    int b;",
+       "    use a;",
+       "  }",
+       "  use b;",
+       "}",
+       "use a;",
+       "» c"
+      ],
+      "Scope Stack (פנימי למעלה)": [
+       "a:int"
+      ]
+     },
+     "ask_he": "lookup(\"c\"): איזה טיפוס מוחזר?",
+     "choices": [
+      "bool",
+      "Undeclared Identifier",
+      "float",
+      "int"
+     ],
+     "answer": [
+      "Undeclared Identifier"
+     ],
+     "multi": false,
+     "why_he": "מחפשים מהמתחם הפנימי החוצה."
+    }
+   ]
+  },
+  {
+   "id": "05-semantic-sdt.attributes-sdt.L1",
+   "room": "05-semantic-sdt.attributes-sdt",
+   "renderer": "steps",
+   "difficulty": 1,
+   "title_he": "זרימה מלמטה",
+   "goal_he": "הזרימו את התכונה type מהעלים אל השורש.",
+   "steps": [
+    {
+     "show": {
+      "ביטוי": [
+       "a * b + c"
+      ],
+      "טיפוסים": [
+       "a:int",
+       "b:int",
+       "c:float"
+      ],
+      "כבר חושב": []
+     },
+     "ask_he": "מהי התכונה הנוצרת type של (a * b)?",
+     "choices": [
+      "float",
+      "Type Error",
+      "int"
+     ],
+     "answer": [
+      "int"
+     ],
+     "multi": false,
+     "why_he": "הבנים הם int ו־int; int מורחב ל־float."
+    },
+    {
+     "show": {
+      "ביטוי": [
+       "a * b + c"
+      ],
+      "טיפוסים": [
+       "a:int",
+       "b:int",
+       "c:float"
+      ],
+      "כבר חושב": [
+       "(a * b) : int"
+      ]
+     },
+     "ask_he": "מהי התכונה הנוצרת type של ((a * b) + c)?",
+     "choices": [
+      "float",
+      "int",
+      "Type Error"
+     ],
+     "answer": [
+      "float"
+     ],
+     "multi": false,
+     "why_he": "הבנים הם int ו־float; int מורחב ל־float."
+    }
+   ]
+  },
+  {
+   "id": "05-semantic-sdt.attributes-sdt.L2",
+   "room": "05-semantic-sdt.attributes-sdt",
+   "renderer": "steps",
+   "difficulty": 2,
+   "title_he": "הרחבה",
+   "goal_he": "הזרימו את התכונה type מהעלים אל השורש.",
+   "steps": [
+    {
+     "show": {
+      "ביטוי": [
+       "(a + 2) * (b - 1.5) + a"
+      ],
+      "טיפוסים": [
+       "a:int",
+       "b:int"
+      ],
+      "כבר חושב": []
+     },
+     "ask_he": "מהי התכונה הנוצרת type של (a + 2)?",
+     "choices": [
+      "float",
+      "Type Error",
+      "int"
+     ],
+     "answer": [
+      "int"
+     ],
+     "multi": false,
+     "why_he": "הבנים הם int ו־int; int מורחב ל־float."
+    },
+    {
+     "show": {
+      "ביטוי": [
+       "(a + 2) * (b - 1.5) + a"
+      ],
+      "טיפוסים": [
+       "a:int",
+       "b:int"
+      ],
+      "כבר חושב": [
+       "(a + 2) : int"
+      ]
+     },
+     "ask_he": "מהי התכונה הנוצרת type של (b - 1.5)?",
+     "choices": [
+      "float",
+      "int",
+      "Type Error"
+     ],
+     "answer": [
+      "float"
+     ],
+     "multi": false,
+     "why_he": "הבנים הם int ו־float; int מורחב ל־float."
+    },
+    {
+     "show": {
+      "ביטוי": [
+       "(a + 2) * (b - 1.5) + a"
+      ],
+      "טיפוסים": [
+       "a:int",
+       "b:int"
+      ],
+      "כבר חושב": [
+       "(a + 2) : int",
+       "(b - 1.5) : float"
+      ]
+     },
+     "ask_he": "מהי התכונה הנוצרת type של ((a + 2) * (b - 1.5))?",
+     "choices": [
+      "int",
+      "float",
+      "Type Error"
+     ],
+     "answer": [
+      "float"
+     ],
+     "multi": false,
+     "why_he": "הבנים הם int ו־float; int מורחב ל־float."
+    },
+    {
+     "show": {
+      "ביטוי": [
+       "(a + 2) * (b - 1.5) + a"
+      ],
+      "טיפוסים": [
+       "a:int",
+       "b:int"
+      ],
+      "כבר חושב": [
+       "(a + 2) : int",
+       "(b - 1.5) : float",
+       "((a + 2) * (b - 1.5)) : float"
+      ]
+     },
+     "ask_he": "מהי התכונה הנוצרת type של (((a + 2) * (b - 1.5)) + a)?",
+     "choices": [
+      "float",
+      "Type Error",
+      "int"
+     ],
+     "answer": [
+      "float"
+     ],
+     "multi": false,
+     "why_he": "הבנים הם float ו־int; int מורחב ל־float."
+    }
+   ]
+  },
+  {
+   "id": "05-semantic-sdt.type-checking-subtyping.L1",
+   "room": "05-semantic-sdt.type-checking-subtyping",
+   "renderer": "router",
+   "difficulty": 1,
+   "title_he": "שער הטיפוסים",
+   "goal_he": "כללים: int מורחב ל־float; Dog יורש מ־Animal; תנאי חייב bool.",
+   "bins": [
+    "חוקי",
+    "Type Error"
+   ],
+   "items": [
+    {
+     "label": "float f = 3",
+     "bin": "חוקי",
+     "why_he": "Widening."
+    },
+    {
+     "label": "int i = 2.5",
+     "bin": "Type Error",
+     "why_he": "אין Narrowing מרומז."
+    },
+    {
+     "label": "Animal a = new Dog()",
+     "bin": "חוקי",
+     "why_he": "Upcast מרומז."
+    },
+    {
+     "label": "Dog d = new Animal()",
+     "bin": "Type Error",
+     "why_he": "Animal אינו Dog."
+    },
+    {
+     "label": "if (x + 1) {}  // x:int",
+     "bin": "Type Error",
+     "why_he": "התנאי אינו bool."
+    },
+    {
+     "label": "bool b = 3 < 4.0",
+     "bin": "חוקי",
+     "why_he": "השוואה מחזירה bool."
+    },
+    {
+     "label": "(a + 1) = 5",
+     "bin": "Type Error",
+     "why_he": "צד שמאל אינו L-value."
+    },
+    {
+     "label": "A[i] = A[i] + 1  // int[]",
+     "bin": "חוקי",
+     "why_he": "תא במערך הוא L-value."
+    }
+   ]
+  },
+  {
+   "id": "05-semantic-sdt.type-checking-subtyping.L2",
+   "room": "05-semantic-sdt.type-checking-subtyping",
+   "renderer": "router",
+   "difficulty": 2,
+   "title_he": "שיוויון טיפוסים",
+   "goal_he": "Nominal: שמות קובעים. Structural: המבנה קובע. נתבו כל זוג.",
+   "bins": [
+    "שקולים",
+    "לא שקולים"
+   ],
+   "items": [
+    {
+     "label": "struct{int a;} לעומת struct{int a;} (שמות שונים), Structural",
+     "bin": "שקולים",
+     "why_he": "אותו מבנה."
+    },
+    {
+     "label": "struct{int a;} לעומת struct{int a;} (שמות שונים), Nominal",
+     "bin": "לא שקולים",
+     "why_he": "שמות שונים."
+    },
+    {
+     "label": "int[3] לעומת int[4], Structural",
+     "bin": "לא שקולים",
+     "why_he": "גודל שונה."
+    },
+    {
+     "label": "typedef T=int; T לעומת int, Nominal (alias)",
+     "bin": "שקולים",
+     "why_he": "alias אינו טיפוס חדש."
+    },
+    {
+     "label": "struct{int a;float b;} לעומת struct{float b;int a;}, Structural",
+     "bin": "לא שקולים",
+     "why_he": "סדר השדות שייך למבנה."
+    }
+   ]
+  },
+  {
+   "id": "06-ir-codegen.three-address-control.L1",
+   "room": "06-ir-codegen.three-address-control",
+   "renderer": "steps",
+   "difficulty": 1,
+   "title_he": "מפעל ההוראות",
+   "goal_he": "פלטו 3AC.",
+   "steps": [
+    {
+     "show": {
+      "מקור": [
+       "x = a + b * c"
+      ],
+      "קוד שנפלט": []
+     },
+     "ask_he": "איזו הוראה נפלטת עכשיו?",
+     "choices": [
+      "t1 = b + c",
+      "x = t2",
+      "t2 = a + t1",
+      "t1 = b * c"
+     ],
+     "answer": [
+      "t1 = b * c"
+     ],
+     "multi": false,
+     "why_he": "אופרטור אחד לכל הוראה, לפי סדר החישוב בעץ."
+    },
+    {
+     "show": {
+      "מקור": [
+       "x = a + b * c"
+      ],
+      "קוד שנפלט": [
+       "t1 = b * c"
+      ]
+     },
+     "ask_he": "איזו הוראה נפלטת עכשיו?",
+     "choices": [
+      "t2 = a + t1",
+      "x = t2",
+      "t2 = a * t1",
+      "t1 = b * c"
+     ],
+     "answer": [
+      "t2 = a + t1"
+     ],
+     "multi": false,
+     "why_he": "אופרטור אחד לכל הוראה, לפי סדר החישוב בעץ."
+    },
+    {
+     "show": {
+      "מקור": [
+       "x = a + b * c"
+      ],
+      "קוד שנפלט": [
+       "t1 = b * c",
+       "t2 = a + t1"
+      ]
+     },
+     "ask_he": "איזו הוראה נפלטת עכשיו?",
+     "choices": [
+      "t1 = b * c",
+      "x = t2 + 1",
+      "x = t2",
+      "t2 = a + t1"
+     ],
+     "answer": [
+      "x = t2"
+     ],
+     "multi": false,
+     "why_he": "אופרטור אחד לכל הוראה, לפי סדר החישוב בעץ."
+    }
+   ]
+  },
+  {
+   "id": "06-ir-codegen.three-address-control.L2",
+   "room": "06-ir-codegen.three-address-control",
+   "renderer": "steps",
+   "difficulty": 2,
+   "title_he": "שתי מכפלות",
+   "goal_he": "פלטו 3AC.",
+   "steps": [
+    {
+     "show": {
+      "מקור": [
+       "d = b * b - 4 * a * c"
+      ],
+      "קוד שנפלט": []
+     },
+     "ask_he": "איזו הוראה נפלטת עכשיו?",
+     "choices": [
+      "t1 = b * b",
+      "t1 = b + b",
+      "t2 = 4 * a",
+      "t3 = t2 * c"
+     ],
+     "answer": [
+      "t1 = b * b"
+     ],
+     "multi": false,
+     "why_he": "אופרטור אחד לכל הוראה, לפי סדר החישוב בעץ."
+    },
+    {
+     "show": {
+      "מקור": [
+       "d = b * b - 4 * a * c"
+      ],
+      "קוד שנפלט": [
+       "t1 = b * b"
+      ]
+     },
+     "ask_he": "איזו הוראה נפלטת עכשיו?",
+     "choices": [
+      "t2 = 4 + a",
+      "t3 = t2 * c",
+      "t1 = b * b",
+      "t2 = 4 * a"
+     ],
+     "answer": [
+      "t2 = 4 * a"
+     ],
+     "multi": false,
+     "why_he": "אופרטור אחד לכל הוראה, לפי סדר החישוב בעץ."
+    },
+    {
+     "show": {
+      "מקור": [
+       "d = b * b - 4 * a * c"
+      ],
+      "קוד שנפלט": [
+       "t1 = b * b",
+       "t2 = 4 * a"
+      ]
+     },
+     "ask_he": "איזו הוראה נפלטת עכשיו?",
+     "choices": [
+      "t3 = t2 * c",
+      "t2 = 4 * a",
+      "t3 = t2 + c",
+      "t1 = b * b"
+     ],
+     "answer": [
+      "t3 = t2 * c"
+     ],
+     "multi": false,
+     "why_he": "אופרטור אחד לכל הוראה, לפי סדר החישוב בעץ."
+    },
+    {
+     "show": {
+      "מקור": [
+       "d = b * b - 4 * a * c"
+      ],
+      "קוד שנפלט": [
+       "t1 = b * b",
+       "t2 = 4 * a",
+       "t3 = t2 * c"
+      ]
+     },
+     "ask_he": "איזו הוראה נפלטת עכשיו?",
+     "choices": [
+      "t4 = t1 - t3",
+      "t2 = 4 * a",
+      "t4 = t1 - t3 + 1",
+      "t1 = b * b"
+     ],
+     "answer": [
+      "t4 = t1 - t3"
+     ],
+     "multi": false,
+     "why_he": "אופרטור אחד לכל הוראה, לפי סדר החישוב בעץ."
+    },
+    {
+     "show": {
+      "מקור": [
+       "d = b * b - 4 * a * c"
+      ],
+      "קוד שנפלט": [
+       "t1 = b * b",
+       "t2 = 4 * a",
+       "t3 = t2 * c",
+       "t4 = t1 - t3"
+      ]
+     },
+     "ask_he": "איזו הוראה נפלטת עכשיו?",
+     "choices": [
+      "t1 = b * b",
+      "d = t4",
+      "d = t4 + 1",
+      "t2 = 4 * a"
+     ],
+     "answer": [
+      "d = t4"
+     ],
+     "multi": false,
+     "why_he": "אופרטור אחד לכל הוראה, לפי סדר החישוב בעץ."
+    }
+   ]
+  },
+  {
+   "id": "06-ir-codegen.short-circuit-backpatching.L1",
+   "room": "06-ir-codegen.short-circuit-backpatching",
+   "renderer": "slots",
+   "difficulty": 1,
+   "title_he": "קצר חשמלי",
+   "goal_he": "מלאו את יעדי הקפיצה. אסור לחשב מה שלא צריך.",
+   "show": {
+    "תנאי": [
+     "a && b"
+    ],
+    "יעדים": [
+     "Ltrue: then",
+     "Lfalse: else"
+    ]
+   },
+   "lines": [
+    {
+     "prefix": "L1: if a goto",
+     "options": [
+      "Lfalse",
+      "L2",
+      "L3",
+      "Ltrue"
+     ],
+     "answer": "L2",
+     "why_he": "אם a אמת צריך לבדוק את b."
+    },
+    {
+     "prefix": "    goto",
+     "options": [
+      "L3",
+      "Lfalse",
+      "Ltrue",
+      "L2"
+     ],
+     "answer": "Lfalse",
+     "why_he": "a שקר ולכן הכל שקר."
+    },
+    {
+     "prefix": "L2: if b goto",
+     "options": [
+      "L3",
+      "L2",
+      "Lfalse",
+      "Ltrue"
+     ],
+     "answer": "Ltrue",
+     "why_he": "שניהם אמת."
+    },
+    {
+     "prefix": "    goto",
+     "options": [
+      "Ltrue",
+      "L3",
+      "L2",
+      "Lfalse"
+     ],
+     "answer": "Lfalse",
+     "why_he": "b שקר."
+    }
+   ],
+   "why_he": "ב־&& שקר יוצא מיד; ב־|| אמת יוצאת מיד; ! מחליף בין היעדים."
+  },
+  {
+   "id": "06-ir-codegen.short-circuit-backpatching.L2",
+   "room": "06-ir-codegen.short-circuit-backpatching",
+   "renderer": "slots",
+   "difficulty": 2,
+   "title_he": "שלושה שומרים",
+   "goal_he": "מלאו את יעדי הקפיצה. אסור לחשב מה שלא צריך.",
+   "show": {
+    "תנאי": [
+     "a && b || !c"
+    ],
+    "יעדים": [
+     "Ltrue: then",
+     "Lfalse: else"
+    ]
+   },
+   "lines": [
+    {
+     "prefix": "L1: if a goto",
+     "options": [
+      "Lfalse",
+      "L2",
+      "L3",
+      "Ltrue"
+     ],
+     "answer": "L2",
+     "why_he": "בודקים את b."
+    },
+    {
+     "prefix": "    goto",
+     "options": [
+      "Ltrue",
+      "Lfalse",
+      "L2",
+      "L3"
+     ],
+     "answer": "L3",
+     "why_he": "הצד השמאלי של || נכשל; מנסים את !c."
+    },
+    {
+     "prefix": "L2: if b goto",
+     "options": [
+      "Lfalse",
+      "Ltrue",
+      "L3",
+      "L2"
+     ],
+     "answer": "Ltrue",
+     "why_he": "a && b אמת."
+    },
+    {
+     "prefix": "    goto",
+     "options": [
+      "L3",
+      "Ltrue",
+      "Lfalse",
+      "L2"
+     ],
+     "answer": "L3",
+     "why_he": "עוברים לצד הימני."
+    },
+    {
+     "prefix": "L3: if c goto",
+     "options": [
+      "Ltrue",
+      "L3",
+      "L2",
+      "Lfalse"
+     ],
+     "answer": "Lfalse",
+     "why_he": "!c שקר."
+    },
+    {
+     "prefix": "    goto",
+     "options": [
+      "Ltrue",
+      "L2",
+      "L3",
+      "Lfalse"
+     ],
+     "answer": "Ltrue",
+     "why_he": "c שקר ולכן !c אמת."
+    }
+   ],
+   "why_he": "ב־&& שקר יוצא מיד; ב־|| אמת יוצאת מיד; ! מחליף בין היעדים."
+  },
+  {
+   "id": "06-ir-codegen.llvm-ir-terminators.L1",
+   "room": "06-ir-codegen.llvm-ir-terminators",
+   "renderer": "slots",
+   "difficulty": 1,
+   "title_he": "בלוקים בלי סוף",
+   "goal_he": "כל Basic Block ב־LLVM חייב להסתיים ב־Terminator אחד.",
+   "show": {
+    "משימה": [
+     "if (x<0) r=0 else r=x; return r"
+    ]
+   },
+   "lines": [
+    {
+     "fixed": "entry:"
+    },
+    {
+     "fixed": "  %c = icmp slt i32 %x, 0"
+    },
+    {
+     "prefix": "  ",
+     "options": [
+      "br i1 %c, label %neg, label %pos",
+      "%r = add i32 0, 0",
+      "br label %neg"
+     ],
+     "answer": "br i1 %c, label %neg, label %pos",
+     "why_he": "קפיצה מותנית."
+    },
+    {
+     "fixed": "neg:"
+    },
+    {
+     "prefix": "  ",
+     "options": [
+      "ret i32 %x",
+      "br label %end",
+      "(fall through)"
+     ],
+     "answer": "br label %end",
+     "why_he": "אין fall-through."
+    },
+    {
+     "fixed": "pos:"
+    },
+    {
+     "prefix": "  ",
+     "options": [
+      "br label %neg",
+      "(fall through)",
+      "br label %end"
+     ],
+     "answer": "br label %end",
+     "why_he": "גם כאן קפיצה מפורשת."
+    },
+    {
+     "fixed": "end:"
+    },
+    {
+     "fixed": "  %r = phi i32 [0, %neg], [%x, %pos]"
+    },
+    {
+     "prefix": "  ",
+     "options": [
+      "ret i32 0",
+      "ret i32 %r",
+      "br label %entry"
+     ],
+     "answer": "ret i32 %r",
+     "why_he": "מחזירים את ה־phi."
+    }
+   ],
+   "why_he": "אין נפילה לבלוק הבא."
+  },
+  {
+   "id": "06-ir-codegen.llvm-ir-terminators.L2",
+   "room": "06-ir-codegen.llvm-ir-terminators",
+   "renderer": "slots",
+   "difficulty": 2,
+   "title_he": "SSA ב־LLVM",
+   "goal_he": "לכל שם מותרת הגדרה אחת.",
+   "show": {
+    "משימה": [
+     "y = x + 1; y = y * 2; return y"
+    ]
+   },
+   "lines": [
+    {
+     "prefix": "%y1 = ",
+     "options": [
+      "add i32 %x, 1",
+      "add i32 %y1, 1",
+      "mul i32 %x, 2"
+     ],
+     "answer": "add i32 %x, 1",
+     "why_he": "הגרסה הראשונה."
+    },
+    {
+     "prefix": "",
+     "options": [
+      "%y2 = mul i32 %y1, 2",
+      "%y2 = mul i32 %x, 2",
+      "%y1 = mul i32 %y1, 2"
+     ],
+     "answer": "%y2 = mul i32 %y1, 2",
+     "why_he": "השמה חדשה מקבלת שם חדש."
+    },
+    {
+     "prefix": "ret i32 ",
+     "options": [
+      "%y1",
+      "%x",
+      "%y2"
+     ],
+     "answer": "%y2",
+     "why_he": "הגרסה האחרונה."
+    }
+   ],
+   "why_he": "SSA: הגדרה יחידה לכל שם."
+  },
+  {
+   "id": "07-runtime-env.activation-records-offsets.L1",
+   "room": "07-runtime-env.activation-records-offsets",
+   "renderer": "table",
+   "difficulty": 1,
+   "title_he": "בנאי המסגרות",
+   "goal_he": "הציבו כל שדה ב־Offset שלו ביחס ל־FP.",
+   "show": {
+    "מוסכמה": [
+     "word = 4, stack grows down, saved_fp at FP+0",
+     "params: a, b",
+     "locals: x"
+    ]
+   },
+   "columns": [
+    "offset"
+   ],
+   "rows": [
+    "a",
+    "x",
+    "saved_fp",
+    "b",
+    "ret_addr"
+   ],
+   "chips": [
+    "-16",
+    "-12",
+    "-8",
+    "-4",
+    "0",
+    "4",
+    "8",
+    "12",
+    "16"
+   ],
+   "answer": {
+    "a": {
+     "offset": [
+      "8"
+     ]
+    },
+    "x": {
+     "offset": [
+      "-4"
+     ]
+    },
+    "saved_fp": {
+     "offset": [
+      "0"
+     ]
+    },
+    "b": {
+     "offset": [
+      "12"
+     ]
+    },
+    "ret_addr": {
+     "offset": [
+      "4"
+     ]
+    }
+   },
+   "why_he": "מעל FP: כתובת החזרה והפרמטרים. מתחת: המקומיים."
+  },
+  {
+   "id": "07-runtime-env.activation-records-offsets.L2",
+   "room": "07-runtime-env.activation-records-offsets",
+   "renderer": "table",
+   "difficulty": 2,
+   "title_he": "עם Static Link",
+   "goal_he": "הציבו כל שדה ב־Offset שלו ביחס ל־FP.",
+   "show": {
+    "מוסכמה": [
+     "word = 4, stack grows down, saved_fp at FP+0",
+     "params: a, b, c",
+     "locals: x, y",
+     "static_link is the first word below FP"
+    ]
+   },
+   "columns": [
+    "offset"
+   ],
+   "rows": [
+    "a",
+    "saved_fp",
+    "b",
+    "c",
+    "ret_addr",
+    "y",
+    "x",
+    "static_link"
+   ],
+   "chips": [
+    "-16",
+    "-12",
+    "-8",
+    "-4",
+    "0",
+    "4",
+    "8",
+    "12",
+    "16"
+   ],
+   "answer": {
+    "a": {
+     "offset": [
+      "8"
+     ]
+    },
+    "saved_fp": {
+     "offset": [
+      "0"
+     ]
+    },
+    "b": {
+     "offset": [
+      "12"
+     ]
+    },
+    "c": {
+     "offset": [
+      "16"
+     ]
+    },
+    "ret_addr": {
+     "offset": [
+      "4"
+     ]
+    },
+    "y": {
+     "offset": [
+      "-12"
+     ]
+    },
+    "x": {
+     "offset": [
+      "-8"
+     ]
+    },
+    "static_link": {
+     "offset": [
+      "-4"
+     ]
+    }
+   },
+   "why_he": "מעל FP: כתובת החזרה והפרמטרים. מתחת: המקומיים."
+  },
+  {
+   "id": "07-runtime-env.links-and-display.L1",
+   "room": "07-runtime-env.links-and-display",
+   "renderer": "steps",
+   "difficulty": 1,
+   "title_he": "מטפס הקישורים",
+   "goal_he": "חברו Access Links.",
+   "steps": [
+    {
+     "show": {
+      "קינון": [
+       "main",
+       "  P (בתוך main)",
+       "    Q (בתוך P)",
+       "      S (בתוך Q)",
+       "    R (בתוך P)"
+      ],
+      "מחסנית (למעלה החדשה)": [
+       "#1 P  access→#0",
+       "#0 main  access→—"
+      ]
+     },
+     "ask_he": "P קורא ל־Q. לאיזו מסגרת יצביע ה־Access Link?",
+     "choices": [
+      "#0 main",
+      "#1 P"
+     ],
+     "answer": [
+      "#1 P"
+     ],
+     "multi": false,
+     "why_he": "Access Link מצביע למסגרת של ההורה הלקסיקלי (P), ולא בהכרח לקורא."
+    },
+    {
+     "show": {
+      "קינון": [
+       "main",
+       "  P (בתוך main)",
+       "    Q (בתוך P)",
+       "      S (בתוך Q)",
+       "    R (בתוך P)"
+      ],
+      "מחסנית (למעלה החדשה)": [
+       "#2 Q  access→#1",
+       "#1 P  access→#0",
+       "#0 main  access→—"
+      ]
+     },
+     "ask_he": "Q קורא ל־S. לאיזו מסגרת יצביע ה־Access Link?",
+     "choices": [
+      "#0 main",
+      "#1 P",
+      "#2 Q"
+     ],
+     "answer": [
+      "#2 Q"
+     ],
+     "multi": false,
+     "why_he": "Access Link מצביע למסגרת של ההורה הלקסיקלי (Q), ולא בהכרח לקורא."
+    },
+    {
+     "show": {
+      "קינון": [
+       "main",
+       "  P (בתוך main)",
+       "    Q (בתוך P)",
+       "      S (בתוך Q)",
+       "    R (בתוך P)"
+      ],
+      "מחסנית (למעלה החדשה)": [
+       "#3 S  access→#2",
+       "#2 Q  access→#1",
+       "#1 P  access→#0",
+       "#0 main  access→—"
+      ]
+     },
+     "ask_he": "S קורא ל־R. לאיזו מסגרת יצביע ה־Access Link?",
+     "choices": [
+      "#3 S",
+      "#2 Q",
+      "#0 main",
+      "#1 P"
+     ],
+     "answer": [
+      "#1 P"
+     ],
+     "multi": false,
+     "why_he": "Access Link מצביע למסגרת של ההורה הלקסיקלי (P), ולא בהכרח לקורא."
+    }
+   ]
+  },
+  {
+   "id": "07-runtime-env.links-and-display.L2",
+   "room": "07-runtime-env.links-and-display",
+   "renderer": "steps",
+   "difficulty": 2,
+   "title_he": "רקורסיה",
+   "goal_he": "חברו Access Links.",
+   "steps": [
+    {
+     "show": {
+      "קינון": [
+       "main",
+       "  A (בתוך main)",
+       "    B (בתוך A)",
+       "      C (בתוך B)",
+       "    D (בתוך A)"
+      ],
+      "מחסנית (למעלה החדשה)": [
+       "#1 A  access→#0",
+       "#0 main  access→—"
+      ]
+     },
+     "ask_he": "A קורא ל־D. לאיזו מסגרת יצביע ה־Access Link?",
+     "choices": [
+      "#1 A",
+      "#0 main"
+     ],
+     "answer": [
+      "#1 A"
+     ],
+     "multi": false,
+     "why_he": "Access Link מצביע למסגרת של ההורה הלקסיקלי (A), ולא בהכרח לקורא."
+    },
+    {
+     "show": {
+      "קינון": [
+       "main",
+       "  A (בתוך main)",
+       "    B (בתוך A)",
+       "      C (בתוך B)",
+       "    D (בתוך A)"
+      ],
+      "מחסנית (למעלה החדשה)": [
+       "#2 D  access→#1",
+       "#1 A  access→#0",
+       "#0 main  access→—"
+      ]
+     },
+     "ask_he": "D קורא ל־B. לאיזו מסגרת יצביע ה־Access Link?",
+     "choices": [
+      "#1 A",
+      "#0 main",
+      "#2 D"
+     ],
+     "answer": [
+      "#1 A"
+     ],
+     "multi": false,
+     "why_he": "Access Link מצביע למסגרת של ההורה הלקסיקלי (A), ולא בהכרח לקורא."
+    },
+    {
+     "show": {
+      "קינון": [
+       "main",
+       "  A (בתוך main)",
+       "    B (בתוך A)",
+       "      C (בתוך B)",
+       "    D (בתוך A)"
+      ],
+      "מחסנית (למעלה החדשה)": [
+       "#3 B  access→#1",
+       "#2 D  access→#1",
+       "#1 A  access→#0",
+       "#0 main  access→—"
+      ]
+     },
+     "ask_he": "B קורא ל־C. לאיזו מסגרת יצביע ה־Access Link?",
+     "choices": [
+      "#2 D",
+      "#1 A",
+      "#3 B",
+      "#0 main"
+     ],
+     "answer": [
+      "#3 B"
+     ],
+     "multi": false,
+     "why_he": "Access Link מצביע למסגרת של ההורה הלקסיקלי (B), ולא בהכרח לקורא."
+    },
+    {
+     "show": {
+      "קינון": [
+       "main",
+       "  A (בתוך main)",
+       "    B (בתוך A)",
+       "      C (בתוך B)",
+       "    D (בתוך A)"
+      ],
+      "מחסנית (למעלה החדשה)": [
+       "#4 C  access→#3",
+       "#3 B  access→#1",
+       "#2 D  access→#1",
+       "#1 A  access→#0",
+       "#0 main  access→—"
+      ]
+     },
+     "ask_he": "C קורא ל־B. לאיזו מסגרת יצביע ה־Access Link?",
+     "choices": [
+      "#0 main",
+      "#4 C",
+      "#2 D",
+      "#3 B",
+      "#1 A"
+     ],
+     "answer": [
+      "#1 A"
+     ],
+     "multi": false,
+     "why_he": "Access Link מצביע למסגרת של ההורה הלקסיקלי (A), ולא בהכרח לקורא."
+    },
+    {
+     "show": {
+      "קינון": [
+       "main",
+       "  A (בתוך main)",
+       "    B (בתוך A)",
+       "      C (בתוך B)",
+       "    D (בתוך A)"
+      ],
+      "מחסנית (למעלה החדשה)": [
+       "#5 B  access→#1",
+       "#4 C  access→#3",
+       "#3 B  access→#1",
+       "#2 D  access→#1",
+       "#1 A  access→#0",
+       "#0 main  access→—"
+      ]
+     },
+     "ask_he": "B קורא ל־C. לאיזו מסגרת יצביע ה־Access Link?",
+     "choices": [
+      "#0 main",
+      "#3 B",
+      "#1 A",
+      "#2 D",
+      "#5 B",
+      "#4 C"
+     ],
+     "answer": [
+      "#5 B"
+     ],
+     "multi": false,
+     "why_he": "Access Link מצביע למסגרת של ההורה הלקסיקלי (B), ולא בהכרח לקורא."
+    },
+    {
+     "show": {
+      "קינון": [
+       "main",
+       "  A (בתוך main)",
+       "    B (בתוך A)",
+       "      C (בתוך B)",
+       "    D (בתוך A)"
+      ],
+      "מחסנית (למעלה החדשה)": [
+       "#6 C  access→#5",
+       "#5 B  access→#1",
+       "#4 C  access→#3",
+       "#3 B  access→#1",
+       "#2 D  access→#1",
+       "#1 A  access→#0",
+       "#0 main  access→—"
+      ]
+     },
+     "ask_he": "C קורא ל־A. לאיזו מסגרת יצביע ה־Access Link?",
+     "choices": [
+      "#2 D",
+      "#1 A",
+      "#0 main",
+      "#6 C",
+      "#3 B",
+      "#4 C",
+      "#5 B"
+     ],
+     "answer": [
+      "#0 main"
+     ],
+     "multi": false,
+     "why_he": "Access Link מצביע למסגרת של ההורה הלקסיקלי (main), ולא בהכרח לקורא."
+    }
+   ]
+  },
+  {
+   "id": "07-runtime-env.heap-and-gc.L1",
+   "room": "07-runtime-env.heap-and-gc",
+   "renderer": "steps",
+   "difficulty": 1,
+   "title_he": "צייד הזבל",
+   "goal_he": "נקו את ה־Heap.",
+   "steps": [
+    {
+     "show": {
+      "Roots": [
+       "A"
+      ],
+      "הפניות": [
+       "A -> B",
+       "C -> B",
+       "D -> E",
+       "E -> D"
+      ]
+     },
+     "ask_he": "Mark: סמנו את כל האובייקטים הנגישים.",
+     "choices": [
+      "D",
+      "E",
+      "B",
+      "A",
+      "C"
+     ],
+     "answer": [
+      "A",
+      "B"
+     ],
+     "multi": true,
+     "why_he": "עוקבים אחרי ההפניות מה־Roots."
+    },
+    {
+     "show": {
+      "Roots": [
+       "A"
+      ],
+      "הפניות": [
+       "A -> B",
+       "C -> B",
+       "D -> E",
+       "E -> D"
+      ]
+     },
+     "ask_he": "Sweep: ירו על כל מה שישוחרר.",
+     "choices": [
+      "C",
+      "A",
+      "D",
+      "E",
+      "B"
+     ],
+     "answer": [
+      "C",
+      "D",
+      "E"
+     ],
+     "multi": true,
+     "why_he": "כל מה שלא סומן."
+    },
+    {
+     "show": {
+      "Roots": [
+       "A"
+      ],
+      "הפניות": [
+       "A -> B",
+       "C -> B",
+       "D -> E",
+       "E -> D"
+      ]
+     },
+     "ask_he": "ואילו Reference Counting היה משחרר?",
+     "choices": [
+      "B",
+      "D",
+      "C",
+      "A",
+      "E"
+     ],
+     "answer": [
+      "C"
+     ],
+     "multi": true,
+     "why_he": "RC משחרר רק מונה 0 (כולל בשרשרת); מעגלים נשארים."
+    }
+   ],
+   "graph": {
+    "nodes": [
+     "A",
+     "B",
+     "C",
+     "D",
+     "E"
+    ],
+    "edges": [
+     [
+      "A",
+      "B"
+     ],
+     [
+      "C",
+      "B"
+     ],
+     [
+      "D",
+      "E"
+     ],
+     [
+      "E",
+      "D"
+     ]
+    ],
+    "roots": [
+     "A"
+    ]
+   }
+  },
+  {
+   "id": "07-runtime-env.heap-and-gc.L2",
+   "room": "07-runtime-env.heap-and-gc",
+   "renderer": "steps",
+   "difficulty": 2,
+   "title_he": "מעגלים בחושך",
+   "goal_he": "נקו את ה־Heap.",
+   "steps": [
+    {
+     "show": {
+      "Roots": [
+       "A",
+       "F"
+      ],
+      "הפניות": [
+       "A -> B",
+       "B -> C",
+       "C -> B",
+       "D -> E",
+       "E -> D",
+       "E -> C",
+       "F -> G",
+       "G -> A"
+      ]
+     },
+     "ask_he": "Mark: סמנו את כל האובייקטים הנגישים.",
+     "choices": [
+      "D",
+      "C",
+      "E",
+      "A",
+      "G",
+      "F",
+      "B"
+     ],
+     "answer": [
+      "A",
+      "B",
+      "C",
+      "F",
+      "G"
+     ],
+     "multi": true,
+     "why_he": "עוקבים אחרי ההפניות מה־Roots."
+    },
+    {
+     "show": {
+      "Roots": [
+       "A",
+       "F"
+      ],
+      "הפניות": [
+       "A -> B",
+       "B -> C",
+       "C -> B",
+       "D -> E",
+       "E -> D",
+       "E -> C",
+       "F -> G",
+       "G -> A"
+      ]
+     },
+     "ask_he": "Sweep: ירו על כל מה שישוחרר.",
+     "choices": [
+      "B",
+      "G",
+      "C",
+      "A",
+      "F",
+      "E",
+      "D"
+     ],
+     "answer": [
+      "D",
+      "E"
+     ],
+     "multi": true,
+     "why_he": "כל מה שלא סומן."
+    },
+    {
+     "show": {
+      "Roots": [
+       "A",
+       "F"
+      ],
+      "הפניות": [
+       "A -> B",
+       "B -> C",
+       "C -> B",
+       "D -> E",
+       "E -> D",
+       "E -> C",
+       "F -> G",
+       "G -> A"
+      ]
+     },
+     "ask_he": "ואילו Reference Counting היה משחרר?",
+     "choices": [
+      "D",
+      "C",
+      "G",
+      "B",
+      "A",
+      "E",
+      "F"
+     ],
+     "answer": [],
+     "multi": true,
+     "why_he": "RC משחרר רק מונה 0 (כולל בשרשרת); מעגלים נשארים."
+    }
+   ],
+   "graph": {
+    "nodes": [
+     "A",
+     "B",
+     "C",
+     "D",
+     "E",
+     "F",
+     "G"
+    ],
+    "edges": [
+     [
+      "A",
+      "B"
+     ],
+     [
+      "B",
+      "C"
+     ],
+     [
+      "C",
+      "B"
+     ],
+     [
+      "D",
+      "E"
+     ],
+     [
+      "E",
+      "D"
+     ],
+     [
+      "E",
+      "C"
+     ],
+     [
+      "F",
+      "G"
+     ],
+     [
+      "G",
+      "A"
+     ]
+    ],
+    "roots": [
+     "A",
+     "F"
+    ]
+   }
+  },
+  {
+   "id": "08-basic-blocks.leaders-cfg-dag.L1",
+   "room": "08-basic-blocks.leaders-cfg-dag",
+   "renderer": "steps",
+   "difficulty": 1,
+   "title_he": "חותך הבלוקים",
+   "goal_he": "חתכו לבלוקים וחברו CFG.",
+   "steps": [
+    {
+     "show": {
+      "קוד": [
+       "1: i = 0",
+       "2: if i >= n goto 6",
+       "3: s = s + i",
+       "4: i = i + 1",
+       "5: goto 2",
+       "6: print s"
+      ]
+     },
+     "ask_he": "סמנו את כל ה־Leaders.",
+     "choices": [
+      "4",
+      "2",
+      "5",
+      "3",
+      "1",
+      "6"
+     ],
+     "answer": [
+      "1",
+      "2",
+      "3",
+      "6"
+     ],
+     "multi": true,
+     "why_he": "שורה ראשונה, יעדי קפיצה, ושורה שאחרי קפיצה."
+    },
+    {
+     "show": {
+      "קוד": [
+       "1: i = 0",
+       "2: if i >= n goto 6",
+       "3: s = s + i",
+       "4: i = i + 1",
+       "5: goto 2",
+       "6: print s"
+      ],
+      "בלוקים": [
+       "B1: 1-1",
+       "B2: 2-2",
+       "B3: 3-5",
+       "B4: 6-6"
+      ]
+     },
+     "ask_he": "לאילו בלוקים יוצאות קשתות מ־B1?",
+     "choices": [
+      "B4",
+      "B1",
+      "B3",
+      "B2"
+     ],
+     "answer": [
+      "B2"
+     ],
+     "multi": true,
+     "why_he": "יעד הקפיצה, ובקפיצה מותנית או בלי קפיצה גם הבלוק הבא."
+    },
+    {
+     "show": {
+      "קוד": [
+       "1: i = 0",
+       "2: if i >= n goto 6",
+       "3: s = s + i",
+       "4: i = i + 1",
+       "5: goto 2",
+       "6: print s"
+      ],
+      "בלוקים": [
+       "B1: 1-1",
+       "B2: 2-2",
+       "B3: 3-5",
+       "B4: 6-6"
+      ]
+     },
+     "ask_he": "לאילו בלוקים יוצאות קשתות מ־B2?",
+     "choices": [
+      "B4",
+      "B2",
+      "B3",
+      "B1"
+     ],
+     "answer": [
+      "B4",
+      "B3"
+     ],
+     "multi": true,
+     "why_he": "יעד הקפיצה, ובקפיצה מותנית או בלי קפיצה גם הבלוק הבא."
+    },
+    {
+     "show": {
+      "קוד": [
+       "1: i = 0",
+       "2: if i >= n goto 6",
+       "3: s = s + i",
+       "4: i = i + 1",
+       "5: goto 2",
+       "6: print s"
+      ],
+      "בלוקים": [
+       "B1: 1-1",
+       "B2: 2-2",
+       "B3: 3-5",
+       "B4: 6-6"
+      ]
+     },
+     "ask_he": "לאילו בלוקים יוצאות קשתות מ־B3?",
+     "choices": [
+      "B1",
+      "B3",
+      "B4",
+      "B2"
+     ],
+     "answer": [
+      "B2"
+     ],
+     "multi": true,
+     "why_he": "יעד הקפיצה, ובקפיצה מותנית או בלי קפיצה גם הבלוק הבא."
+    },
+    {
+     "show": {
+      "קוד": [
+       "1: i = 0",
+       "2: if i >= n goto 6",
+       "3: s = s + i",
+       "4: i = i + 1",
+       "5: goto 2",
+       "6: print s"
+      ],
+      "בלוקים": [
+       "B1: 1-1",
+       "B2: 2-2",
+       "B3: 3-5",
+       "B4: 6-6"
+      ]
+     },
+     "ask_he": "לאילו בלוקים יוצאות קשתות מ־B4?",
+     "choices": [
+      "B3",
+      "B1",
+      "B2",
+      "B4"
+     ],
+     "answer": [],
+     "multi": true,
+     "why_he": "יעד הקפיצה, ובקפיצה מותנית או בלי קפיצה גם הבלוק הבא."
+    }
+   ],
+   "blocks": [
+    [
+     "B1",
+     1,
+     1
+    ],
+    [
+     "B2",
+     2,
+     2
+    ],
+    [
+     "B3",
+     3,
+     5
+    ],
+    [
+     "B4",
+     6,
+     6
+    ]
+   ],
+   "cfg_edges": [
+    [
+     "B1",
+     "B2"
+    ],
+    [
+     "B2",
+     "B4"
+    ],
+    [
+     "B2",
+     "B3"
+    ],
+    [
+     "B3",
+     "B2"
+    ]
+   ]
+  },
+  {
+   "id": "08-basic-blocks.leaders-cfg-dag.L2",
+   "room": "08-basic-blocks.leaders-cfg-dag",
+   "renderer": "steps",
+   "difficulty": 2,
+   "title_he": "לולאות מקוננות",
+   "goal_he": "חתכו לבלוקים וחברו CFG.",
+   "steps": [
+    {
+     "show": {
+      "קוד": [
+       "1: i = 0",
+       "2: j = 0",
+       "3: t = i * j",
+       "4: j = j + 1",
+       "5: if j < n goto 3",
+       "6: i = i + 1",
+       "7: if i < n goto 2",
+       "8: if s > 0 goto 10",
+       "9: s = 0",
+       "10: print s"
+      ]
+     },
+     "ask_he": "סמנו את כל ה־Leaders.",
+     "choices": [
+      "4",
+      "9",
+      "6",
+      "10",
+      "3",
+      "1",
+      "2",
+      "8",
+      "7",
+      "5"
+     ],
+     "answer": [
+      "1",
+      "2",
+      "3",
+      "6",
+      "8",
+      "9",
+      "10"
+     ],
+     "multi": true,
+     "why_he": "שורה ראשונה, יעדי קפיצה, ושורה שאחרי קפיצה."
+    },
+    {
+     "show": {
+      "קוד": [
+       "1: i = 0",
+       "2: j = 0",
+       "3: t = i * j",
+       "4: j = j + 1",
+       "5: if j < n goto 3",
+       "6: i = i + 1",
+       "7: if i < n goto 2",
+       "8: if s > 0 goto 10",
+       "9: s = 0",
+       "10: print s"
+      ],
+      "בלוקים": [
+       "B1: 1-1",
+       "B2: 2-2",
+       "B3: 3-5",
+       "B4: 6-7",
+       "B5: 8-8",
+       "B6: 9-9",
+       "B7: 10-10"
+      ]
+     },
+     "ask_he": "לאילו בלוקים יוצאות קשתות מ־B1?",
+     "choices": [
+      "B6",
+      "B4",
+      "B1",
+      "B3",
+      "B2",
+      "B7",
+      "B5"
+     ],
+     "answer": [
+      "B2"
+     ],
+     "multi": true,
+     "why_he": "יעד הקפיצה, ובקפיצה מותנית או בלי קפיצה גם הבלוק הבא."
+    },
+    {
+     "show": {
+      "קוד": [
+       "1: i = 0",
+       "2: j = 0",
+       "3: t = i * j",
+       "4: j = j + 1",
+       "5: if j < n goto 3",
+       "6: i = i + 1",
+       "7: if i < n goto 2",
+       "8: if s > 0 goto 10",
+       "9: s = 0",
+       "10: print s"
+      ],
+      "בלוקים": [
+       "B1: 1-1",
+       "B2: 2-2",
+       "B3: 3-5",
+       "B4: 6-7",
+       "B5: 8-8",
+       "B6: 9-9",
+       "B7: 10-10"
+      ]
+     },
+     "ask_he": "לאילו בלוקים יוצאות קשתות מ־B2?",
+     "choices": [
+      "B6",
+      "B5",
+      "B1",
+      "B4",
+      "B3",
+      "B2",
+      "B7"
+     ],
+     "answer": [
+      "B3"
+     ],
+     "multi": true,
+     "why_he": "יעד הקפיצה, ובקפיצה מותנית או בלי קפיצה גם הבלוק הבא."
+    },
+    {
+     "show": {
+      "קוד": [
+       "1: i = 0",
+       "2: j = 0",
+       "3: t = i * j",
+       "4: j = j + 1",
+       "5: if j < n goto 3",
+       "6: i = i + 1",
+       "7: if i < n goto 2",
+       "8: if s > 0 goto 10",
+       "9: s = 0",
+       "10: print s"
+      ],
+      "בלוקים": [
+       "B1: 1-1",
+       "B2: 2-2",
+       "B3: 3-5",
+       "B4: 6-7",
+       "B5: 8-8",
+       "B6: 9-9",
+       "B7: 10-10"
+      ]
+     },
+     "ask_he": "לאילו בלוקים יוצאות קשתות מ־B3?",
+     "choices": [
+      "B3",
+      "B1",
+      "B6",
+      "B5",
+      "B2",
+      "B7",
+      "B4"
+     ],
+     "answer": [
+      "B3",
+      "B4"
+     ],
+     "multi": true,
+     "why_he": "יעד הקפיצה, ובקפיצה מותנית או בלי קפיצה גם הבלוק הבא."
+    },
+    {
+     "show": {
+      "קוד": [
+       "1: i = 0",
+       "2: j = 0",
+       "3: t = i * j",
+       "4: j = j + 1",
+       "5: if j < n goto 3",
+       "6: i = i + 1",
+       "7: if i < n goto 2",
+       "8: if s > 0 goto 10",
+       "9: s = 0",
+       "10: print s"
+      ],
+      "בלוקים": [
+       "B1: 1-1",
+       "B2: 2-2",
+       "B3: 3-5",
+       "B4: 6-7",
+       "B5: 8-8",
+       "B6: 9-9",
+       "B7: 10-10"
+      ]
+     },
+     "ask_he": "לאילו בלוקים יוצאות קשתות מ־B4?",
+     "choices": [
+      "B1",
+      "B5",
+      "B4",
+      "B6",
+      "B2",
+      "B3",
+      "B7"
+     ],
+     "answer": [
+      "B2",
+      "B5"
+     ],
+     "multi": true,
+     "why_he": "יעד הקפיצה, ובקפיצה מותנית או בלי קפיצה גם הבלוק הבא."
+    },
+    {
+     "show": {
+      "קוד": [
+       "1: i = 0",
+       "2: j = 0",
+       "3: t = i * j",
+       "4: j = j + 1",
+       "5: if j < n goto 3",
+       "6: i = i + 1",
+       "7: if i < n goto 2",
+       "8: if s > 0 goto 10",
+       "9: s = 0",
+       "10: print s"
+      ],
+      "בלוקים": [
+       "B1: 1-1",
+       "B2: 2-2",
+       "B3: 3-5",
+       "B4: 6-7",
+       "B5: 8-8",
+       "B6: 9-9",
+       "B7: 10-10"
+      ]
+     },
+     "ask_he": "לאילו בלוקים יוצאות קשתות מ־B5?",
+     "choices": [
+      "B4",
+      "B5",
+      "B3",
+      "B6",
+      "B2",
+      "B7",
+      "B1"
+     ],
+     "answer": [
+      "B7",
+      "B6"
+     ],
+     "multi": true,
+     "why_he": "יעד הקפיצה, ובקפיצה מותנית או בלי קפיצה גם הבלוק הבא."
+    },
+    {
+     "show": {
+      "קוד": [
+       "1: i = 0",
+       "2: j = 0",
+       "3: t = i * j",
+       "4: j = j + 1",
+       "5: if j < n goto 3",
+       "6: i = i + 1",
+       "7: if i < n goto 2",
+       "8: if s > 0 goto 10",
+       "9: s = 0",
+       "10: print s"
+      ],
+      "בלוקים": [
+       "B1: 1-1",
+       "B2: 2-2",
+       "B3: 3-5",
+       "B4: 6-7",
+       "B5: 8-8",
+       "B6: 9-9",
+       "B7: 10-10"
+      ]
+     },
+     "ask_he": "לאילו בלוקים יוצאות קשתות מ־B6?",
+     "choices": [
+      "B3",
+      "B2",
+      "B4",
+      "B5",
+      "B7",
+      "B1",
+      "B6"
+     ],
+     "answer": [
+      "B7"
+     ],
+     "multi": true,
+     "why_he": "יעד הקפיצה, ובקפיצה מותנית או בלי קפיצה גם הבלוק הבא."
+    },
+    {
+     "show": {
+      "קוד": [
+       "1: i = 0",
+       "2: j = 0",
+       "3: t = i * j",
+       "4: j = j + 1",
+       "5: if j < n goto 3",
+       "6: i = i + 1",
+       "7: if i < n goto 2",
+       "8: if s > 0 goto 10",
+       "9: s = 0",
+       "10: print s"
+      ],
+      "בלוקים": [
+       "B1: 1-1",
+       "B2: 2-2",
+       "B3: 3-5",
+       "B4: 6-7",
+       "B5: 8-8",
+       "B6: 9-9",
+       "B7: 10-10"
+      ]
+     },
+     "ask_he": "לאילו בלוקים יוצאות קשתות מ־B7?",
+     "choices": [
+      "B7",
+      "B6",
+      "B5",
+      "B2",
+      "B3",
+      "B4",
+      "B1"
+     ],
+     "answer": [],
+     "multi": true,
+     "why_he": "יעד הקפיצה, ובקפיצה מותנית או בלי קפיצה גם הבלוק הבא."
+    }
+   ],
+   "blocks": [
+    [
+     "B1",
+     1,
+     1
+    ],
+    [
+     "B2",
+     2,
+     2
+    ],
+    [
+     "B3",
+     3,
+     5
+    ],
+    [
+     "B4",
+     6,
+     7
+    ],
+    [
+     "B5",
+     8,
+     8
+    ],
+    [
+     "B6",
+     9,
+     9
+    ],
+    [
+     "B7",
+     10,
+     10
+    ]
+   ],
+   "cfg_edges": [
+    [
+     "B1",
+     "B2"
+    ],
+    [
+     "B2",
+     "B3"
+    ],
+    [
+     "B3",
+     "B3"
+    ],
+    [
+     "B3",
+     "B4"
+    ],
+    [
+     "B4",
+     "B2"
+    ],
+    [
+     "B4",
+     "B5"
+    ],
+    [
+     "B5",
+     "B7"
+    ],
+    [
+     "B5",
+     "B6"
+    ],
+    [
+     "B6",
+     "B7"
+    ]
+   ]
+  },
+  {
+   "id": "08-basic-blocks.next-use-graph-coloring.L1",
+   "room": "08-basic-blocks.next-use-graph-coloring",
+   "renderer": "table",
+   "difficulty": 1,
+   "title_he": "לאחור בזמן",
+   "goal_he": "סרקו מלמטה למעלה ומלאו Next-Use.",
+   "show": {
+    "קוד": [
+     "1: t1 = a - b",
+     "2: t2 = a - c",
+     "3: t3 = t1 + t2",
+     "4: d = t3 + t2"
+    ],
+    "חי ביציאה": [
+     "d"
+    ]
+   },
+   "columns": [
+    "status",
+    "next_use"
+   ],
+   "rows": [
+    "שורה 1: t1",
+    "שורה 1: a",
+    "שורה 1: b",
+    "שורה 2: t2",
+    "שורה 2: a",
+    "שורה 2: c",
+    "שורה 3: t3",
+    "שורה 3: t1",
+    "שורה 3: t2",
+    "שורה 4: d",
+    "שורה 4: t3",
+    "שורה 4: t2"
+   ],
+   "chips": [
+    "live",
+    "dead",
+    "none",
+    "L1",
+    "L2",
+    "L3",
+    "L4"
+   ],
+   "answer": {
+    "שורה 1: t1": {
+     "status": [
+      "live"
+     ],
+     "next_use": [
+      "L3"
+     ]
+    },
+    "שורה 1: a": {
+     "status": [
+      "live"
+     ],
+     "next_use": [
+      "L2"
+     ]
+    },
+    "שורה 1: b": {
+     "status": [
+      "dead"
+     ],
+     "next_use": [
+      "none"
+     ]
+    },
+    "שורה 2: t2": {
+     "status": [
+      "live"
+     ],
+     "next_use": [
+      "L3"
+     ]
+    },
+    "שורה 2: a": {
+     "status": [
+      "dead"
+     ],
+     "next_use": [
+      "none"
+     ]
+    },
+    "שורה 2: c": {
+     "status": [
+      "dead"
+     ],
+     "next_use": [
+      "none"
+     ]
+    },
+    "שורה 3: t3": {
+     "status": [
+      "live"
+     ],
+     "next_use": [
+      "L4"
+     ]
+    },
+    "שורה 3: t1": {
+     "status": [
+      "dead"
+     ],
+     "next_use": [
+      "none"
+     ]
+    },
+    "שורה 3: t2": {
+     "status": [
+      "live"
+     ],
+     "next_use": [
+      "L4"
+     ]
+    },
+    "שורה 4: d": {
+     "status": [
+      "live"
+     ],
+     "next_use": [
+      "none"
+     ]
+    },
+    "שורה 4: t3": {
+     "status": [
+      "dead"
+     ],
+     "next_use": [
+      "none"
+     ]
+    },
+    "שורה 4: t2": {
+     "status": [
+      "dead"
+     ],
+     "next_use": [
+      "none"
+     ]
+    }
+   },
+   "why_he": "בכל שורה רושמים את המצב שאחריה, ואז מעדכנים: הגדרה הורגת, שימוש מחיה."
+  },
+  {
+   "id": "08-basic-blocks.next-use-graph-coloring.L2",
+   "room": "08-basic-blocks.next-use-graph-coloring",
+   "renderer": "color",
+   "difficulty": 2,
+   "title_he": "שוד הרגיסטרים",
+   "goal_he": "צבעו את הגרף ב־3 רגיסטרים. שכנים לא חולקים צבע. כל צביעה חוקית מתקבלת.",
+   "code": [
+    "t1 = a - b",
+    "t2 = a - c",
+    "t3 = t1 + t2",
+    "d = t3 + t2"
+   ],
+   "live_out": [
+    "d"
+   ],
+   "nodes": [
+    "a",
+    "b",
+    "c",
+    "d",
+    "t1",
+    "t2",
+    "t3"
+   ],
+   "edges": [
+    [
+     "a",
+     "b"
+    ],
+    [
+     "a",
+     "c"
+    ],
+    [
+     "a",
+     "t1"
+    ],
+    [
+     "b",
+     "c"
+    ],
+    [
+     "c",
+     "t1"
+    ],
+    [
+     "t1",
+     "t2"
+    ],
+    [
+     "t2",
+     "t3"
+    ]
+   ],
+   "k": 3,
+   "example_solution": {
+    "a": 0,
+    "b": 1,
+    "c": 2,
+    "d": 0,
+    "t1": 1,
+    "t2": 0,
+    "t3": 1
+   }
+  },
+  {
+   "id": "08-basic-blocks.next-use-graph-coloring.L3",
+   "room": "08-basic-blocks.next-use-graph-coloring",
+   "renderer": "color",
+   "difficulty": 3,
+   "title_he": "לחץ רגיסטרים",
+   "goal_he": "צבעו את הגרף ב־3 רגיסטרים. שכנים לא חולקים צבע. כל צביעה חוקית מתקבלת.",
+   "code": [
+    "a = x + 1",
+    "b = a + x",
+    "c = a + b",
+    "d = c + x",
+    "e = d + b"
+   ],
+   "live_out": [
+    "e",
+    "x"
+   ],
+   "nodes": [
+    "a",
+    "b",
+    "c",
+    "d",
+    "e",
+    "x"
+   ],
+   "edges": [
+    [
+     "a",
+     "b"
+    ],
+    [
+     "a",
+     "x"
+    ],
+    [
+     "b",
+     "c"
+    ],
+    [
+     "b",
+     "d"
+    ],
+    [
+     "b",
+     "x"
+    ],
+    [
+     "c",
+     "x"
+    ],
+    [
+     "d",
+     "x"
+    ],
+    [
+     "e",
+     "x"
+    ]
+   ],
+   "k": 3,
+   "example_solution": {
+    "a": 0,
+    "b": 1,
+    "c": 0,
+    "d": 0,
+    "e": 0,
+    "x": 2
+   }
+  },
+  {
+   "id": "08-basic-blocks.ia32-peephole.L1",
+   "room": "08-basic-blocks.ia32-peephole",
+   "renderer": "slots",
+   "difficulty": 1,
+   "title_he": "ניתוח חור־מנעול",
+   "goal_he": "שפרו את הקוד בלי לשנות את הפלט. בחרו לכל שורה: להשאיר, להחליף או למחוק.",
+   "show": {
+    "קוד מקורי": [
+     "a = b + 0",
+     "c = a * 2",
+     "d = c",
+     "c = d",
+     "print c"
+    ],
+    "בדיקה": [
+     "b=5"
+    ]
+   },
+   "lines": [
+    {
+     "prefix": "a = b + 0   ⇒ ",
+     "options": [
+      "a = b",
+      "a = 0",
+      "(מחק)"
+     ],
+     "answer": "a = b",
+     "why_he": "x+0 = x."
+    },
+    {
+     "prefix": "c = a * 2   ⇒ ",
+     "options": [
+      "(מחק)",
+      "c = a",
+      "c = a + a"
+     ],
+     "answer": "c = a + a",
+     "why_he": "Strength Reduction."
+    },
+    {
+     "prefix": "d = c   ⇒ ",
+     "options": [
+      "d = a",
+      "(מחק)",
+      "d = c"
+     ],
+     "answer": "d = c",
+     "why_he": "כאן משאירים; השורה הבאה היא המיותרת."
+    },
+    {
+     "prefix": "c = d   ⇒ ",
+     "options": [
+      "(מחק)",
+      "c = a",
+      "c = d * 2"
+     ],
+     "answer": "(מחק)",
+     "why_he": "c כבר שווה ל־d."
+    },
+    {
+     "prefix": "print c   ⇒ ",
+     "options": [
+      "(מחק)",
+      "print c"
+     ],
+     "answer": "print c",
+     "why_he": "הפלט חייב להישאר."
+    }
+   ],
+   "why_he": "Peephole בוחן חלון קטן של הוראות."
+  },
+  {
+   "id": "08-basic-blocks.ia32-peephole.L2",
+   "room": "08-basic-blocks.ia32-peephole",
+   "renderer": "slots",
+   "difficulty": 2,
+   "title_he": "קוד מת",
+   "goal_he": "שפרו את הקוד בלי לשנות את הפלט. בחרו לכל שורה: להשאיר, להחליף או למחוק.",
+   "show": {
+    "קוד מקורי": [
+     "x = y * 1",
+     "t = x * x",
+     "x = 4",
+     "print x",
+     "goto L",
+     "print t",
+     "L: print y"
+    ],
+    "בדיקה": [
+     "y=7"
+    ]
+   },
+   "lines": [
+    {
+     "prefix": "x = y * 1   ⇒ ",
+     "options": [
+      "(מחק)",
+      "x = 1",
+      "x = y"
+     ],
+     "answer": "(מחק)",
+     "why_he": "x נדרס לפני שימוש, אבל t תלוי בו ו־t עצמו מת."
+    },
+    {
+     "prefix": "t = x * x   ⇒ ",
+     "options": [
+      "t = x + x",
+      "(מחק)"
+     ],
+     "answer": "(מחק)",
+     "why_he": "t נקרא רק בקוד בלתי נגיש."
+    },
+    {
+     "prefix": "x = 4   ⇒ ",
+     "options": [
+      "(מחק)",
+      "x = 4"
+     ],
+     "answer": "x = 4",
+     "why_he": "x מודפס."
+    },
+    {
+     "prefix": "print x   ⇒ ",
+     "options": [
+      "print x",
+      "(מחק)"
+     ],
+     "answer": "print x",
+     "why_he": "פלט."
+    },
+    {
+     "prefix": "goto L   ⇒ ",
+     "options": [
+      "goto L",
+      "(מחק)"
+     ],
+     "answer": "(מחק)",
+     "why_he": "אחרי מחיקת הקוד הבלתי נגיש הקפיצה מיותרת."
+    },
+    {
+     "prefix": "print t   ⇒ ",
+     "options": [
+      "print t",
+      "(מחק)"
+     ],
+     "answer": "(מחק)",
+     "why_he": "Unreachable."
+    },
+    {
+     "prefix": "L: print y   ⇒ ",
+     "options": [
+      "(מחק)",
+      "print y"
+     ],
+     "answer": "print y",
+     "why_he": "פלט."
+    }
+   ],
+   "why_he": "Dead Code ו־Unreachable Code."
+  },
+  {
+   "id": "09-global-opt.dataflow-fixpoint.L1",
+   "room": "09-global-opt.dataflow-fixpoint",
+   "renderer": "table",
+   "difficulty": 1,
+   "title_he": "צינורות Reaching Definitions",
+   "goal_he": "מצאו את IN ו־OUT ב־Fixpoint.",
+   "show": {
+    "ניתוח": [
+     "Reaching Definitions, forward, union"
+    ],
+    "CFG": [
+     "B1 -> B2",
+     "B1 -> B3",
+     "B2 -> B4",
+     "B3 -> B4",
+     "B4 -> B2"
+    ],
+    "gen": [
+     "B1: ['d1']",
+     "B2: ['d2']",
+     "B3: ['d3']",
+     "B4: ['d4']"
+    ],
+    "kill": [
+     "B1: []",
+     "B2: ['d1']",
+     "B3: []",
+     "B4: ['d3']"
+    ]
+   },
+   "columns": [
+    "IN",
+    "OUT"
+   ],
+   "rows": [
+    "B1",
+    "B2",
+    "B3",
+    "B4"
+   ],
+   "chips": [
+    "d1",
+    "d2",
+    "d3",
+    "d4"
+   ],
+   "answer": {
+    "B1": {
+     "IN": [],
+     "OUT": [
+      "d1"
+     ]
+    },
+    "B2": {
+     "IN": [
+      "d1",
+      "d2",
+      "d4"
+     ],
+     "OUT": [
+      "d2",
+      "d4"
+     ]
+    },
+    "B3": {
+     "IN": [
+      "d1"
+     ],
+     "OUT": [
+      "d1",
+      "d3"
+     ]
+    },
+    "B4": {
+     "IN": [
+      "d1",
+      "d2",
+      "d3",
+      "d4"
+     ],
+     "OUT": [
+      "d1",
+      "d2",
+      "d4"
+     ]
+    }
+   },
+   "why_he": "IN הוא איחוד ה־OUT של הקודמים; OUT = gen ∪ (IN − kill)."
+  },
+  {
+   "id": "09-global-opt.dataflow-fixpoint.L2",
+   "room": "09-global-opt.dataflow-fixpoint",
+   "renderer": "table",
+   "difficulty": 2,
+   "title_he": "Liveness לאחור",
+   "goal_he": "מצאו את IN ו־OUT ב־Fixpoint.",
+   "show": {
+    "ניתוח": [
+     "Live Variables, backward, union; gen=use, kill=def"
+    ],
+    "CFG": [
+     "B1 -> B2",
+     "B1 -> B3",
+     "B2 -> B4",
+     "B3 -> B4"
+    ],
+    "gen": [
+     "B1: ['n']",
+     "B2: ['a']",
+     "B3: ['b']",
+     "B4: ['x']"
+    ],
+    "kill": [
+     "B1: ['a', 'b']",
+     "B2: ['x']",
+     "B3: ['x']",
+     "B4: ['y']"
+    ]
+   },
+   "columns": [
+    "IN",
+    "OUT"
+   ],
+   "rows": [
+    "B1",
+    "B2",
+    "B3",
+    "B4"
+   ],
+   "chips": [
+    "a",
+    "b",
+    "n",
+    "x",
+    "y"
+   ],
+   "answer": {
+    "B1": {
+     "IN": [
+      "n"
+     ],
+     "OUT": [
+      "a",
+      "b"
+     ]
+    },
+    "B2": {
+     "IN": [
+      "a"
+     ],
+     "OUT": [
+      "x"
+     ]
+    },
+    "B3": {
+     "IN": [
+      "b"
+     ],
+     "OUT": [
+      "x"
+     ]
+    },
+    "B4": {
+     "IN": [
+      "x"
+     ],
+     "OUT": []
+    }
+   },
+   "why_he": "OUT הוא איחוד ה־IN של העוקבים; IN = use ∪ (OUT − def)."
+  },
+  {
+   "id": "09-global-opt.ssa-and-cse.L1",
+   "room": "09-global-opt.ssa-and-cse",
+   "renderer": "slots",
+   "difficulty": 1,
+   "title_he": "כור ה־SSA",
+   "goal_he": "תנו לכל הגדרה גרסה והניחו Φ בצומת המיזוג.",
+   "show": {
+    "מקור": [
+     "x = 1",
+     "if c: x = x + 1",
+     "else: x = 5",
+     "y = x"
+    ]
+   },
+   "lines": [
+    {
+     "prefix": "",
+     "options": [
+      "x1 = 1",
+      "x2 = 1",
+      "x = 1"
+     ],
+     "answer": "x1 = 1",
+     "why_he": "הגדרה ראשונה."
+    },
+    {
+     "prefix": "if c: ",
+     "options": [
+      "x2 = x1 + 1",
+      "x2 = x2 + 1",
+      "x1 = x1 + 1"
+     ],
+     "answer": "x2 = x1 + 1",
+     "why_he": "קורא x1 ומגדיר x2."
+    },
+    {
+     "prefix": "else: ",
+     "options": [
+      "x3 = 5",
+      "x2 = 5",
+      "x1 = 5"
+     ],
+     "answer": "x3 = 5",
+     "why_he": "שם חדש בענף השני."
+    },
+    {
+     "prefix": "",
+     "options": [
+      "x4 = Φ(x2, x3)",
+      "x4 = x2 + x3",
+      "x4 = Φ(x1, x2)"
+     ],
+     "answer": "x4 = Φ(x2, x3)",
+     "why_he": "Φ בוחר לפי הענף שממנו הגענו."
+    },
+    {
+     "prefix": "",
+     "options": [
+      "y1 = x3",
+      "y1 = x1",
+      "y1 = x4"
+     ],
+     "answer": "y1 = x4",
+     "why_he": "משתמשים בתוצאת ה־Φ."
+    }
+   ],
+   "why_he": "בכל SSA לכל שם הגדרה אחת."
+  },
+  {
+   "id": "09-global-opt.ssa-and-cse.L2",
+   "room": "09-global-opt.ssa-and-cse",
+   "renderer": "slots",
+   "difficulty": 2,
+   "title_he": "חיסול ביטויים כפולים",
+   "goal_he": "שפרו את הקוד בלי לשנות את הפלט. בחרו לכל שורה: להשאיר, להחליף או למחוק.",
+   "show": {
+    "קוד מקורי": [
+     "t1 = a + b",
+     "x = t1 * 2",
+     "t2 = a + b",
+     "a = 1",
+     "t3 = a + b",
+     "print x",
+     "print t2",
+     "print t3"
+    ],
+    "בדיקה": [
+     "a=2",
+     "b=3"
+    ]
+   },
+   "lines": [
+    {
+     "prefix": "t1 = a + b   ⇒ ",
+     "options": [
+      "(מחק)",
+      "t1 = a + b"
+     ],
+     "answer": "t1 = a + b",
+     "why_he": "חישוב ראשון."
+    },
+    {
+     "prefix": "x = t1 * 2   ⇒ ",
+     "options": [
+      "(מחק)",
+      "x = t1 * 2"
+     ],
+     "answer": "x = t1 * 2",
+     "why_he": "בשימוש."
+    },
+    {
+     "prefix": "t2 = a + b   ⇒ ",
+     "options": [
+      "t2 = a + b",
+      "(מחק)",
+      "t2 = t1"
+     ],
+     "answer": "t2 = t1",
+     "why_he": "a ו־b לא השתנו."
+    },
+    {
+     "prefix": "a = 1   ⇒ ",
+     "options": [
+      "(מחק)",
+      "a = 1"
+     ],
+     "answer": "a = 1",
+     "why_he": "משפיע על t3."
+    },
+    {
+     "prefix": "t3 = a + b   ⇒ ",
+     "options": [
+      "t3 = a + b",
+      "t3 = t1"
+     ],
+     "answer": "t3 = a + b",
+     "why_he": "a השתנה, ולכן הביטוי כבר לא זמין."
+    },
+    {
+     "prefix": "print x   ⇒ ",
+     "options": [
+      "print x",
+      "(מחק)"
+     ],
+     "answer": "print x",
+     "why_he": "פלט."
+    },
+    {
+     "prefix": "print t2   ⇒ ",
+     "options": [
+      "print t2",
+      "(מחק)"
+     ],
+     "answer": "print t2",
+     "why_he": "פלט."
+    },
+    {
+     "prefix": "print t3   ⇒ ",
+     "options": [
+      "(מחק)",
+      "print t3"
+     ],
+     "answer": "print t3",
+     "why_he": "פלט."
+    }
+   ],
+   "why_he": "CSE מותר רק כשהביטוי Available."
+  },
+  {
+   "id": "09-global-opt.dominators-licm-loops.L1",
+   "room": "09-global-opt.dominators-licm-loops",
+   "renderer": "table",
+   "difficulty": 1,
+   "title_he": "מגדל השליטה",
+   "goal_he": "אילו בלוקים שולטים בכל בלוק?",
+   "show": {
+    "CFG": [
+     "B1 -> B2",
+     "B2 -> B3",
+     "B2 -> B4",
+     "B3 -> B5",
+     "B4 -> B5",
+     "B5 -> B2"
+    ],
+    "כניסה": [
+     "B1"
+    ]
+   },
+   "columns": [
+    "dominators"
+   ],
+   "rows": [
+    "B1",
+    "B2",
+    "B3",
+    "B4",
+    "B5"
+   ],
+   "chips": [
+    "B1",
+    "B2",
+    "B3",
+    "B4",
+    "B5"
+   ],
+   "answer": {
+    "B1": {
+     "dominators": [
+      "B1"
+     ]
+    },
+    "B2": {
+     "dominators": [
+      "B1",
+      "B2"
+     ]
+    },
+    "B3": {
+     "dominators": [
+      "B1",
+      "B2",
+      "B3"
+     ]
+    },
+    "B4": {
+     "dominators": [
+      "B1",
+      "B2",
+      "B4"
+     ]
+    },
+    "B5": {
+     "dominators": [
+      "B1",
+      "B2",
+      "B5"
+     ]
+    }
+   },
+   "why_he": "D(n) = {n} ∪ חיתוך D של כל הקודמים."
+  },
+  {
+   "id": "09-global-opt.dominators-licm-loops.L2",
+   "room": "09-global-opt.dominators-licm-loops",
+   "renderer": "slots",
+   "difficulty": 2,
+   "title_he": "מעלית הלולאה (LICM)",
+   "goal_he": "אילו שורות מותר להרים אל מחוץ ללולאה? הלולאה רצה לפחות פעם אחת.",
+   "show": {
+    "קוד": [
+     "do {",
+     "  t = n * 4",
+     "  a[i] = t + i",
+     "  u = i * 2",
+     "  i = i + 1",
+     "} while (i < n)"
+    ]
+   },
+   "lines": [
+    {
+     "prefix": "t = n * 4  ⇒ ",
+     "options": [
+      "להרים",
+      "להשאיר"
+     ],
+     "answer": "להרים",
+     "why_he": "n לא משתנה בלולאה."
+    },
+    {
+     "prefix": "a[i] = t + i  ⇒ ",
+     "options": [
+      "להרים",
+      "להשאיר"
+     ],
+     "answer": "להשאיר",
+     "why_he": "תלוי ב־i."
+    },
+    {
+     "prefix": "u = i * 2  ⇒ ",
+     "options": [
+      "להשאיר",
+      "להרים"
+     ],
+     "answer": "להשאיר",
+     "why_he": "תלוי ב־i."
+    },
+    {
+     "prefix": "i = i + 1  ⇒ ",
+     "options": [
+      "להרים",
+      "להשאיר"
+     ],
+     "answer": "להשאיר",
+     "why_he": "משתנה האינדוקציה."
+    }
+   ],
+   "why_he": "Loop-Invariant: כל האופרנדים קבועים בלולאה."
+  },
+  {
+   "id": "10-memory-oop.manual-and-gc.L1",
+   "room": "10-memory-oop.manual-and-gc",
+   "renderer": "steps",
+   "difficulty": 1,
+   "title_he": "כספת הזיכרון",
+   "goal_he": "נקו את ה־Heap.",
+   "steps": [
+    {
+     "show": {
+      "Roots": [
+       "A",
+       "D"
+      ],
+      "הפניות": [
+       "A -> B",
+       "B -> A",
+       "C -> D",
+       "D -> E",
+       "F -> F"
+      ]
+     },
+     "ask_he": "Mark: סמנו את כל האובייקטים הנגישים.",
+     "choices": [
+      "D",
+      "F",
+      "A",
+      "E",
+      "B",
+      "C"
+     ],
+     "answer": [
+      "A",
+      "B",
+      "D",
+      "E"
+     ],
+     "multi": true,
+     "why_he": "עוקבים אחרי ההפניות מה־Roots."
+    },
+    {
+     "show": {
+      "Roots": [
+       "A",
+       "D"
+      ],
+      "הפניות": [
+       "A -> B",
+       "B -> A",
+       "C -> D",
+       "D -> E",
+       "F -> F"
+      ]
+     },
+     "ask_he": "Sweep: ירו על כל מה שישוחרר.",
+     "choices": [
+      "F",
+      "B",
+      "A",
+      "D",
+      "E",
+      "C"
+     ],
+     "answer": [
+      "C",
+      "F"
+     ],
+     "multi": true,
+     "why_he": "כל מה שלא סומן."
+    },
+    {
+     "show": {
+      "Roots": [
+       "A",
+       "D"
+      ],
+      "הפניות": [
+       "A -> B",
+       "B -> A",
+       "C -> D",
+       "D -> E",
+       "F -> F"
+      ]
+     },
+     "ask_he": "ואילו Reference Counting היה משחרר?",
+     "choices": [
+      "E",
+      "D",
+      "C",
+      "F",
+      "A",
+      "B"
+     ],
+     "answer": [
+      "C"
+     ],
+     "multi": true,
+     "why_he": "RC משחרר רק מונה 0 (כולל בשרשרת); מעגלים נשארים."
+    }
+   ],
+   "graph": {
+    "nodes": [
+     "A",
+     "B",
+     "C",
+     "D",
+     "E",
+     "F"
+    ],
+    "edges": [
+     [
+      "A",
+      "B"
+     ],
+     [
+      "B",
+      "A"
+     ],
+     [
+      "C",
+      "D"
+     ],
+     [
+      "D",
+      "E"
+     ],
+     [
+      "F",
+      "F"
+     ]
+    ],
+    "roots": [
+     "A",
+     "D"
+    ]
+   }
+  },
+  {
+   "id": "10-memory-oop.manual-and-gc.L2",
+   "room": "10-memory-oop.manual-and-gc",
+   "renderer": "steps",
+   "difficulty": 2,
+   "title_he": "מקצה הבלוקים",
+   "goal_he": "First Fit: מצאו בלוק, פצלו ואחדו.",
+   "steps": [
+    {
+     "show": {
+      "Heap": [
+       "[0: 16 free]",
+       "[16: 8 used]",
+       "[24: 32 free]",
+       "[56: 8 used]"
+      ]
+     },
+     "ask_he": "malloc(12), בלי כותרות. באיזה בלוק ייבחר First Fit?",
+     "choices": [
+      "0",
+      "24",
+      "16",
+      "56"
+     ],
+     "answer": [
+      "0"
+     ],
+     "multi": false,
+     "why_he": "הראשון הפנוי שמספיק."
+    },
+    {
+     "show": {
+      "Heap": [
+       "[0: 12 used]",
+       "[12: 4 free]",
+       "[16: 8 used]",
+       "[24: 32 free]",
+       "[56: 8 used]"
+      ]
+     },
+     "ask_he": "malloc(20). באיזו כתובת יתחיל הבלוק?",
+     "choices": [
+      "56",
+      "24",
+      "12",
+      "0"
+     ],
+     "answer": [
+      "24"
+     ],
+     "multi": false,
+     "why_he": "הבלוק בן 4 קטן מדי."
+    },
+    {
+     "show": {
+      "Heap": [
+       "[0: 12 used]",
+       "[12: 4 free]",
+       "[16: 8 used]  ← free",
+       "[24: 20 used]",
+       "[44: 12 free]"
+      ]
+     },
+     "ask_he": "free על הבלוק בכתובת 16. מה נוצר אחרי Coalescing?",
+     "choices": [
+      "free בגודל 24 מכתובת 12",
+      "free בגודל 32 מכתובת 24",
+      "free בגודל 8 מכתובת 16",
+      "free בגודל 12 מכתובת 12"
+     ],
+     "answer": [
+      "free בגודל 12 מכתובת 12"
+     ],
+     "multi": false,
+     "why_he": "מתאחדים רק עם שכן פנוי: 4+8. הבלוק ב־24 תפוס."
+    }
+   ]
+  },
+  {
+   "id": "10-memory-oop.objects-and-dispatch.L1",
+   "room": "10-memory-oop.objects-and-dispatch",
+   "renderer": "table",
+   "difficulty": 1,
+   "title_he": "לוח החיווט",
+   "goal_he": "בנו Dispatch Vector לכל מחלקה.",
+   "show": {
+    "מחלקות": [
+     "class Foo { rise(); shine() }",
+     "class Bar extends Foo { rise(); twinkle() }"
+    ]
+   },
+   "columns": [
+    "[0]",
+    "[1]",
+    "[2]"
+   ],
+   "rows": [
+    "Foo",
+    "Bar"
+   ],
+   "chips": [
+    "Bar.rise",
+    "Bar.twinkle",
+    "Foo.rise",
+    "Foo.shine"
+   ],
+   "answer": {
+    "Foo": {
+     "[0]": [
+      "Foo.rise"
+     ],
+     "[1]": [
+      "Foo.shine"
+     ],
+     "[2]": []
+    },
+    "Bar": {
+     "[0]": [
+      "Bar.rise"
+     ],
+     "[1]": [
+      "Foo.shine"
+     ],
+     "[2]": [
+      "Bar.twinkle"
+     ]
+    }
+   },
+   "why_he": "דריסה שומרת אינדקס; מתודה חדשה מתווספת בסוף."
+  },
+  {
+   "id": "10-memory-oop.objects-and-dispatch.L2",
+   "room": "10-memory-oop.objects-and-dispatch",
+   "renderer": "table",
+   "difficulty": 2,
+   "title_he": "שלושה דורות",
+   "goal_he": "בנו Dispatch Vector לכל מחלקה.",
+   "show": {
+    "מחלקות": [
+     "class A { f(); g() }",
+     "class B extends A { g(); h() }",
+     "class C extends B { f(); k() }"
+    ]
+   },
+   "columns": [
+    "[0]",
+    "[1]",
+    "[2]",
+    "[3]"
+   ],
+   "rows": [
+    "A",
+    "B",
+    "C"
+   ],
+   "chips": [
+    "A.f",
+    "A.g",
+    "B.g",
+    "B.h",
+    "C.f",
+    "C.k"
+   ],
+   "answer": {
+    "A": {
+     "[0]": [
+      "A.f"
+     ],
+     "[1]": [
+      "A.g"
+     ],
+     "[2]": [],
+     "[3]": []
+    },
+    "B": {
+     "[0]": [
+      "A.f"
+     ],
+     "[1]": [
+      "B.g"
+     ],
+     "[2]": [
+      "B.h"
+     ],
+     "[3]": []
+    },
+    "C": {
+     "[0]": [
+      "C.f"
+     ],
+     "[1]": [
+      "B.g"
+     ],
+     "[2]": [
+      "B.h"
+     ],
+     "[3]": [
+      "C.k"
+     ]
+    }
+   },
+   "why_he": "דריסה שומרת אינדקס; מתודה חדשה מתווספת בסוף."
+  },
+  {
+   "id": "10-memory-oop.oop-generics-exceptions.L1",
+   "room": "10-memory-oop.oop-generics-exceptions",
+   "renderer": "steps",
+   "difficulty": 1,
+   "title_he": "מפוצץ המסגרות",
+   "goal_he": "תפסו את ה־Exception.",
+   "steps": [
+    {
+     "show": {
+      "מחסנית (למעלה הזורקת)": [
+       "read",
+       "parse",
+       "load",
+       "main"
+      ],
+      "handlers": [
+       "main: catch IOError"
+      ],
+      "נזרק": [
+       "IOError"
+      ]
+     },
+     "ask_he": "בודקים את read. מה עושים?",
+     "choices": [
+      "לסיים את התוכנית",
+      "לפרוק את ה־Frame ולהמשיך",
+      "לעבור ל־Handler כאן"
+     ],
+     "answer": [
+      "לפרוק את ה־Frame ולהמשיך"
+     ],
+     "multi": false,
+     "why_he": "מחפשים לפי ה־pc בטבלה של כל Frame, מהפנימי החוצה."
+    },
+    {
+     "show": {
+      "מחסנית (למעלה הזורקת)": [
+       "parse",
+       "load",
+       "main"
+      ],
+      "handlers": [
+       "main: catch IOError"
+      ],
+      "נזרק": [
+       "IOError"
+      ]
+     },
+     "ask_he": "בודקים את parse. מה עושים?",
+     "choices": [
+      "לפרוק את ה־Frame ולהמשיך",
+      "לסיים את התוכנית",
+      "לעבור ל־Handler כאן"
+     ],
+     "answer": [
+      "לפרוק את ה־Frame ולהמשיך"
+     ],
+     "multi": false,
+     "why_he": "מחפשים לפי ה־pc בטבלה של כל Frame, מהפנימי החוצה."
+    },
+    {
+     "show": {
+      "מחסנית (למעלה הזורקת)": [
+       "load",
+       "main"
+      ],
+      "handlers": [
+       "main: catch IOError"
+      ],
+      "נזרק": [
+       "IOError"
+      ]
+     },
+     "ask_he": "בודקים את load. מה עושים?",
+     "choices": [
+      "לפרוק את ה־Frame ולהמשיך",
+      "לעבור ל־Handler כאן",
+      "לסיים את התוכנית"
+     ],
+     "answer": [
+      "לפרוק את ה־Frame ולהמשיך"
+     ],
+     "multi": false,
+     "why_he": "מחפשים לפי ה־pc בטבלה של כל Frame, מהפנימי החוצה."
+    },
+    {
+     "show": {
+      "מחסנית (למעלה הזורקת)": [
+       "main"
+      ],
+      "handlers": [
+       "main: catch IOError"
+      ],
+      "נזרק": [
+       "IOError"
+      ]
+     },
+     "ask_he": "בודקים את main. מה עושים?",
+     "choices": [
+      "לפרוק את ה־Frame ולהמשיך",
+      "לסיים את התוכנית",
+      "לעבור ל־Handler כאן"
+     ],
+     "answer": [
+      "לעבור ל־Handler כאן"
+     ],
+     "multi": false,
+     "why_he": "מחפשים לפי ה־pc בטבלה של כל Frame, מהפנימי החוצה."
+    }
+   ]
+  },
+  {
+   "id": "10-memory-oop.oop-generics-exceptions.L2",
+   "room": "10-memory-oop.oop-generics-exceptions",
+   "renderer": "steps",
+   "difficulty": 2,
+   "title_he": "Handler לא מתאים",
+   "goal_he": "תפסו את ה־Exception.",
+   "steps": [
+    {
+     "show": {
+      "מחסנית (למעלה הזורקת)": [
+       "d",
+       "c",
+       "b",
+       "a",
+       "main"
+      ],
+      "handlers": [
+       "a: catch IOError",
+       "c: catch NullError",
+       "main: catch NullError"
+      ],
+      "נזרק": [
+       "IOError"
+      ]
+     },
+     "ask_he": "בודקים את d. מה עושים?",
+     "choices": [
+      "לפרוק את ה־Frame ולהמשיך",
+      "לסיים את התוכנית",
+      "לעבור ל־Handler כאן"
+     ],
+     "answer": [
+      "לפרוק את ה־Frame ולהמשיך"
+     ],
+     "multi": false,
+     "why_he": "מחפשים לפי ה־pc בטבלה של כל Frame, מהפנימי החוצה."
+    },
+    {
+     "show": {
+      "מחסנית (למעלה הזורקת)": [
+       "c",
+       "b",
+       "a",
+       "main"
+      ],
+      "handlers": [
+       "a: catch IOError",
+       "c: catch NullError",
+       "main: catch NullError"
+      ],
+      "נזרק": [
+       "IOError"
+      ]
+     },
+     "ask_he": "בודקים את c. מה עושים?",
+     "choices": [
+      "לסיים את התוכנית",
+      "לפרוק את ה־Frame ולהמשיך",
+      "לעבור ל־Handler כאן"
+     ],
+     "answer": [
+      "לפרוק את ה־Frame ולהמשיך"
+     ],
+     "multi": false,
+     "why_he": "מחפשים לפי ה־pc בטבלה של כל Frame, מהפנימי החוצה."
+    },
+    {
+     "show": {
+      "מחסנית (למעלה הזורקת)": [
+       "b",
+       "a",
+       "main"
+      ],
+      "handlers": [
+       "a: catch IOError",
+       "c: catch NullError",
+       "main: catch NullError"
+      ],
+      "נזרק": [
+       "IOError"
+      ]
+     },
+     "ask_he": "בודקים את b. מה עושים?",
+     "choices": [
+      "לפרוק את ה־Frame ולהמשיך",
+      "לעבור ל־Handler כאן",
+      "לסיים את התוכנית"
+     ],
+     "answer": [
+      "לפרוק את ה־Frame ולהמשיך"
+     ],
+     "multi": false,
+     "why_he": "מחפשים לפי ה־pc בטבלה של כל Frame, מהפנימי החוצה."
+    },
+    {
+     "show": {
+      "מחסנית (למעלה הזורקת)": [
+       "a",
+       "main"
+      ],
+      "handlers": [
+       "a: catch IOError",
+       "c: catch NullError",
+       "main: catch NullError"
+      ],
+      "נזרק": [
+       "IOError"
+      ]
+     },
+     "ask_he": "בודקים את a. מה עושים?",
+     "choices": [
+      "לסיים את התוכנית",
+      "לפרוק את ה־Frame ולהמשיך",
+      "לעבור ל־Handler כאן"
+     ],
+     "answer": [
+      "לעבור ל־Handler כאן"
+     ],
+     "multi": false,
+     "why_he": "מחפשים לפי ה־pc בטבלה של כל Frame, מהפנימי החוצה."
+    }
+   ]
+  }
+ ]
+}

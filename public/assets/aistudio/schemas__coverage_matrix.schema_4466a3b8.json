@@ -1,0 +1,229 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://compiler-quest.local/schemas/coverage_matrix.schema.json",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "syllabus_version",
+    "concepts",
+    "traps",
+    "missing_slide_items"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "1.0.0"
+    },
+    "syllabus_version": {
+      "const": "1.0.0"
+    },
+    "concepts": {
+      "type": "array",
+      "minItems": 40,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "topic_id",
+          "subtopic_id",
+          "name_en",
+          "definition_en",
+          "explanation_he",
+          "mastery_level",
+          "slide_coverage",
+          "slide_refs",
+          "exam_refs",
+          "linked_teaching_blocks",
+          "linked_challenges"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^c\\.(0[0-9]|10)-[a-z-]+\\.[a-z0-9-]+$"
+          },
+          "topic_id": {
+            "type": "string"
+          },
+          "subtopic_id": {
+            "type": "string"
+          },
+          "name_en": {
+            "type": "string",
+            "minLength": 2
+          },
+          "definition_en": {
+            "type": "string",
+            "minLength": 10
+          },
+          "explanation_he": {
+            "$ref": "syllabus.schema.json#/$defs/bidiText"
+          },
+          "mastery_level": {
+            "enum": [
+              "recognition",
+              "application",
+              "analysis",
+              "construction"
+            ]
+          },
+          "slide_coverage": {
+            "enum": [
+              "complete",
+              "partial",
+              "implicit",
+              "missing"
+            ]
+          },
+          "slide_refs": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            }
+          },
+          "exam_refs": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            }
+          },
+          "linked_teaching_blocks": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "linked_challenges": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      }
+    },
+    "traps": {
+      "type": "array",
+      "minItems": 20,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "topic_id",
+          "subtopic_id",
+          "title_he",
+          "title_en",
+          "common_mistake",
+          "correct_reasoning",
+          "minimal_counterexample",
+          "exam_refs",
+          "linked_challenges"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^t\\.(0[0-9]|10)-[a-z-]+\\.[a-z0-9-]+$"
+          },
+          "topic_id": {
+            "type": "string"
+          },
+          "subtopic_id": {
+            "type": "string"
+          },
+          "title_he": {
+            "type": "string",
+            "minLength": 3
+          },
+          "title_en": {
+            "type": "string",
+            "minLength": 3
+          },
+          "common_mistake": {
+            "$ref": "syllabus.schema.json#/$defs/bidiText"
+          },
+          "correct_reasoning": {
+            "$ref": "syllabus.schema.json#/$defs/bidiText"
+          },
+          "minimal_counterexample": {
+            "type": "string",
+            "minLength": 2
+          },
+          "exam_refs": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            }
+          },
+          "linked_challenges": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      }
+    },
+    "missing_slide_items": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "topic_id",
+          "subtopic_id",
+          "item_en",
+          "gap_type",
+          "description",
+          "evidence_exam_refs",
+          "remediation_strategy",
+          "resolved_by_teaching_blocks"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^gap\\.(0[0-9]|10)-[a-z-]+\\.[a-z0-9-]+$"
+          },
+          "topic_id": {
+            "type": "string"
+          },
+          "subtopic_id": {
+            "type": "string"
+          },
+          "item_en": {
+            "type": "string",
+            "minLength": 2
+          },
+          "gap_type": {
+            "enum": [
+              "absent_from_slides",
+              "notation_mismatch",
+              "skipped_proof",
+              "exam_only_variant"
+            ]
+          },
+          "description": {
+            "$ref": "syllabus.schema.json#/$defs/bidiText"
+          },
+          "evidence_exam_refs": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            }
+          },
+          "remediation_strategy": {
+            "$ref": "syllabus.schema.json#/$defs/bidiText"
+          },
+          "resolved_by_teaching_blocks": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      }
+    }
+  }
+}
