@@ -44,6 +44,7 @@ import {
   WorkshopLibraryModel,
   type InteractiveHandlers,
 } from './props';
+import {StationMarker} from './StationMarker';
 import {WallCinema3D} from './WallCinema3D';
 import {InWorldRouter3D} from './InWorldRouter3D';
 import {InWorldRiddle3D} from './InWorldRiddle3D';
@@ -1125,6 +1126,25 @@ function FloorArchitecture({
           );
         }
         return null;
+      })}
+
+      {/* Numbered markers: the order in which to use the stations of each room */}
+      {layout.rooms.flatMap((r) => {
+        const ordered = r.stations.filter((s) => s.kind !== 'workshop');
+        return ordered.map((s, i) => (
+          <StationMarker
+            key={`marker-${s.id}`}
+            station={s}
+            step={i + 1}
+            done={
+              s.kind === 'learn'
+                ? getLearnStatus(s.itemIds, save).complete
+                : s.kind === 'task'
+                  ? getTaskStatus(s.itemIds[0] ?? '', save).complete
+                  : getDoorRiddleStatus(s.itemIds, s.minRequired ?? 1, save).complete
+            }
+          />
+        ));
       })}
 
       {/* Hebrew/English architectural signs */}

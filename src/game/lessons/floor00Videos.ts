@@ -1,4 +1,5 @@
 import type {Room, TeachingBlock} from '../../content/types';
+import {ROOM_LESSONS} from './rooms';
 import type {LessonScene, LessonVideo} from './types';
 
 /**
@@ -214,13 +215,32 @@ const FLOOR_00_VIDEOS: Record<string, LessonVideo> = {
 };
 
 export function hasBespokeLessonVideo(roomId: string): boolean {
-  return Boolean(FLOOR_00_VIDEOS[roomId]);
+  return Boolean(ROOM_LESSONS[roomId]?.length || FLOOR_00_VIDEOS[roomId]);
 }
 
 function estimateSceneDurationSec(block: TeachingBlock): number {
   const words = (block.content.he + (block.en_definition_box ?? '')).split(/\s+/).length;
   const stepsBonus = (block.worked_steps?.length ?? 0) * 6;
   return Math.max(12, Math.min(40, Math.round(words * 0.45 + 8 + stepsBonus)));
+}
+
+function fromMotion(room: Room, authored: (typeof ROOM_LESSONS)[string]): LessonVideo {
+  return {
+    roomId: room.room_id,
+    titleHe: `שיעור מונפש: ${room.title_he}`,
+    subtitleHe: 'אנימציה, לוח חוקים ושאלה אחרי כל שלב',
+    isBespoke: true,
+    zeroSpoilerNoteHe: 'הדוגמאות בשיעור שונות מאלה שבתחנות התרגול.',
+    scenes: authored.map((s, i) => ({
+      id: `${room.room_id}#${i}`,
+      titleHe: s.titleHe,
+      durationSec: s.durationSec,
+      visualId: 'storyboard',
+      narrationHe: s.captions.map((c) => c.he).join(' '),
+      takeawayHe: s.rules.map((r) => r.he).join(' · '),
+      beats: s.captions.map((c) => ({at: c.at, labelHe: c.he})),
+    })),
+  };
 }
 
 /**
@@ -231,6 +251,8 @@ export function buildLessonVideoForRoom(
   room: Room,
   blocks: TeachingBlock[],
 ): LessonVideo {
+  const authored = ROOM_LESSONS[room.room_id];
+  if (authored?.length) return fromMotion(room, authored);
   const bespoke = FLOOR_00_VIDEOS[room.room_id];
   if (bespoke) return bespoke;
 

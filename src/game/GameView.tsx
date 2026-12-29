@@ -506,20 +506,6 @@ export function GameView({
     [onRoomCleared, save.settings.sound, showChainReaction],
   );
 
-  const isLiveInWorldStation = useCallback(
-    (station: StationSpec | null) => {
-      if (!station || is2DMode) return false;
-      if (station.kind === 'learn' || station.kind === 'door_riddle') return true;
-      if (station.kind === 'task') {
-        const lvlId = station.itemIds[0] ?? '';
-        const lvl = content.getLevel(lvlId);
-        return lvl?.renderer === 'router';
-      }
-      return false;
-    },
-    [content, is2DMode],
-  );
-
   // Keyboard shortcuts for Esc / P / E (narrative & overlays)
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
@@ -1052,17 +1038,6 @@ export function GameView({
           {(() => {
             const target = hoveredStation ?? nearbyStation;
             if (!target) return null;
-            if (isLiveInWorldStation(target)) {
-              if (hoveredStation) return null;
-              return (
-                <div className="pointer-events-none fixed bottom-16 left-1/2 z-20 -translate-x-1/2 rounded-xl border border-emerald-400/40 bg-slate-950/85 px-3.5 py-2 text-center text-white shadow-lg">
-                  <div className="text-xs font-bold text-emerald-300">{target.titleHe}</div>
-                  <div className="text-[11px] text-slate-200">
-                    {nearbyPromptStatus} · לחץ ישירות על הכפתורים בחדר
-                  </div>
-                </div>
-              );
-            }
             return (
               <div className="fixed bottom-20 left-1/2 z-30 -translate-x-1/2">
                 <button
@@ -1076,7 +1051,7 @@ export function GameView({
                   <div className="text-right leading-tight">
                     <div className="text-sm font-bold">{target.titleHe}</div>
                     <div className="text-[11px] text-sky-200">
-                      {hoveredStation ? 'לחץ לפתיחה' : nearbyPromptStatus}
+                      {hoveredStation ? 'לחץ לפתיחה במסך גדול' : `${nearbyPromptStatus} · פתיחה במסך גדול`}
                     </div>
                   </div>
                 </button>
