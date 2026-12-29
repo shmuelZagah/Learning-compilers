@@ -197,20 +197,15 @@ export function RoomCathedralDetails3D({
   const d = zMax - zMin;
   const statusColor = cleared ? '#10b981' : theme.accent;
 
-  const rackTex = useMemo(
-    () => createServerRackTexture(statusColor, anisotropy),
-    [statusColor, anisotropy],
-  );
   const skylightTex = useMemo(
     () => createSkylightPanelTexture(statusColor, anisotropy),
     [statusColor, anisotropy],
   );
   useEffect(
     () => () => {
-      rackTex.dispose();
       skylightTex.dispose();
     },
-    [rackTex, skylightTex],
+    [skylightTex],
   );
 
   // Corner pilasters cleanly hugging walls (never blocking stations or doors)
@@ -220,9 +215,6 @@ export function RoomCathedralDetails3D({
     [xMin + 0.28, zMax - 0.28],
     [xMax - 0.28, zMax - 0.28],
   ];
-
-  // Safe south-wall placement for two server racks (never clipping WallCinema3D wing screens)
-  const southRackZ = zMax - 0.56;
 
   return (
     <group>
@@ -300,38 +292,6 @@ export function RoomCathedralDetails3D({
         );
       })}
 
-      {/* Flanking south-wall Compiler Server Racks + center blueprint monitor (finishes back wall cleanly) */}
-      <ServerRackUnit
-        position={[centerX - 3.6, 0, southRackZ]}
-        rotationY={Math.PI}
-        rackTex={rackTex}
-        accentColor={statusColor}
-      />
-      <ServerRackUnit
-        position={[centerX + 3.6, 0, southRackZ]}
-        rotationY={Math.PI}
-        rackTex={rackTex}
-        accentColor={statusColor}
-      />
-      <FloatingHoloPanel3D
-        position={[centerX, 3.62, zMax - 0.24]}
-        rotationY={Math.PI}
-        width={4.6}
-        height={1.68}
-        variant="blueprint"
-        accentColor={statusColor}
-        anisotropy={anisotropy}
-      />
-
-      {/* Overhead suspended holographic compiler core */}
-      <SuspendedCompilerCore
-        centerX={centerX}
-        centerZ={centerZ}
-        color={statusColor}
-        secondaryColor={cleared ? '#34d399' : theme.accentSecondary}
-        reducedMotion={reducedMotion}
-      />
-
       {/* Overhead industrial steel pipe trusses & cable trays spanning the soaring 5.6m ceiling */}
       <OverheadPipeTruss3D
         x={centerX}
@@ -357,52 +317,6 @@ export function RoomCathedralDetails3D({
         length={w - 2.8}
         width={0.22}
         axis="x"
-        anisotropy={anisotropy}
-      />
-
-      {/* Articulated 3D Industrial Robotic Arms flanking the conveyor assembly bay with clean sightlines */}
-      <RoboticArm3D
-        position={[centerX - 5.55, 0, zMin + 1.6]}
-        rotationY={-Math.PI / 5}
-        accentColor={statusColor}
-        phaseOffset={0}
-        reducedMotion={reducedMotion}
-        scale={1.04}
-      />
-      <RoboticArm3D
-        position={[centerX, 0, zMin + 1.15]}
-        rotationY={Math.PI / 2}
-        accentColor={statusColor}
-        phaseOffset={2.1}
-        reducedMotion={reducedMotion}
-        scale={0.96}
-      />
-      <RoboticArm3D
-        position={[centerX + 5.15, 0, zMin + 1.45]}
-        rotationY={(-3 * Math.PI) / 4}
-        accentColor={statusColor}
-        phaseOffset={4.2}
-        reducedMotion={reducedMotion}
-        scale={0.96}
-      />
-
-      {/* Floating translucent cyan CAD Holographic Blueprint HUDs over the conveyor line (Image 4) */}
-      <FloatingHoloPanel3D
-        position={[centerX - 2.8, 4.1, zMin + 1.85]}
-        rotationY={0}
-        width={3.1}
-        height={1.65}
-        variant="blueprint"
-        accentColor={statusColor}
-        anisotropy={anisotropy}
-      />
-      <FloatingHoloPanel3D
-        position={[centerX + 2.8, 4.1, zMin + 1.85]}
-        rotationY={0}
-        width={3.1}
-        height={1.65}
-        variant="metrics"
-        accentColor={statusColor}
         anisotropy={anisotropy}
       />
 

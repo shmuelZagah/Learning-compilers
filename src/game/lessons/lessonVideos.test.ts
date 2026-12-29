@@ -126,7 +126,7 @@ describe('Floor 00 animated explainer videos (zero-spoiler audit)', () => {
     ];
     const video = buildLessonVideoForRoom(
       {
-        room_id: '01-lexical.tokens-and-regex',
+        room_id: '99-unauthored.sample',
         title_he: 'Tokens & Regex',
         enter_requires: [],
         stations: {

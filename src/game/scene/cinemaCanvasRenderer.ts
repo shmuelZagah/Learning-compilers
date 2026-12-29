@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import {drawMotion, hasMotion, MOTION_H, MOTION_W, captionAt} from '../lessons/motion';
 import type {LessonScene, LessonVideo} from '../lessons/types';
 
 function wrapText(
@@ -421,6 +422,23 @@ export function drawCinemaFrame(
     30,
   );
 
+  if (hasMotion(scene.id)) {
+    // Motion scenes get almost the whole screen and one spoken sentence at a time
+    const k = (H - 176) / MOTION_H;
+    ctx.save();
+    ctx.translate((W - MOTION_W * k) / 2, 60);
+    ctx.scale(k, k);
+    drawMotion(ctx, scene.id, sceneProgress);
+    ctx.restore();
+    ctx.direction = 'rtl';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillStyle = '#f1f5f9';
+    ctx.font = '600 22px "Heebo", system-ui, sans-serif';
+    wrapText(ctx, captionAt(scene.id, sceneProgress), W - 60, 2).forEach((line, i) => {
+      ctx.fillText(line, W / 2, H - 94 + i * 30);
+    });
+  } else {
   // Visual stage diagram area
   drawBeatDiagram(ctx, scene, beatIndex, sceneProgress, 24, 70, W - 48, 206, accentColor);
 
@@ -462,6 +480,8 @@ export function drawCinemaFrame(
     ctx.fillText(takeLines[1] ?? '', W / 2, 456);
   }
 
+  }
+
   // Bottom global scrubber bar
   ctx.fillStyle = '#1e293b';
   ctx.fillRect(24, H - 28, W - 48, 12);
@@ -473,6 +493,40 @@ export function drawCinemaFrame(
   for (let i = 1; i < sceneCount; i++) {
     const tx = 24 + (i / sceneCount) * (W - 48);
     ctx.fillRect(tx - 1, H - 28, 2, 12);
+  }
+}
+
+/** The board beside the screen: rules collected so far in this scene. */
+export function drawRuleBoard(ctx: CanvasRenderingContext2D, rules: string[], hasQuestion: boolean) {
+  const W = ctx.canvas.width;
+  const H = ctx.canvas.height;
+  ctx.fillStyle = '#081427';
+  ctx.fillRect(0, 0, W, H);
+  ctx.strokeStyle = '#f59e0b';
+  ctx.lineWidth = 8;
+  ctx.strokeRect(4, 4, W - 8, H - 8);
+  ctx.direction = 'rtl';
+  ctx.textBaseline = 'middle';
+  ctx.textAlign = 'center';
+  ctx.fillStyle = '#fbbf24';
+  ctx.font = '800 40px "Heebo", system-ui, sans-serif';
+  ctx.fillText('לוח החוקים', W / 2, 46);
+  ctx.textAlign = 'right';
+  let y = 110;
+  rules.forEach((rule, i) => {
+    ctx.fillStyle = '#f1f5f9';
+    ctx.font = '600 27px "Heebo", system-ui, sans-serif';
+    for (const line of wrapText(ctx, `${i + 1}. ${rule}`, W - 60, 4)) {
+      ctx.fillText(line, W - 30, y);
+      y += 36;
+    }
+    y += 22;
+  });
+  if (hasQuestion) {
+    ctx.textAlign = 'center';
+    ctx.fillStyle = '#38bdf8';
+    ctx.font = '700 25px "Heebo", system-ui, sans-serif';
+    ctx.fillText('בסוף הקטע יש שאלה · E למסך גדול', W / 2, H - 36);
   }
 }
 

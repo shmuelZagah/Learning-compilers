@@ -12,8 +12,8 @@ import {
   jumpToSceneStart,
   locateSceneAtTime,
 } from './inWorldEngine';
-import {createControlButtonTexture, drawCinemaFrame} from './cinemaCanvasRenderer';
-import {createTelemetryDashboardTexture} from './FactoryProps3D';
+import {motionScene, rulesAt} from '../lessons/motion';
+import {createControlButtonTexture, drawCinemaFrame, drawRuleBoard} from './cinemaCanvasRenderer';
 
 interface AudioManifestEntry {
   url: string;
@@ -189,22 +189,16 @@ export function WallCinema3D({
 
   useEffect(() => () => texture.dispose(), [texture]);
 
-  // Panoramic flanking telemetry wing screens (Images 2 & 3 vibe!)
-  const leftWingTex = useMemo(
-    () => createTelemetryDashboardTexture('pipeline', theme.accent, anisotropy),
-    [theme.accent, anisotropy],
-  );
-  const rightWingTex = useMemo(
-    () => createTelemetryDashboardTexture('metrics', theme.accent, anisotropy),
-    [theme.accent, anisotropy],
-  );
-  useEffect(
-    () => () => {
-      leftWingTex.dispose();
-      rightWingTex.dispose();
-    },
-    [leftWingTex, rightWingTex],
-  );
+  const board = useMemo(() => {
+    const c = document.createElement('canvas');
+    c.width = 512;
+    c.height = 600;
+    const t = new THREE.CanvasTexture(c);
+    t.colorSpace = THREE.SRGBColorSpace;
+    t.anisotropy = anisotropy;
+    return {canvas: c, texture: t};
+  }, [anisotropy]);
+  useEffect(() => () => board.texture.dispose(), [board]);
 
   // Mutable playback refs (zero React re-renders during 60fps 3D animation!)
   const elapsedRef = useRef(0);
@@ -337,6 +331,11 @@ export function WallCinema3D({
           animTime,
         });
         texture.needsUpdate = true;
+        const boardCtx = board.canvas.getContext('2d');
+        if (boardCtx && motionScene(scene.id)) {
+          drawRuleBoard(boardCtx, rulesAt(scene.id, pos.sceneProgress), Boolean(motionScene(scene.id)?.checkpoint));
+          board.texture.needsUpdate = true;
+        }
       }
     }
   });
@@ -422,77 +421,19 @@ export function WallCinema3D({
         />
       </mesh>
 
-      {/* Flanking acoustic studio speaker towers */}
-      {[-3.02, 3.02].map((sx) => (
-        <group key={sx} position={[sx, 0, -0.28]}>
-          <mesh position={[0, 1.85, 0]}>
-            <boxGeometry args={[0.48, 3.7, 0.36]} />
-            <meshStandardMaterial color="#0f172a" roughness={0.44} metalness={0.78} />
+      {/* Rules board standing beside the screen */}
+      {motionScene(scenes[0]?.id ?? '') && (
+        <group position={[-4.2, 2.3, 0.1]} rotation={[0, 0.3, 0]}>
+          <mesh>
+            <boxGeometry args={[2.36, 2.74, 0.12]} />
+            <meshStandardMaterial color="#0b1120" roughness={0.34} metalness={0.8} />
           </mesh>
-          <mesh position={[0, 1.85, 0.185]}>
-            <boxGeometry args={[0.38, 3.45, 0.02]} />
-            <meshStandardMaterial color="#1e293b" roughness={0.85} metalness={0.12} />
-          </mesh>
-          <mesh position={[0, 1.85, 0.205]}>
-            <boxGeometry args={[0.045, 2.85, 0.02]} />
-            <meshStandardMaterial
-              color={statusColor}
-              emissive={statusColor}
-              emissiveIntensity={playing ? 1.35 : 0.6}
-            />
-          </mesh>
-          <mesh position={[0, 3.72, 0.02]}>
-            <boxGeometry args={[0.52, 0.06, 0.4]} />
-            <meshStandardMaterial color="#c9963e" roughness={0.24} metalness={0.9} />
+          <mesh position={[0, 0, 0.07]}>
+            <planeGeometry args={[2.24, 2.62]} />
+            <meshBasicMaterial map={board.texture} toneMapped={false} />
           </mesh>
         </group>
-      ))}
-
-      {/* Angled panoramic telemetry wing displays wrapping around the main cinema */}
-      <group position={[-4.22, 2.38, 0.12]} rotation={[0, 0.28, 0]}>
-        <mesh>
-          <boxGeometry args={[2.24, 2.42, 0.14]} />
-          <meshStandardMaterial color="#0b1120" roughness={0.34} metalness={0.82} />
-        </mesh>
-        <mesh position={[0, 0, 0.075]}>
-          <planeGeometry args={[2.06, 2.12]} />
-          <meshStandardMaterial
-            map={leftWingTex}
-            color="#020617"
-            emissiveMap={leftWingTex}
-            emissive="#ffffff"
-            emissiveIntensity={0.95}
-            roughness={0.95}
-            metalness={0}
-          />
-        </mesh>
-        <mesh position={[0, 1.23, 0.02]}>
-          <boxGeometry args={[2.28, 0.05, 0.08]} />
-          <meshStandardMaterial color="#c9963e" roughness={0.24} metalness={0.92} />
-        </mesh>
-      </group>
-      <group position={[4.22, 2.38, 0.12]} rotation={[0, -0.28, 0]}>
-        <mesh>
-          <boxGeometry args={[2.24, 2.42, 0.14]} />
-          <meshStandardMaterial color="#0b1120" roughness={0.34} metalness={0.82} />
-        </mesh>
-        <mesh position={[0, 0, 0.075]}>
-          <planeGeometry args={[2.06, 2.12]} />
-          <meshStandardMaterial
-            map={rightWingTex}
-            color="#020617"
-            emissiveMap={rightWingTex}
-            emissive="#ffffff"
-            emissiveIntensity={0.95}
-            roughness={0.95}
-            metalness={0}
-          />
-        </mesh>
-        <mesh position={[0, 1.23, 0.02]}>
-          <boxGeometry args={[2.28, 0.05, 0.08]} />
-          <meshStandardMaterial color="#c9963e" roughness={0.24} metalness={0.92} />
-        </mesh>
-      </group>
+      )}
 
       {/* Wall vertical support struts */}
       <mesh position={[-2.25, 1.7, -0.5]}>
@@ -560,12 +501,12 @@ export function WallCinema3D({
       {/* PHYSICAL CONTROL PEDESTAL standing directly in front of the cinema wall */}
       <group position={[0, 0, 1.05]}>
         {/* Pedestal twin legs */}
-        <mesh position={[-1.35, 0.42, 0]}>
-          <boxGeometry args={[0.16, 0.84, 0.24]} />
+        <mesh position={[-1.35, 0.23, 0]}>
+          <boxGeometry args={[0.16, 0.46, 0.24]} />
           <meshStandardMaterial color="#1e293b" roughness={0.38} metalness={0.82} />
         </mesh>
-        <mesh position={[1.35, 0.42, 0]}>
-          <boxGeometry args={[0.16, 0.84, 0.24]} />
+        <mesh position={[1.35, 0.23, 0]}>
+          <boxGeometry args={[0.16, 0.46, 0.24]} />
           <meshStandardMaterial color="#1e293b" roughness={0.38} metalness={0.82} />
         </mesh>
         {/* Base feet */}
@@ -579,7 +520,7 @@ export function WallCinema3D({
         </mesh>
 
         {/* Tilted console deck facing the viewer */}
-        <group position={[0, 0.96, 0.04]} rotation={[0.72, 0, 0]}>
+        <group position={[0, 0.54, 0.04]} rotation={[0.72, 0, 0]}>
           <mesh position={[0, 0, 0]}>
             <boxGeometry args={[4.58, 0.1, 0.62]} />
             <meshStandardMaterial color="#1e293b" roughness={0.32} metalness={0.76} />

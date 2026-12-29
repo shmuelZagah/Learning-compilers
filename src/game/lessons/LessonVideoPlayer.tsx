@@ -13,6 +13,9 @@ import {
 } from 'lucide-react';
 import {IsolatedProse} from '../../components/BiDiTextView';
 import {Ltr} from '../../components/Ltr';
+import {CheckpointCard} from './CheckpointCard';
+import {captionAt, hasMotion, motionScene, rulesAt} from './motion';
+import {MotionStage} from './MotionStage';
 import {StageVisuals} from './StageVisuals';
 import type {LessonVideo} from './types';
 
@@ -148,6 +151,14 @@ export function LessonVideoPlayer({
     }
     return bIdx;
   }, [activeScene, sceneProgress]);
+
+  // Checkpoint: playback stops at the end of a scene until its question is answered
+  const [passed, setPassed] = useState<ReadonlySet<string>>(new Set());
+  const checkpoint = activeScene ? motionScene(activeScene.id)?.checkpoint : undefined;
+  const gated = Boolean(checkpoint && activeScene && !passed.has(activeScene.id) && sceneProgress >= 0.97);
+  useEffect(() => {
+    if (gated && playing) setPlaying(false);
+  }, [gated, playing]);
 
   // Reset playback state when switching rooms/videos
   useEffect(() => {
@@ -430,7 +441,7 @@ export function LessonVideoPlayer({
           </div>
 
           <div className="flex items-center gap-1.5">
-            {activeScene.beats.map((b, idx) => (
+            {!hasMotion(activeScene.id) && activeScene.beats.map((b, idx) => (
               <button
                 key={b.labelHe}
                 type="button"
@@ -449,15 +460,50 @@ export function LessonVideoPlayer({
 
         {/* Visual stage */}
         <div className="min-h-[175px] w-full bg-gradient-to-b from-slate-950 via-slate-950 to-slate-900 sm:min-h-[190px]">
+          {hasMotion(activeScene.id) ? (
+            <div className="flex flex-col gap-2 p-2 lg:flex-row">
+              <div className="min-w-0 flex-1">
+                <MotionStage sceneId={activeScene.id} progress={sceneProgress} />
+                <p className="min-h-12 px-2 py-2 text-center text-base font-semibold text-slate-100">
+                  {captionAt(activeScene.id, sceneProgress)}
+                </p>
+              </div>
+              <aside className="shrink-0 rounded-xl border border-amber-400/40 bg-slate-900 p-3 lg:w-60">
+                <h4 className="mb-2 text-sm font-bold text-amber-300">לוח החוקים</h4>
+                <ol className="space-y-2 text-xs leading-relaxed text-slate-100">
+                  {rulesAt(activeScene.id, sceneProgress).map((rule, i) => (
+                    <li key={rule} className="rounded-lg bg-slate-800 p-2">
+                      {i + 1}. <bdi>{rule}</bdi>
+                    </li>
+                  ))}
+                </ol>
+              </aside>
+            </div>
+          ) : (
           <StageVisuals
             scene={activeScene}
             beatIndex={beatIndex}
             progress={sceneProgress}
             reducedMotion={reducedMotion}
           />
+          )}
         </div>
 
+        {gated && checkpoint && activeScene && (
+          <div className="p-3" ref={(el) => el?.scrollIntoView({block: 'nearest'})}>
+            <CheckpointCard
+              key={activeScene.id}
+              checkpoint={checkpoint}
+              onPass={() => {
+                setPassed((prev) => new Set(prev).add(activeScene.id));
+                setPlaying(true);
+              }}
+            />
+          </div>
+        )}
+
         {/* Subtitles box */}
+        {!hasMotion(activeScene.id) && (
         <div className="border-t border-slate-800/90 bg-slate-900/95 px-3.5 py-2 sm:px-5">
           <p className="text-[12.5px] leading-5 text-slate-100">
             <IsolatedProse
@@ -467,6 +513,7 @@ export function LessonVideoPlayer({
             />
           </p>
         </div>
+        )}
 
         {/* Player controls bar */}
         <div className="space-y-1.5 border-t border-slate-800 bg-slate-950 px-3.5 py-2">
@@ -642,7 +689,7 @@ export function LessonVideoPlayer({
 
       {/* Key takeaway card + zero-spoiler assurance */}
       <div className="grid grid-cols-1 gap-2 md:grid-cols-[1fr_auto]">
-        <div className="rounded-xl border border-sky-400/30 bg-slate-900/90 px-3 py-2 text-[11.5px] leading-snug text-slate-100">
+        <div className={`rounded-xl border border-sky-400/30 bg-slate-900/90 px-3 py-2 text-[11.5px] leading-snug text-slate-100 ${hasMotion(activeScene.id) ? 'invisible' : ''}`}>
           <span className="font-bold text-sky-300">כלל זהב מסצנה זו: </span>
           <IsolatedProse
             text={activeScene.takeawayHe}
